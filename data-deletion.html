@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Deletion · Noah Video Publisher</title>
+  <meta name="description" content="How to ask Noah Video Publisher to delete stored data, and how to revoke its access to Google, Instagram, and Facebook.">
+  <meta name="theme-color" content="#16362d">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="doc">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="index.html">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="3" y="7" width="26" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="16" cy="16" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="16" cy="16" r="1.5" fill="#c4622d"/>
+        </svg>
+        <span>Noah Video Publisher</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="terms.html">Terms</a></li>
+          <li><a href="data-deletion.html" aria-current="page">Data deletion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="wrap wrap-narrow">
+      <h1>Data deletion instructions</h1>
+      <p class="meta">Current as of December 10, 2026 · <a href="mailto:noahnba@icloud.com">noahnba@icloud.com</a></p>
+
+      <p>Noah Video Publisher is a single-user app. It holds OAuth tokens, channel and account identifiers, and upload metadata for Noah's own YouTube channel, Instagram account, and Facebook Page. This page is the data deletion instructions for the app, including the URL to give Meta as the Data Deletion Instructions URL. No login is required to read it.</p>
+
+      <nav class="toc" aria-label="On this page">
+        <h2>On this page</h2>
+        <ol>
+          <li><a href="#email">Ask by email</a></li>
+          <li><a href="#revoke">Remove access yourself</a></li>
+          <li><a href="#deleted">What will be deleted</a></li>
+          <li><a href="#remains">What deletion does not remove</a></li>
+          <li><a href="#website">This website</a></li>
+          <li><a href="#timing">How long it takes</a></li>
+        </ol>
+      </nav>
+
+      <section aria-labelledby="email">
+        <h2 id="email">Ask by email</h2>
+        <p>Send a deletion request to <a href="mailto:noahnba@icloud.com?subject=Data%20deletion%20request">noahnba@icloud.com</a>. Use the subject line "Data deletion request".</p>
+        <ol class="steps-plain">
+          <li>Say that you want data held by Noah Video Publisher deleted.</li>
+          <li>Name the connected account: YouTube, Instagram, Facebook, or all of them. If you can, include the channel, Instagram username, or Facebook Page name.</li>
+          <li>Send the message from an address where Noah can reply, so he can confirm when deletion is finished.</li>
+        </ol>
+        <p>There is no separate end-user database. The only data the app holds belongs to the accounts Noah has connected. A deletion request still removes those stored tokens, identifiers, and app-held upload records.</p>
+      </section>
+
+      <section aria-labelledby="revoke">
+        <h2 id="revoke">Remove access yourself</h2>
+        <p>You do not have to wait for an email reply to cut off API access. Removing the app on the platform revokes its tokens. Do that in addition to, or instead of, the email.</p>
+
+        <h3>Google and YouTube</h3>
+        <ol class="steps-plain">
+          <li>Open <a href="https://myaccount.google.com/permissions">Google Account permissions</a> at <a href="https://myaccount.google.com/permissions">https://myaccount.google.com/permissions</a> while signed in to the Google account that authorized the app. The <a href="https://security.google.com/settings/security/permissions">Google security settings page</a> opens the same controls.</li>
+          <li>Find Noah Video Publisher in the list of apps with access to the account.</li>
+          <li>Remove its access. Google then stops accepting the app's tokens for that account.</li>
+        </ol>
+
+        <h3>Facebook and Instagram</h3>
+        <ol class="steps-plain">
+          <li>Open <a href="https://www.facebook.com/settings?tab=business_tools">Facebook business integrations</a> at <a href="https://www.facebook.com/settings?tab=business_tools">https://www.facebook.com/settings?tab=business_tools</a>, or go to Settings &amp; privacy → Settings → Business integrations, while signed in to the Facebook account that authorized the app.</li>
+          <li>Select Noah Video Publisher and remove it. If Instagram was connected through that Facebook login, removing the app there removes the Instagram access as well.</li>
+          <li>On Instagram, you can also open Settings → Security → Apps and websites, select the app, and remove it.</li>
+        </ol>
+        <p>After removal, the app can no longer call the YouTube Data API, the Instagram Graph API, or the Facebook Pages API for that account.</p>
+      </section>
+
+      <section aria-labelledby="deleted">
+        <h2 id="deleted">What will be deleted</h2>
+        <p>When a deletion request is completed, Noah deletes the app-held copies of:</p>
+        <ul class="plain-list">
+          <li>OAuth access tokens and refresh tokens for the accounts named in the request</li>
+          <li>Stored YouTube channel ids, Instagram account ids, and Facebook Page ids</li>
+          <li>Upload metadata the app still holds for those accounts, such as saved titles, descriptions, and schedule records</li>
+          <li>App-held copies of video files retained only so they could be uploaded</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="remains">
+        <h2 id="remains">What deletion does not remove</h2>
+        <p>Videos, Reels, titles, and descriptions already published stay on YouTube, Instagram, or Facebook until they are deleted there. Those copies are held by the platform. Remove them in YouTube Studio, in the Instagram app, or on the Facebook Page. Revoking the app does not delete them.</p>
+        <p>Ideas and scripts Noah sent to Claude are handled by Anthropic under Anthropic's policies. A deletion request to Noah covers what Noah Video Publisher stores. It does not automatically delete data held by Google, Meta, or Anthropic.</p>
+      </section>
+
+      <section aria-labelledby="website">
+        <h2 id="website">This website</h2>
+        <p>This website does not store accounts, form submissions, or cookies. There is nothing on the site itself to delete. The <a href="privacy.html">Privacy Policy</a> describes what the app accesses and why.</p>
+      </section>
+
+      <section aria-labelledby="timing">
+        <h2 id="timing">How long it takes</h2>
+        <p>Noah will delete the app-held data described above within 30 days of a clear request to <a href="mailto:noahnba@icloud.com">noahnba@icloud.com</a>, and sooner when he can. He will reply to the email to confirm that it is done. Removing the app in Google or Facebook settings takes effect as soon as that platform processes the removal, which is immediate on their side.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-name">Noah Video Publisher</p>
+          <p class="footer-note">A personal tool for publishing Noah's own short videos. Contact <a href="mailto:noahnba@icloud.com">noahnba@icloud.com</a>.</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul class="footer-nav">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="data-deletion.html" aria-current="page">Data deletion</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="legal-links">
+        <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>
+        <a href="https://policies.google.com/privacy">Google Privacy Policy</a>
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>
+      </div>
+      <p class="footer-copy">© 2026 Noah</p>
+    </div>
+  </footer>
+</body>
+</html>

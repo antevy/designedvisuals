@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noah Video Publisher</title>
+  <meta name="description" content="Noah Video Publisher is Noah's personal app for publishing his own AI-assisted short videos to his YouTube channel, Instagram account, and Facebook Page.">
+  <meta name="theme-color" content="#16362d">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="home">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="index.html">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="3" y="7" width="26" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="16" cy="16" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="16" cy="16" r="1.5" fill="#c4622d"/>
+        </svg>
+        <span>Noah Video Publisher</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="terms.html">Terms</a></li>
+          <li><a href="data-deletion.html">Data deletion</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="wrap">
+      <header class="hero">
+        <p class="eyebrow">Personal automation</p>
+        <h1>Noah Video Publisher</h1>
+        <p class="lede">A single-user app Noah uses to publish his own AI-assisted short videos to his own YouTube channel, Instagram account, and Facebook Page.</p>
+        <p class="hero-contact">Contact <a href="mailto:noahnba@icloud.com">noahnba@icloud.com</a></p>
+      </header>
+
+      <section aria-labelledby="about-heading">
+        <h2 id="about-heading">What this app is</h2>
+        <p class="intro">Noah picks a video, the app helps him finish it, and three publishing agents send it to accounts he owns. Publishing goes through the official YouTube Data API and the Meta Graph API. The app does not post for anyone else, and it does not connect to accounts Noah does not own.</p>
+        <p>This website is the public home for that app. It gives Google's OAuth consent screen and Meta's developer app a home page, a privacy policy, terms of service, and data deletion instructions. The pages are static. They do not collect information.</p>
+      </section>
+
+      <section aria-labelledby="pipeline-heading">
+        <h2 id="pipeline-heading">How a video gets published</h2>
+        <p class="section-lead">Every video follows the same path. Noah decides what gets made, and he decides when it goes out.</p>
+        <ol class="steps">
+          <li>
+            <h3>Ideas</h3>
+            <p>Noah picks the video ideas.</p>
+          </li>
+          <li>
+            <h3>Scripts</h3>
+            <p>Claude, from Anthropic, writes the script and the production instructions from those ideas.</p>
+          </li>
+          <li>
+            <h3>Render</h3>
+            <p>The video is rendered from those instructions.</p>
+          </li>
+          <li>
+            <h3>Publish</h3>
+            <p>Three publishing agents post the finished video on a schedule Noah controls.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="publishers-heading">
+        <h2 id="publishers-heading">The three publishers</h2>
+        <p class="section-lead">Each agent talks only to the official API for its platform, and only to Noah's own destination. They post when his schedule says to post.</p>
+        <ul class="publishers">
+          <li>
+            <p class="kicker">YouTube Data API v3</p>
+            <h3>YouTube Publisher</h3>
+            <p>Uploads the video to Noah's own channel with the <code>youtube.upload</code> scope.</p>
+          </li>
+          <li>
+            <p class="kicker">Instagram Graph API</p>
+            <h3>Instagram Publisher</h3>
+            <p>Uses Instagram content publishing to post the video as a Reel on Noah's Instagram account.</p>
+          </li>
+          <li>
+            <p class="kicker">Facebook Pages API</p>
+            <h3>Facebook Publisher</h3>
+            <p>Posts the video as a Reel or a video on Noah's Facebook Page.</p>
+          </li>
+        </ul>
+        <aside class="aside">
+          <h2>AI disclosure</h2>
+          <p>AI-generated content is labeled per each platform's AI disclosure rules. That includes YouTube's rules for altered or synthetic content and Meta's labels for AI content on Instagram and Facebook.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="policies-heading">
+        <h2 id="policies-heading">Policies</h2>
+        <p class="section-lead">The legal pages for the OAuth consent screen and the Meta app settings.</p>
+        <ul class="doc-links">
+          <li>
+            <a href="privacy.html">
+              <strong>Privacy Policy</strong>
+              <span>What the app accesses, how it is used, and how access is revoked.</span>
+            </a>
+          </li>
+          <li>
+            <a href="terms.html">
+              <strong>Terms of Service</strong>
+              <span>The rules for this personal app, including the YouTube Terms of Service.</span>
+            </a>
+          </li>
+          <li>
+            <a href="data-deletion.html">
+              <strong>Data deletion</strong>
+              <span>How to ask for deletion and how to remove the app's access.</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-name">Noah Video Publisher</p>
+          <p class="footer-note">A personal tool for publishing Noah's own short videos. Contact <a href="mailto:noahnba@icloud.com">noahnba@icloud.com</a>.</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul class="footer-nav">
+            <li><a href="index.html" aria-current="page">Home</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="data-deletion.html">Data deletion</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="legal-links">
+        <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>
+        <a href="https://policies.google.com/privacy">Google Privacy Policy</a>
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>
+      </div>
+      <p class="footer-copy">© 2026 Noah</p>
+    </div>
+  </footer>
+</body>
+</html>
