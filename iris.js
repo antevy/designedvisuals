@@ -52,14 +52,22 @@
     iris.className = "iris is-dot";
     return wait(30).then(function () {
       iris.classList.add("is-covered");
-      return wait(520);
+      return wait(540);
     }).then(function () {
-      if (atCover) atCover();
-      iris.className = "iris is-hole";
+      iris.className = "iris is-hold";
+      var job = atCover ? atCover() : null;
+      return Promise.resolve(job);
+    }).then(function () {
       return wait(40);
     }).then(function () {
+      iris.style.transition = "none";
+      iris.className = "iris is-hole";
+      void iris.offsetWidth;
+      return wait(48);
+    }).then(function () {
+      iris.style.transition = "";
       iris.classList.add("is-open");
-      return wait(560);
+      return wait(620);
     }).then(function () {
       iris.hidden = true;
       iris.className = "iris";

@@ -469,7 +469,7 @@
     } else if (sceneKind === "fish") {
       placeSize(0.78, hatTop(pose), pose.footY);
       fig.y = (logo.y + logo.h * 0.92) - pose.footY * fig.h;
-      fig.x = logo.x - fig.w * 0.42;
+      fig.x = logo.x - fig.w - logo.w * 0.04;
       motion = "reel";
       entrance = "slide";
       fromX = "-12%";
@@ -480,7 +480,7 @@
     } else if (sceneKind === "chop") {
       placeSize(0.78, hatTop(pose), pose.footY);
       fig.y = (logo.y + logo.h * 0.94) - pose.footY * fig.h;
-      fig.x = logo.x - fig.w * 0.46;
+      fig.x = logo.x - fig.w - logo.w * 0.04;
       motion = "chop";
       entrance = "slide";
       fromX = "-10%";
@@ -506,19 +506,9 @@
       letter = { box: under, anim: "squash", origin: "50% 0%", z: 4 };
       hintText = "These letters make a good bench.";
       if (sceneKind === "knit") {
-        var hand = sideHand(pose, "left");
-        var hx = fig.x + hand.x * fig.w;
-        var hy = fig.y + hand.y * fig.h;
-        var scarf = letterAt(logo, hx, logo.y + logo.h * 0.62);
-        letter = { box: scarf, anim: "drape", origin: "50% 0%", z: 4, a0: "-2deg", a1: "4deg" };
-        yarns.push({ x1: hx, y1: hy, x2: scarf.x + scarf.w * 0.5, y2: scarf.y + scarf.h * 0.22 });
-        yarns.push({
-          x1: scarf.x + scarf.w * 0.5,
-          y1: scarf.y + scarf.h * 0.22,
-          x2: scarf.x + scarf.w * 0.42,
-          y2: scarf.y + scarf.h + logo.h * 0.1
-        });
-        hintText = "A scarf for the letters.";
+        fig.x = logo.x - fig.w - logo.w * 0.04;
+        plantFeet(fig, pose, logo);
+        hintText = "The scarf stays off the letters.";
       }
       if (sceneKind === "lasso") {
         var raised = highHand(pose);

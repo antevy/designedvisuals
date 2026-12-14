@@ -246,54 +246,79 @@
       var sheets = actor._sheets || {};
       var pack = sheets.walkprop || sheets.action || sheets.walk || sheets.idle;
       if (!pack) continue;
-      var span = widestSpan(sheets, !lockedFacing(whoOf(actor)));
-      var scale = fitScale(actor, pack.clip);
-      var heightCap = Math.max(0.02, (metrics.sceneH * metrics.ground - metrics.topLimit) / Math.max(1, pack.clip.baselineY));
-      scale = Math.min(scale, heightCap);
+      var span = widestSpan(sheets, false);
+      var person = personPx(pack.clip);
       var home = parseFloat(String(actor.style.getPropertyValue("--x") || "50").replace("%", ""));
       items.push({
         actor: actor,
-        scale: scale,
         span: span,
-        maxW: span.width,
-        half: span.width * scale / 2,
+        person: person,
+        baseline: pack.clip.baselineY,
         homePx: (home / 100) * sceneW,
         sheets: sheets
       });
     }
+    if (!items.length) return;
+    var space = Math.max(80, metrics.sceneH * metrics.ground - metrics.topLimit);
+    var mobile = sceneW < 760;
+    var body = metrics.sceneH * (mobile ? 0.56 : 0.44);
+    items.forEach(function (item) {
+      body = Math.min(body, space * item.person / Math.max(1, item.baseline));
+      if (mobile) body = Math.min(body, (sceneW - 28) * item.person / Math.max(1, item.span.width));
+    });
+    body = Math.max(70, body);
     items.sort(function (a, b) { return a.homePx - b.homePx; });
-    var pad = 22;
-    var travel = Math.max(56, Math.min(160, sceneW * 0.16));
-    var splits = [pad];
-    for (var s = 1; s < items.length; s++) splits.push((items[s - 1].homePx + items[s].homePx) / 2);
-    splits.push(sceneW - pad);
     items.forEach(function (item, index) {
-      var bandL = splits[index];
-      var bandR = splits[index + 1];
-      var room = Math.max(8, bandR - bandL);
-      var fit = (room - travel) / item.maxW;
-      if (fit < item.scale) item.scale = Math.max(0.02, fit);
-      var left = item.span.left * item.scale;
-      var right = item.span.right * item.scale;
-      if (left + right > room - 8) {
-        item.scale = Math.max(0.02, (room - 8) / item.maxW);
-        left = item.span.left * item.scale;
-        right = item.span.right * item.scale;
-      }
-      item.left = left;
-      item.right = right;
-      var minC = bandL + left;
-      var maxC = bandR - right;
-      if (minC > maxC) {
-        var mid = (bandL + bandR) / 2;
-        minC = mid;
-        maxC = mid;
-      }
-      item.minX = (minC / sceneW) * 100;
-      item.maxX = (maxC / sceneW) * 100;
+      var scale = body / item.person;
+      item.scale = scale;
+      item.left = item.span.left * scale;
+      item.right = item.span.right * scale;
+      var minC = item.left + 10;
+      var maxC = sceneW - item.right - 10;
+      var homePx = item.homePx;
+      if (minC <= maxC) homePx = Math.max(minC, Math.min(maxC, homePx));
+      else homePx = sceneW / 2;
+      item.homePx = homePx;
+      item.offLeft = -item.right - 24;
+      item.offRight = sceneW + item.left + 24;
+      item.enterRight = false;
+      item.minX = (item.offLeft / sceneW) * 100;
+      item.maxX = (item.offRight / sceneW) * 100;
+      item.homeX = (homePx / sceneW) * 100;
       item.actor._band = item;
       item.actor.style.zIndex = String(3 + index);
     });
+    for (var p = 1; p < items.length; p++) {
+      var prev = items[p - 1];
+      var gap = prev.homePx + prev.right + 28 + items[p].left;
+      if (items[p].homePx < gap) items[p].homePx = gap;
+    }
+    items.forEach(function (item, index) {
+      item.homeX = (item.homePx / sceneW) * 100;
+      item.enterRight = index === items.length - 1 && items.length > 1 && !lockedFacing(whoOf(item.actor));
+      item.minX = (item.offLeft / sceneW) * 100;
+      item.maxX = (item.offRight / sceneW) * 100;
+    });
+  }
+
+  function spriteHits(actor, centerPx, sceneW) {
+    var band = actor._band;
+    if (!band) return false;
+    var left = centerPx - band.left;
+    var right = centerPx + band.right;
+    var scene = actor.closest(".scene");
+    if (!scene) return false;
+    var others = scene.querySelectorAll(".actor");
+    for (var i = 0; i < others.length; i++) {
+      var other = others[i];
+      if (other === actor || !other._band || !other._run) continue;
+      var ox = (other._run.x / 100) * sceneW;
+      var ol = ox - other._band.left;
+      var orr = ox + other._band.right;
+      if (orr < -8 || ol > sceneW + 8) continue;
+      if (left < orr - 8 && right > ol + 8) return true;
+    }
+    return false;
   }
 
   function walkPack(sheets) {
@@ -337,26 +362,41 @@
     var flipped = mover.style.transform.indexOf("-1") !== -1;
     var hx = flipped ? mr.right - clip.headCenter.x * scale : mr.left + clip.headCenter.x * scale;
     var hy = mr.top + clip.headCenter.y * scale;
-    var hr = clip.headRadius * scale + 12;
+    var hr = clip.headRadius * scale + 16;
     var cap = scene.querySelector(".caption");
-    var capB = cap ? cap.getBoundingClientRect().bottom + 6 : sr.top + 8;
-    var attic = mr.top + Math.max(0, clip.headCenter.y - clip.headRadius) * scale;
-    say.style.maxWidth = Math.min(sr.width * 0.4, 210) + "px";
-    var bw = say.offsetWidth || 140;
-    var bh = say.offsetHeight || 42;
-    var rightRoom = sr.right - (hx + hr);
-    var leftRoom = (hx - hr) - sr.left;
-    var placeRight = rightRoom >= leftRoom;
-    var left = placeRight ? hx + hr + 8 : hx - hr - bw - 8;
-    var top = hy - bh * 0.35;
-    if (top < attic && left < mr.right && left + bw > mr.left) top = Math.max(top, attic);
-    if (top < capB) top = capB;
-    if (top + bh > hy - hr && top < hy + hr) {
-      left = placeRight ? hx + hr + 8 : hx - hr - bw - 8;
-      top = hy - bh * 0.2;
+    var capB = cap ? cap.getBoundingClientRect().bottom + 8 : sr.top + 8;
+    var bodies = [];
+    var movers = scene.querySelectorAll(".mover");
+    for (var b = 0; b < movers.length; b++) {
+      var br = movers[b].getBoundingClientRect();
+      if (br.width < 2) continue;
+      bodies.push({ left: br.left - 10, right: br.right + 10, top: br.top - 16, bottom: br.bottom + 6 });
     }
-    left = Math.max(sr.left + 8, Math.min(left, sr.right - bw - 8));
-    top = Math.max(capB, Math.min(top, sr.bottom - bh - 8));
+    say.style.maxWidth = Math.min(sr.width * 0.32, 200) + "px";
+    say.style.fontSize = "0.92rem";
+    var bw = say.offsetWidth || 150;
+    var bh = say.offsetHeight || 40;
+    var spots = [
+      { left: hx - bw / 2, top: Math.max(capB, hy - hr - bh - 18) },
+      { left: sr.left + 12, top: capB },
+      { left: sr.right - bw - 12, top: capB },
+      { left: hx - bw - hr - 16, top: capB },
+      { left: hx + hr + 16, top: capB }
+    ];
+    var left = spots[0].left;
+    var top = spots[0].top;
+    var placed = false;
+    for (var s = 0; s < spots.length; s++) {
+      var sl = Math.max(sr.left + 8, Math.min(spots[s].left, sr.right - bw - 8));
+      var st = Math.max(capB, Math.min(spots[s].top, sr.bottom - bh - 8));
+      var hit = false;
+      for (var k = 0; k < bodies.length; k++) {
+        var body = bodies[k];
+        if (sl < body.right && sl + bw > body.left && st < body.bottom && st + bh > body.top) hit = true;
+      }
+      if (!hit) { left = sl; top = st; placed = true; break; }
+    }
+    if (!placed) { left = Math.max(sr.left + 8, Math.min(hx - bw / 2, sr.right - bw - 8)); top = capB; }
     var ar = actor.getBoundingClientRect();
     say.style.left = (left - ar.left) + "px";
     say.style.top = (top - ar.top) + "px";
@@ -377,53 +417,51 @@
     }
     var run = actor._run;
     if (band && !run.aimed) {
-      run.x = Math.max(band.minX, Math.min(band.maxX, home));
-      run.dest = noFlip ? band.maxX : (band.maxX - run.x >= run.x - band.minX ? band.maxX : band.minX);
-      if (Math.abs(run.dest - run.x) < 0.4) run.dest = run.dest === band.maxX ? band.minX : band.maxX;
+      run.x = band.enterRight ? band.maxX : band.minX;
+      run.dest = band.homeX;
+      run.phase = "walk";
+      run.held = 0;
       run.aimed = true;
-    }
-    if (band) {
-      run.dest = Math.max(band.minX, Math.min(band.maxX, run.dest));
-      run.x = Math.max(band.minX, Math.min(band.maxX, run.x));
     }
     if (!paused && band && (sheets.walkprop || sheets.walk)) {
       run.held += dt;
-      if (run.phase === "walk") {
-        var speed = 90 / Math.max(width, 1) * 100;
-        var step = speed * dt;
+      var speed = 260 / Math.max(width, 1) * 100;
+      var step = speed * dt;
+      if (run.phase === "wait" && run.held >= run.wait) {
+        run.phase = "walk";
+        run.held = 0;
+      } else if (run.phase === "walk") {
         if (Math.abs(run.dest - run.x) <= step) {
           run.x = run.dest;
-          run.phase = "action";
+          run.phase = Math.abs(run.dest - band.homeX) < 0.4 ? "action" : "hold";
           run.held = 0;
         } else {
-          run.x += run.dest > run.x ? step : -step;
+          var dir = run.dest > run.x ? 1 : -1;
+          var next = run.x + dir * step;
+          var nextPx = (next / 100) * width;
+          if (!spriteHits(actor, nextPx, width)) run.x = next;
         }
-      } else if (run.phase === "action" && run.held > 2.3) {
+      } else if (run.phase === "hold" && run.held > 0.45) {
+        run.x = band.minX;
+        run.dest = band.homeX;
+        run.phase = "walk";
+        run.held = 0;
+      } else if (run.phase === "action" && run.held > 2.1) {
         run.phase = "talk";
         run.held = 0;
-      } else if (run.phase === "talk" && run.held > 2.4) {
-        if (noFlip) {
-          run.x = band.minX;
-          run.dest = band.maxX;
-        } else {
-          run.dest = Math.abs(run.x - band.minX) < 0.4 ? band.maxX : band.minX;
-        }
+      } else if (run.phase === "talk" && run.held > 2.2) {
+        run.dest = band.maxX;
         run.phase = "walk";
         run.held = 0;
       }
     }
-    if (noFlip && run.dest < run.x - 0.3) {
-      run.x = band ? band.minX : run.x;
-      run.dest = band ? band.maxX : run.dest;
-    }
-    var goingRightNow = run.dest >= run.x;
     var anim = "action";
     var face = 1;
     if (paused || reduced || !(sheets.walkprop || sheets.walk)) {
       anim = "action";
-    } else if (run.phase === "walk") {
+    } else if (run.phase === "walk" || run.phase === "hold") {
       anim = sheets.walkprop ? "walkprop" : "walk";
-      face = noFlip ? 1 : (goingRightNow ? 1 : -1);
+      face = noFlip ? 1 : (run.dest >= run.x ? 1 : -1);
     } else anim = "action";
     actor.style.setProperty("--mx", run.x + "%");
     actor.setAttribute("data-move", anim);

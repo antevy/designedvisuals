@@ -500,6 +500,7 @@
     var ox = (pose.camera.ox / 100) * sw;
     var oy = (pose.camera.oy / 100) * sh;
     var sc = pose.camera.scale || 1;
+    var stageBox = stage.getBoundingClientRect();
     var actorIndex = 0;
     nodes.forEach(function (node) {
       if (node.kind !== "character" && node.kind !== "secret") return;
@@ -517,13 +518,63 @@
       var bw = Math.min(box.width, maxW);
       var bh = box.height || 48;
       var hr = (node._head.r || 36) * sc;
-      var placeRight = hx < sw * 0.55;
-      var left = placeRight ? hx + hr + 10 : hx - hr - bw - 10;
-      var top = hy - bh * 0.25;
-      left = Math.max(10, Math.min(left, sw - bw - 10));
-      top = Math.max(10, Math.min(top, sh - bh - 10));
-      div.style.left = left + "px";
-      div.style.top = top + "px";
+      var bodies = [];
+      nodes.forEach(function (other) {
+        if (other.kind !== "character" && other.kind !== "secret") return;
+        var sprite = other.sprite;
+        if (!sprite) return;
+        var r = sprite.getBoundingClientRect();
+        bodies.push({
+          left: r.left - stageBox.left - 18,
+          right: r.right - stageBox.left + 18,
+          top: r.top - stageBox.top - 22,
+          bottom: r.bottom - stageBox.top + 10
+        });
+      });
+      var size = 16;
+      div.style.fontSize = size + "px";
+      div.style.maxWidth = Math.min(sw * 0.34, 240) + "px";
+      div.style.whiteSpace = "normal";
+      var placed = false;
+      var guard = 0;
+      while (!placed && guard < 8) {
+        guard += 1;
+        var box = div.getBoundingClientRect();
+        bw = box.width;
+        bh = box.height || 36;
+        var spots = [
+          { left: hx - bw / 2, top: hy - hr - bh - 28 },
+          { left: hx - bw - hr - 12, top: hy - hr - bh - 8 },
+          { left: hx + hr + 12, top: hy - hr - bh - 8 },
+          { left: 12, top: 12 },
+          { left: sw - bw - 12, top: 12 }
+        ];
+        for (var s = 0; s < spots.length; s++) {
+          var left = Math.max(8, Math.min(spots[s].left, sw - bw - 8));
+          var top = Math.max(8, Math.min(spots[s].top, sh - bh - 8));
+          var bubble = { left: left, right: left + bw, top: top, bottom: top + bh };
+          var hit = false;
+          for (var b = 0; b < bodies.length; b++) {
+            var body = bodies[b];
+            if (bubble.left < body.right && bubble.right > body.left && bubble.top < body.bottom && bubble.bottom > body.top) hit = true;
+          }
+          if (!hit) {
+            div.style.left = left + "px";
+            div.style.top = top + "px";
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          size = Math.max(11, size - 1);
+          div.style.fontSize = size + "px";
+          div.style.maxWidth = Math.max(120, (parseFloat(div.style.maxWidth) || 220) - 24) + "px";
+        }
+      }
+      if (!placed) {
+        div.style.left = Math.max(8, Math.min(hx - bw / 2, sw - bw - 8)) + "px";
+        div.style.top = "8px";
+      }
     });
   }
 

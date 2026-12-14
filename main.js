@@ -271,8 +271,26 @@
     if (index === currentIndex()) return;
     if (stepping || (window.DVIris && window.DVIris.busy())) return;
     function go() {
+      document.documentElement.style.scrollBehavior = "auto";
       window.scrollTo(0, sceneTop(index));
       update();
+      var scene = scenes[index];
+      return new Promise(function (resolve) {
+        var tries = 0;
+        function ready() {
+          tries += 1;
+          var bg = scene.querySelector(".scene-bg");
+          var actors = scene.querySelectorAll(".actor");
+          var ok = !bg || bg.complete;
+          for (var i = 0; i < actors.length && ok; i++) {
+            var img = actors[i].querySelector(".strip-a");
+            if (!img || !img.complete || !img.naturalWidth) ok = false;
+          }
+          if (ok || tries > 45) requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+          else window.setTimeout(ready, 16);
+        }
+        requestAnimationFrame(ready);
+      });
     }
     if (!window.DVIris) {
       go();

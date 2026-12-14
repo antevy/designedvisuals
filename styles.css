@@ -3202,6 +3202,16 @@ html:not(.is-paused) .scene-next {
   height: 320vmax;
 }
 
+.iris.is-hold {
+  inset: 0;
+  width: auto;
+  height: auto;
+  background: #000;
+  clip-path: none;
+  transform: none;
+  transition: none;
+}
+
 .iris.is-fade {
   inset: 0;
   opacity: 0;
