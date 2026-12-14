@@ -2141,9 +2141,17 @@ html.is-gated .gate {
 
 .gate-scene { position: absolute; inset: 0; }
 
+.logo-lock {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
 .slot {
   position: absolute;
   transform-origin: 50% 60%;
+  z-index: 6;
+  pointer-events: none;
 }
 
 .slot img {
@@ -2178,16 +2186,18 @@ html.is-gated .gate {
   position: absolute;
   width: auto;
   max-width: none;
-  z-index: 2;
+  z-index: 8;
   pointer-events: none;
   filter:
-    drop-shadow(2px 0 0 #000)
-    drop-shadow(-2px 0 0 #000)
-    drop-shadow(0 2px 0 #000)
-    drop-shadow(0 -2px 0 #000);
+    drop-shadow(6px 0 0 #000)
+    drop-shadow(-6px 0 0 #000)
+    drop-shadow(0 6px 0 #000)
+    drop-shadow(0 -6px 0 #000)
+    drop-shadow(4px 4px 0 #000)
+    drop-shadow(-4px 4px 0 #000)
+    drop-shadow(4px -4px 0 #000)
+    drop-shadow(-4px -4px 0 #000);
 }
-
-.fig-front { z-index: 8; }
 
 .bone {
   position: absolute;
@@ -2618,6 +2628,17 @@ html.is-gated .gate {
 
 @media (max-width: 760px) {
   .gate-cluster { width: min(94vw, calc(70vh * 1.5)); }
+  .fig {
+    filter:
+      drop-shadow(3px 0 0 #000)
+      drop-shadow(-3px 0 0 #000)
+      drop-shadow(0 3px 0 #000)
+      drop-shadow(0 -3px 0 #000)
+      drop-shadow(2px 2px 0 #000)
+      drop-shadow(-2px 2px 0 #000)
+      drop-shadow(2px -2px 0 #000)
+      drop-shadow(-2px -2px 0 #000);
+  }
   .gate.is-zoom .gate-cluster { transform: scale(7); }
   .gate-hint { max-width: 8.2rem; font-size: 0.68rem; }
 }

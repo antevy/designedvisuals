@@ -64,23 +64,23 @@
   ];
 
   var LETTERS = [
-    { id: "D1", x: 14, y: 14, w: 134, h: 270 },
-    { id: "E1", x: 148, y: 14, w: 100, h: 270 },
-    { id: "S1", x: 248, y: 14, w: 100, h: 270 },
-    { id: "I1", x: 348, y: 14, w: 52, h: 270 },
-    { id: "G", x: 400, y: 14, w: 112, h: 270 },
-    { id: "N", x: 512, y: 14, w: 124, h: 270 },
-    { id: "E2", x: 636, y: 14, w: 94, h: 270 },
-    { id: "D2", x: 730, y: 14, w: 126, h: 270 },
-    { id: "V", x: 16, y: 288, w: 156, h: 292 },
-    { id: "I2", x: 172, y: 288, w: 64, h: 292 },
-    { id: "S2", x: 236, y: 288, w: 118, h: 292 },
-    { id: "U", x: 354, y: 288, w: 70, h: 292 },
-    { id: "A", x: 424, y: 288, w: 184, h: 292 },
-    { id: "L", x: 608, y: 288, w: 74, h: 292 },
-    { id: "S3", x: 682, y: 288, w: 166, h: 292 }
+    { id: "D1", x: 14, y: 14, w: 136, h: 270 },
+    { id: "E1", x: 146, y: 14, w: 104, h: 270 },
+    { id: "S1", x: 246, y: 14, w: 104, h: 270 },
+    { id: "I1", x: 346, y: 14, w: 56, h: 270 },
+    { id: "G", x: 398, y: 14, w: 116, h: 270 },
+    { id: "N", x: 510, y: 14, w: 128, h: 270 },
+    { id: "E2", x: 634, y: 14, w: 98, h: 270 },
+    { id: "D2", x: 728, y: 14, w: 128, h: 270 },
+    { id: "V", x: 16, y: 288, w: 158, h: 292 },
+    { id: "I2", x: 170, y: 288, w: 68, h: 292 },
+    { id: "S2", x: 234, y: 288, w: 122, h: 292 },
+    { id: "U", x: 352, y: 288, w: 74, h: 292 },
+    { id: "A", x: 422, y: 288, w: 188, h: 292 },
+    { id: "L", x: 606, y: 288, w: 78, h: 292 },
+    { id: "S3", x: 680, y: 288, w: 168, h: 292 }
   ];
-  var WORD = { x: 8, y: 32, w: 84, h: 60 };
+  var WORD = { x: 18, y: 40, w: 64, h: 50 };
   var TOP = { D1: 1, E1: 1, S1: 1, I1: 1, G: 1, N: 1, E2: 1, D2: 1 };
   var BOX = {};
   LETTERS.forEach(function (L) {
@@ -93,152 +93,207 @@
 
   function n(v) { return Math.round(v * 10) / 10; }
 
+  var ASPECT = {
+    angler: 1.208, baker: 0.758, banker: 0.916, cop: 0.644, grandma: 0.907,
+    inventor: 0.601, kid: 0.744, lumberjack: 0.654, rancher: 0.576, shopkeeper: 1.021
+  };
+  var STAGE = 1.5;
+  var POSE_KIND = {
+    sit: "sit", coins: "sit",
+    hang: "hang", climb: "hang",
+    coffee: "lean", paint: "lean", ticket: "lean", wrench: "lean", sweep: "lean", frost: "lean",
+    lasso: "sit_activity", fish: "sit_activity", saw: "sit_activity", knit: "sit_activity", kite: "sit_activity"
+  };
+  var POSE_BOOK = null;
+
   var ACTS = {
-    sit: {
-      hint: "These letters make a good bench.",
-      x: 34, y: 8, h: 70,
-      hands: "inset(36% 6% 48% 6%)",
-      pose: { G: "scaleY(0.97)" },
-      origin: { G: "50% 0" }
-    },
-    hang: {
-      hint: "Don't look down.",
-      x: 40, y: 4, h: 62,
-      hands: "inset(34% 10% 52% 10%)",
-      pose: { N: "rotate(3deg)" },
-      origin: { N: "50% 0" }
-    },
-    coffee: {
-      hint: "The D owes me a cup.",
-      x: 2, y: 14, h: 58,
-      hands: "inset(32% 0 50% 62%)",
-      pose: { D1: "rotate(-4deg)" },
-      origin: { D1: "80% 100%" }
-    },
-    climb: {
-      hint: "Almost at the S.",
-      x: 58, y: 6, h: 64,
-      hands: "inset(18% 8% 62% 40%)"
-    },
-    paint: {
-      hint: "This curve needs another coat.",
-      x: 46, y: 10, h: 60,
-      hands: "inset(30% 0 52% 55%)"
-    },
-    lasso: {
-      hint: "Got the letter.",
-      x: 0, y: 12, h: 62,
-      hands: "inset(8% 0 70% 55%)",
-      pose: { D1: "rotate(-5deg)" },
-      origin: { D1: "70% 20%" }
-    },
-    fish: {
-      hint: "The logo is biting.",
-      x: 2, y: 6, h: 58,
-      hands: "inset(6% 0 72% 48%)",
-      pose: { D1: "translateY(-3%)" },
-      origin: { D1: "50% 100%" }
-    },
-    saw: {
-      hint: "This curve has to go.",
-      x: 62, y: 16, h: 58,
-      hands: "inset(28% 55% 48% 0)",
-      pose: { S3: "rotate(2deg)" },
-      origin: { S3: "80% 100%" }
-    },
-    frost: {
-      hint: "A little icing on the V.",
-      x: 4, y: 28, h: 58,
-      hands: "inset(30% 8% 50% 55%)"
-    },
-    ticket: {
-      hint: "The logo is double parked.",
-      x: 1, y: 18, h: 56,
-      hands: "inset(32% 0 48% 60%)"
-    },
-    coins: {
-      hint: "One, two, three letters.",
-      x: 36, y: 8, h: 66,
-      hands: "inset(34% 8% 50% 8%)",
-      pose: { N: "scaleY(0.97)" },
-      origin: { N: "50% 0" }
-    },
-    wrench: {
-      hint: "The G is loose.",
-      x: 48, y: 12, h: 58,
-      hands: "inset(30% 40% 50% 0)",
-      pose: { G: "rotate(3deg)" },
-      origin: { G: "50% 80%" }
-    },
-    knit: {
-      hint: "A scarf for the A.",
-      x: 28, y: 36, h: 56,
-      hands: "inset(18% 12% 62% 12%)"
-    },
-    kite: {
-      hint: "Tied on. Now we wait.",
-      x: 48, y: 8, h: 64,
-      hands: "inset(8% 0 70% 40%)",
-      pose: { I1: "rotate(3deg)" },
-      origin: { I1: "50% 0" }
-    },
-    sweep: {
-      hint: "Dust on the baseline.",
-      x: 8, y: 30, h: 58,
-      hands: "inset(34% 0 46% 62%)"
-    }
+    sit: { hint: "These letters make a good bench.", letter: "G", mode: "perch", pose: { G: "scaleY(0.97)" }, origin: { G: "50% 0" } },
+    hang: { hint: "Don't look down.", letter: "N", mode: "perch" },
+    coffee: { hint: "The D owes me a cup.", letter: "D1", mode: "beside-left", pose: { D1: "rotate(-3deg)" }, origin: { D1: "80% 100%" } },
+    climb: { hint: "Almost at the S.", letter: "D2", mode: "beside-right" },
+    paint: { hint: "This curve needs another coat.", letter: "S1", mode: "beside-left" },
+    lasso: { hint: "Got the letter.", letter: "D1", mode: "beside-left", pose: { D1: "rotate(-3deg)" }, origin: { D1: "30% 20%" } },
+    fish: { hint: "The logo is biting.", letter: "D2", mode: "perch-right" },
+    saw: { hint: "This curve has to go.", letter: "N", mode: "perch" },
+    frost: { hint: "A little icing on the V.", letter: "V", mode: "perch" },
+    ticket: { hint: "The logo is double parked.", letter: "E1", mode: "beside-left" },
+    coins: { hint: "One, two, three letters.", letter: "N", mode: "perch", pose: { N: "scaleY(0.97)" }, origin: { N: "50% 0" } },
+    wrench: { hint: "The G is loose.", letter: "G", mode: "beside-right", pose: { G: "rotate(2deg)" }, origin: { G: "50% 80%" } },
+    knit: { hint: "A scarf for the E.", letter: "D1", mode: "perch-right" },
+    kite: { hint: "Tied on. Now we wait.", letter: "I1", mode: "beside-right", pose: { I1: "rotate(2deg)" }, origin: { I1: "50% 0" } },
+    sweep: { hint: "Dust on the baseline.", letter: "V", mode: "beside-left" }
   };
 
+  function logoSpan() {
+    var top = WORD.y + (14 / 591) * WORD.h;
+    var bot = WORD.y + (580 / 591) * WORD.h;
+    return { top: top, bottom: bot, h: bot - top };
+  }
+
+  function asPoint(value) {
+    if (!value) return null;
+    if (Array.isArray(value)) {
+      if (typeof value[0] === "number") return { x: +value[0], y: +value[1], r: value[2] };
+      return null;
+    }
+    if (typeof value.x === "number") return { x: value.x, y: value.y, r: value.r || value.radius };
+    return null;
+  }
+
+  function asList(value) {
+    if (!value) return [];
+    if (Array.isArray(value) && typeof value[0] === "number") return [asPoint(value)];
+    if (!Array.isArray(value)) return [];
+    var out = [];
+    value.forEach(function (item) {
+      var point = asPoint(item);
+      if (point) out.push(point);
+    });
+    return out;
+  }
+
+  function poseSrc(raw) {
+    var file = raw.file || raw.src || raw.image;
+    if (!file) return "";
+    if (file.indexOf("assets/") === 0) return file;
+    return "assets/poses/" + file.replace(/^\/+/, "");
+  }
+
+  function readPose(raw) {
+    var points = raw.points || raw;
+    var head = asPoint(points.head || points.headCenter);
+    var seat = asPoint(points.seat);
+    var feet = asList(points.feet);
+    var footY = feet.length ? Math.max.apply(null, feet.map(function (p) { return p.y; })) : 0.96;
+    return {
+      file: poseSrc(raw),
+      aspect: raw.aspect || (raw.width && raw.height ? raw.width / raw.height : null),
+      seat: seat || { x: 0.5, y: 0.62 },
+      head: head || { x: 0.5, y: 0.18 },
+      headRadius: +(points.headRadius || (head && head.r) || 0.12),
+      footY: footY
+    };
+  }
+
+  function findPose(character, actId) {
+    if (!POSE_BOOK) return null;
+    var kind = POSE_KIND[actId] || actId;
+    var list = POSE_BOOK.poses || (Array.isArray(POSE_BOOK) ? POSE_BOOK : null);
+    var loose = null;
+    if (list) {
+      for (var i = 0; i < list.length; i++) {
+        var item = list[i];
+        if (item.character !== character) continue;
+        var name = item.pose || item.activity || item.kind;
+        if (name === actId) return readPose(item);
+        if (name === kind) loose = loose || item;
+      }
+    }
+    var owned = POSE_BOOK.characters && POSE_BOOK.characters[character];
+    if (owned) {
+      if (owned[actId]) return readPose(owned[actId]);
+      if (owned[kind]) return readPose(owned[kind]);
+    }
+    return loose ? readPose(loose) : null;
+  }
+
   function fxFor(id, act) {
-    var back = "";
     var front = "";
-    if (act === "lasso" && id === "D1") {
-      front = "";
-    }
-    if (act === "fish" && id === "D1") {
-      front = '<svg class="fx line" viewBox="0 0 100 80" style="left:55%;top:8%;width:50%;height:40%"><path d="M4 8 C 30 20 48 36 62 58" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="62" r="5" fill="none" stroke="#000" stroke-width="3"/></svg>';
-    }
     if (act === "paint" && id === "S1") {
-      front = '<svg class="fx stroke" viewBox="0 0 100 100"><path d="M34 16 C 46 34 28 48 40 66" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/><path d="M34 16 C 46 34 28 48 40 66" fill="none" stroke="#d4d4d4" stroke-width="3" stroke-linecap="round"/></svg>';
+      front = '<svg class="fx" viewBox="0 0 100 100"><path d="M40 8 C 55 22 30 36 48 52" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg>';
     }
     if (act === "frost" && id === "V") {
-      front = '<svg class="fx" viewBox="0 0 100 100"><path class="drip" d="M46 6 C 44 28 58 40 48 70" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/></svg>';
+      front = '<svg class="fx" viewBox="0 0 100 40"><path d="M48 2 C 46 14 60 18 50 36" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg>';
     }
-    if (act === "knit" && id === "A") {
-      back = '<svg class="fx" viewBox="0 0 100 100"><path d="M34 40 H66" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg>';
-      front = '<svg class="fx" viewBox="0 0 100 100"><path d="M34 40 C 20 58 28 72 18 90" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/></svg>';
+    if (act === "knit" && id === "E1") {
+      front = '<svg class="fx" viewBox="0 0 100 36"><path d="M4 8 H96" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M88 8 C 104 18 80 28 96 36" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/></svg>';
     }
-    if (act === "saw" && id === "S3") {
-      front = '<svg class="fx" viewBox="0 0 70 22" style="left:48%;top:78%;width:46%;height:16%"><path d="M2 6 H68 L62 16 H8 Z" fill="#fff" stroke="#000" stroke-width="2"/><path d="M14 16 V20 M28 16 V20 M42 16 V20 M56 16 V20" stroke="#000" stroke-width="2"/></svg>';
-    }
-    if (act === "ticket" && id === "G") {
-      front = '<svg class="fx ticket" viewBox="0 0 40 28" style="left:62%;top:8%;width:34%;height:18%"><rect x="2" y="3" width="36" height="22" rx="2" fill="#fff" stroke="#000" stroke-width="2"/><path d="M8 11 H32 M8 17 H20" stroke="#000" stroke-width="2"/></svg>';
+    if (act === "ticket" && id === "E1") {
+      front = '<svg class="fx" viewBox="0 0 40 28" style="left:18%;top:22%;width:46%;height:22%"><rect x="2" y="3" width="36" height="22" rx="2" fill="#fff" stroke="#000" stroke-width="2"/><path d="M8 11 H32 M8 17 H20" stroke="#000" stroke-width="2"/></svg>';
     }
     if (act === "coffee" && id === "D1") {
-      front = '<svg class="fx" viewBox="0 0 32 26" style="left:8%;top:18%;width:28%;height:16%"><path d="M4 6 H22 V16 A7 7 0 0 1 4 16 Z" fill="#fff" stroke="#000" stroke-width="2"/><path d="M22 9 H27 A4 4 0 0 1 22 16" fill="none" stroke="#000" stroke-width="2"/></svg>';
+      front = '<svg class="fx" viewBox="0 0 32 26" style="left:58%;top:6%;width:34%;height:18%"><path d="M4 6 H22 V16 A7 7 0 0 1 4 16 Z" fill="#fff" stroke="#000" stroke-width="2"/><path d="M22 9 H27 A4 4 0 0 1 22 16" fill="none" stroke="#000" stroke-width="2"/></svg>';
     }
-    return { back: back, front: front };
+    if (act === "saw" && id === "D2") {
+      front = "";
+    }
+    return front;
+  }
+
+  function layoutFigure(who, act, pose) {
+    var aspect = (pose && pose.aspect) || ASPECT[who] || 0.7;
+    var logo = logoSpan();
+    var letter = BOX[act.letter];
+    var seat = pose ? pose.seat : { x: 0.5, y: 0.9 };
+    var head = pose ? pose.head : { x: aspect > 0.85 ? 0.42 : 0.5, y: 0.16 };
+    var footY = pose ? pose.footY : 0.96;
+    var span = Math.max(0.5, footY - head.y);
+    var imgH = (0.9 * logo.h) / span;
+    var imgW = imgH * aspect / STAGE;
+    if (imgW > 70) {
+      var fit = 70 / imgW;
+      imgW *= fit;
+      imgH *= fit;
+    }
+    var left;
+    var top;
+    if (act.mode === "beside-left") {
+      left = letter.left - imgW * 0.8;
+      top = logo.top + (logo.h - imgH) * 0.42;
+    } else if (act.mode === "beside-right") {
+      left = letter.right - imgW * 0.22;
+      top = logo.top + (logo.h - imgH) * 0.42;
+    } else if (act.mode === "perch-right") {
+      var sx = letter.right - letter.w * 0.2;
+      var sy = letter.top + 0.8;
+      left = sx - seat.x * imgW;
+      top = sy - seat.y * imgH;
+    } else {
+      var py = letter.top + 0.8;
+      left = letter.cx - seat.x * imgW;
+      top = py - seat.y * imgH;
+    }
+    if (imgH > 78) {
+      var down = 78 / imgH;
+      imgW *= down;
+      imgH = 78;
+    }
+    if (top < 1) top = 1;
+    if (top + imgH > 97) top = Math.max(1, 97 - imgH);
+    if (left < 0) left = 0;
+    if (left + imgW > 99) left = Math.max(0, 99 - imgW);
+    return {
+      x: left, y: top, h: imgH,
+      hx: head.x, hy: head.y, hr: pose ? pose.headRadius : 0.14,
+      src: (pose && pose.file) || ("assets/characters/" + who + ".svg"),
+      fallback: "assets/characters/" + who + ".svg"
+    };
   }
 
   function buildScene(combo) {
     var actId = combo.act;
     var act = ACTS[actId];
-    var src = "assets/characters/" + combo.person.id + ".svg";
+    var pose = findPose(combo.person.id, actId);
+    var spot = layoutFigure(combo.person.id, act, pose);
     var html = [];
-    html.push('<img class="fig fig-back" data-x="' + act.x + '" data-y="' + act.y + '" data-h="' + act.h + '" src="' + src + '" alt="' + combo.person.name + '">');
+    html.push('<img class="logo-lock" src="assets/logo.webp" alt="" style="left:' + WORD.x + '%;top:' + WORD.y + '%;width:' + WORD.w + '%;height:' + WORD.h + '%">');
     LETTERS.forEach(function (L) {
       var b = BOX[L.id];
       var fx = fxFor(L.id, actId);
       var poseT = act.pose && act.pose[L.id] ? act.pose[L.id] : "";
       var origin = act.origin && act.origin[L.id] ? act.origin[L.id] : "50% 55%";
-      html.push('<div class="slot slot-' + L.id + '" style="left:' + n(b.left) + '%;top:' + n(b.top) + '%;width:' + n(b.w) + '%;height:' + n(b.h) + '%;z-index:5;transform-origin:' + origin + ';' + (poseT ? "transform:" + poseT + ";" : "") + '">' + fx.back + '<img src="assets/letters/' + L.id + '.png" alt="">' + fx.front + "</div>");
+      if (!fx && !poseT) return;
+      html.push('<div class="slot slot-' + L.id + '" style="left:' + n(b.left) + '%;top:' + n(b.top) + '%;width:' + n(b.w) + '%;height:' + n(b.h) + '%;transform-origin:' + origin + ';' + (poseT ? "transform:" + poseT + ";" : "") + '">' + fx + "</div>");
     });
-    if (act.hands) {
-      html.push('<img class="fig fig-front" data-x="' + act.x + '" data-y="' + act.y + '" data-h="' + act.h + '" src="' + src + '" alt="" style="clip-path:' + act.hands + '">');
-    }
+    html.push('<img class="fig fig-back" data-x="' + n(spot.x) + '" data-y="' + n(spot.y) + '" data-h="' + n(spot.h) + '" data-hx="' + spot.hx + '" data-hy="' + spot.hy + '" data-hr="' + spot.hr + '" data-fallback="' + spot.fallback + '" src="' + spot.src + '" alt="' + combo.person.name + '">');
     scene.innerHTML = html.join("");
     var back = scene.querySelector(".fig-back");
-    if (back) back.addEventListener("load", placeHead);
+    if (back) {
+      back.addEventListener("load", placeHead);
+      back.addEventListener("error", function () {
+        if (back.getAttribute("src") !== back.dataset.fallback) back.src = back.dataset.fallback;
+      });
+    }
     stage.className = "gate-stage gag-" + actId + (reduced ? " is-still" : "");
     if (hint) hint.textContent = act.hint;
     if (nameEl) nameEl.textContent = combo.person.name + ". " + act.hint + " Activate to enter.";
@@ -264,10 +319,13 @@
     var s = stage.getBoundingClientRect();
     var h = fig.getBoundingClientRect();
     if (!s.width || !h.width) return;
-    var left = (h.left - s.left) / s.width * 100;
-    var top = (h.top - s.top) / s.height * 100;
-    var width = h.width / s.width * 100;
-    var height = h.height / s.height * 100 * 0.34;
+    var hx = parseFloat(fig.dataset.hx || "0.5");
+    var hy = parseFloat(fig.dataset.hy || "0.16");
+    var hr = parseFloat(fig.dataset.hr || "0.14");
+    var width = h.width / s.width * 100 * hr * 2.4;
+    var height = h.height / s.height * 100 * hr * 2.4;
+    var left = (h.left - s.left) / s.width * 100 + (h.width / s.width * 100) * hx - width / 2;
+    var top = (h.top - s.top) / s.height * 100 + (h.height / s.height * 100) * hy - height / 2;
     head.style.left = left + "%";
     head.style.top = top + "%";
     head.style.width = width + "%";
@@ -320,12 +378,32 @@
 
   function applyCombo(combo) {
     if (!scene) return;
+    shown = combo;
     buildScene(combo);
   }
 
   window.addEventListener("resize", placeHead);
 
-  if (gate && scene) applyCombo(rollCombo());
+  var shown = null;
+  function bootGate() {
+    if (!shown) shown = rollCombo();
+    applyCombo(shown);
+  }
+
+  function loadPoses() {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", "assets/poses/poses.json");
+    xhr.onload = function () {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { POSE_BOOK = JSON.parse(xhr.responseText); } catch (err) { POSE_BOOK = null; }
+        if (shown) applyCombo(shown);
+      }
+    };
+    xhr.send();
+  }
+
+  if (gate && scene) bootGate();
+  loadPoses();
 
   function showGate() {
     window.scrollTo(0, 0);
