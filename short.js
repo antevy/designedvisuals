@@ -318,7 +318,7 @@
       node.sprite.style.backgroundSize = (clip.frames * boxW) + "px " + boxH + "px";
       node.sprite.style.backgroundPosition = (-frame * boxW) + "px 0";
       node.sprite.style.transform = "scaleX(" + lay.face + ")";
-      node._head = { x: lay.headX, y: lay.headY };
+      node._head = { x: lay.headX, y: lay.headY, r: (clip.headRadius || 48) * lay.scale };
     } else if (node.kind !== "prop") {
       if (!node.el.querySelector("img")) node.el.insertAdjacentHTML("afterbegin", pose.html || "");
       var graphic = node.el.querySelector("img, svg");
@@ -383,11 +383,12 @@
       var box = div.getBoundingClientRect();
       var bw = Math.min(box.width, maxW);
       var bh = box.height || 48;
+      var hr = (node._head.r || 36) * sc;
       var left = hx - bw / 2;
-      var top = hy - bh - 14;
-      if (top < 10) {
-        top = Math.max(10, Math.min(hy - bh * 0.2, sh - bh - 10));
-        left = hx < sw / 2 ? hx + 28 : hx - bw - 28;
+      var top = hy - hr - bh - 10;
+      if (top < 8) {
+        top = Math.max(8, Math.min(hy - bh * 0.35, sh - bh - 8));
+        left = hx < sw / 2 ? hx + hr + 12 : hx - bw - hr - 12;
       }
       left = Math.max(10, Math.min(left, sw - bw - 10));
       top = Math.max(10, Math.min(top, sh - bh - 10));

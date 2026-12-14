@@ -192,6 +192,7 @@
       if (run.mode === "walk") {
         var cycle = sheets.walk.clip.frames / sheets.walk.clip.fps;
         var speed = (0.46 * bodyH / Math.max(width, 1)) * 100 / cycle;
+        if (speed > 16) speed = 16;
         var leftward = run.dir < 0;
         if (NO_FLIP[id] && leftward) {
           anim = "idle";
@@ -216,9 +217,14 @@
         else if (run.mode === "action" && run.held > 3.4) {
           run.mode = "walk";
           run.held = 0;
-          run.dir = run.dir * -1;
-          if (NO_FLIP[id]) run.dir = 1;
-          run.x = run.dir > 0 ? Math.max(6, run.home - 36) : Math.min(92, run.home + 36);
+          var leftRoom = run.home - 34;
+          if (NO_FLIP[id] || leftRoom < 8) {
+            run.dir = 1;
+            run.x = Math.max(34, run.home - 14);
+          } else {
+            run.dir = -1;
+            run.x = Math.min(88, run.home + 14);
+          }
         }
         anim = run.mode;
       }
