@@ -1209,6 +1209,13 @@ code {
   .gate-figure,
   .gate-actor,
   .gate-prop svg,
+  .joint,
+  .slot,
+  .head,
+  .torso,
+  .fx,
+  .dust,
+  .half-top,
   .blink,
   .hmm i,
   .faq details[open] > p,
@@ -2112,123 +2119,247 @@ html.is-gated .gate {
   text-decoration: none;
 }
 
+@property --add {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .gate-cluster {
   position: relative;
-  width: min(54rem, 96vw);
-  height: min(40rem, 88vh);
-  transform-origin: 50% 46%;
+  width: min(98vw, calc(92vh * 1.12));
+  aspect-ratio: 1.12 / 1;
+  transform-origin: 50% 40%;
   will-change: transform;
 }
 
 .gate-stage {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.gate-logo {
-  position: absolute;
-  left: 14%;
-  width: 72%;
-  top: 27%;
-  height: auto;
-  z-index: 1;
-}
-
-.gate-prop {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  container-type: size;
+}
+
+.gate-scene { position: absolute; inset: 0; }
+
+.slot {
+  position: absolute;
+  transform-origin: 50% 60%;
+}
+
+.slot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.half-top { clip-path: inset(0 0 54% 0); transform-origin: 50% 100%; }
+.half-bot { clip-path: inset(64% 0 0 0); }
+
+.slot .fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
 
-.gate-prop svg {
+.joint {
   position: absolute;
-  overflow: visible;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  transform: rotate(calc(var(--rest, 0deg) + var(--add)));
 }
 
-.gate-actor {
+.bone {
   position: absolute;
-  z-index: 3;
-  height: 58%;
-  width: 28%;
+  left: 0;
+  top: 0;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 2.5px solid #000;
+  border-radius: 999px;
+  box-sizing: border-box;
 }
 
-.gate-figure {
-  height: 100%;
-  width: auto;
-  max-width: none;
-  display: block;
-  transform-origin: 50% 18%;
-  animation: breathe 3.4s ease-in-out infinite;
+.bone.arm { width: 4.4cqh; height: 16cqh; }
+.bone.fore { width: 3.8cqh; height: 15cqh; }
+.bone.thigh { width: 5.2cqh; height: 18cqh; }
+.bone.shin { width: 4.2cqh; height: 17cqh; }
+.j-all, .j-alr { top: 16cqh; }
+.j-lll, .j-llr { top: 18cqh; }
+
+.hand {
+  position: absolute;
+  top: 14.2cqh;
+  left: 0;
+  width: 5cqh;
+  height: 4.2cqh;
+  transform: translate(-50%, -20%);
+  background: #fff;
+  border: 2.5px solid #000;
+  border-radius: 46% 46% 50% 50%;
+  box-sizing: border-box;
 }
 
-.gate-actor:has(.gate-head:hover) .gate-figure,
-.gate-actor:has(.gate-head:focus-visible) .gate-figure {
-  animation: head-wobble 0.45s ease;
+.hand::before {
+  content: "";
+  position: absolute;
+  width: 2cqh;
+  height: 2.6cqh;
+  left: 68%;
+  top: -28%;
+  background: #fff;
+  border: 2px solid #000;
+  border-radius: 40%;
+}
+
+.shoe {
+  position: absolute;
+  top: 16cqh;
+  left: 0;
+  width: 7cqh;
+  height: 3.4cqh;
+  transform: translate(-40%, -10%);
+  background: #fff;
+  border: 2.5px solid #000;
+  border-radius: 40% 46% 46% 40%;
+  box-sizing: border-box;
+}
+
+.torso {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%) rotate(calc(var(--rest, 0deg) + var(--add)));
+  transform-origin: 50% 100%;
+}
+
+.chest {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20cqh;
+  height: 22cqh;
+  transform: translate(-50%, -4%);
+  background: #fff;
+  border: 3px solid #000;
+  border-radius: 42% 42% 36% 36%;
+  box-sizing: border-box;
+}
+
+.who-baker .chest {
+  background: #d4d4d4 radial-gradient(#fff 16%, transparent 18%) 0 0 / 4.2cqh 4.2cqh;
+  border-radius: 46% 46% 40% 40%;
+}
+
+.who-kid .chest {
+  background: repeating-linear-gradient(#fff 0 1.6cqh, #d4d4d4 1.6cqh 3.2cqh);
+}
+
+.who-cop .chest,
+.who-director .chest { background: #fff; }
+.who-cop .chest::after,
+.who-banker .chest::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 3.2cqh;
+  height: 10cqh;
+  transform: translateX(-50%);
+  background: #111;
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+}
+
+.who-lumberjack .chest {
+  background: repeating-linear-gradient(90deg, #fff 0 1.6cqh, #d4d4d4 1.6cqh 3.2cqh);
+}
+
+.who-grandma .chest,
+.who-angler .chest,
+.who-rancher .chest,
+.who-shopkeeper .chest { background: #d4d4d4; }
+
+.who-inventor .chest { background: #fff; }
+.who-inventor .chest::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 12%;
+  height: 2px;
+  background: #000;
+  box-shadow: 0 -3cqh 0 #000, 0 -6cqh 0 #000;
+}
+
+.head {
+  position: absolute;
+  width: 22cqh;
+  height: 24cqh;
+  transform: translateX(-50%) rotate(calc(var(--rest, 0deg) + var(--add) + var(--glance, 0deg)));
+  transform-origin: 50% 80%;
+  z-index: 17;
+}
+
+.head svg { width: 100%; height: 100%; overflow: visible; display: block; }
+
+.grip {
+  position: absolute;
+  bottom: -2cqh;
+  width: 5.2cqh;
+  height: 3.6cqh;
+  background: #fff;
+  border: 2.5px solid #000;
+  border-radius: 42% 42% 50% 50%;
+  box-sizing: border-box;
+}
+
+.prop {
+  position: absolute;
+  left: 70%;
+  top: -10%;
+  pointer-events: none;
+}
+
+.prop-cup { width: 4.5cqh; height: 3.6cqh; }
+.prop-brush { width: 3cqh; height: 8cqh; transform: rotate(-30deg); }
+.prop-broom { width: 3cqh; height: 16cqh; transform: rotate(20deg); transform-origin: 50% 0; }
+.prop-wrench { width: 7cqh; height: 7cqh; transform: rotate(-20deg); }
+.prop-rod { width: 18cqh; height: 3cqh; transform: rotate(-28deg); transform-origin: 0 50%; }
+.prop-saw { width: 12cqh; height: 3.4cqh; }
+.prop-mega { width: 8cqh; height: 5cqh; }
+
+.dust {
+  position: absolute;
+  bottom: 5%;
+  width: 1.4cqh;
+  height: 1.4cqh;
+  margin-left: -0.7cqh;
+  background: #fff;
+  border: 1.5px solid #000;
+  border-radius: 50%;
+  z-index: 12;
 }
 
 .gate-head {
   position: absolute;
-  left: 22%;
-  top: 10%;
-  width: 52%;
-  height: 28%;
+  z-index: 24;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  cursor: zoom-in;
   padding: 0;
+  cursor: zoom-in;
 }
 
-.act-sit { left: 18%; top: -2%; height: 52%; transform-origin: 50% 62%; animation: leg-swing 1.8s ease-in-out infinite; }
-.act-hang { left: 40%; top: 58%; height: 50%; transform-origin: 50% 6%; animation: leg-swing 1.6s ease-in-out infinite; }
-.act-coffee { left: -2%; top: 16%; height: 58%; }
-.act-climb { right: -2%; left: auto; top: 6%; height: 64%; animation: climb-bob 1.4s ease-in-out infinite; }
-.act-paint { right: 0; left: auto; top: 14%; height: 56%; }
-.act-lasso { left: 2%; top: 38%; height: 54%; }
-.act-fish { left: 46%; top: -4%; height: 50%; }
-.act-saw { left: 30%; top: 52%; height: 48%; }
-.act-frost { left: 34%; top: -6%; height: 48%; }
-.act-ticket { left: -4%; top: 28%; height: 56%; }
-.act-coins { left: 26%; top: -4%; height: 48%; }
-.act-wrench { right: -1%; left: auto; top: 18%; height: 54%; }
-.act-knit { left: -2%; top: 30%; height: 56%; }
-.act-kite { left: 58%; top: 46%; height: 50%; }
-.act-sweep { left: 4%; top: 50%; height: 50%; animation: sweep 1.3s ease-in-out infinite; }
-
-.prop-cup { left: 8%; top: 38%; width: 2.2rem; animation: sip 2.4s ease-in-out infinite; }
-.prop-brush { right: 8%; top: 34%; width: 2.4rem; animation: dab 0.8s ease-in-out infinite; }
-.prop-rope { left: 18%; top: 30%; width: 46%; animation: rope-sway 2s ease-in-out infinite; transform-origin: 80% 20%; }
-.prop-rod { left: 58%; top: 8%; width: 28%; animation: cast 2.2s ease-in-out infinite; transform-origin: 0 80%; }
-.prop-saw { left: 34%; top: 58%; width: 18%; animation: sawing 0.45s ease-in-out infinite; }
-.prop-bag { left: 46%; top: 18%; width: 2.6rem; animation: dab 1.1s ease-in-out infinite; }
-.prop-ticket { left: 6%; top: 42%; width: 2.4rem; animation: dab 1.6s ease-in-out infinite; }
-.prop-coins { left: 36%; top: 24%; width: 4rem; }
-.prop-coins circle { animation: coin 1.2s ease-in-out infinite; }
-.prop-wrench { right: 10%; top: 36%; width: 2.6rem; animation: turn 1.4s ease-in-out infinite; transform-origin: 30% 70%; }
-.prop-scarf { left: 8%; top: 36%; width: 22%; }
-.prop-kite { right: 6%; top: 4%; width: 4.2rem; animation: kite-drift 2.6s ease-in-out infinite; }
-.prop-string { right: 14%; top: 12%; width: 2px; height: 28%; background: #fff; box-shadow: 0 0 0 1px #000; transform: rotate(18deg); }
-.prop-broom { left: 10%; top: 62%; width: 2.2rem; animation: sweep 1.3s ease-in-out infinite; transform-origin: 50% 0; }
-
-.blink {
-  position: absolute;
-  left: 34%;
-  top: 22%;
-  width: 28%;
-  height: 0.35rem;
-  background: #000;
-  border-radius: 2px;
-  opacity: 0;
-  animation: blink 4.6s infinite;
-  pointer-events: none;
-}
+.gate-head:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 .hmm {
   position: absolute;
-  left: 62%;
-  top: 2%;
+  z-index: 23;
   display: flex;
   gap: 0.28rem;
   pointer-events: none;
@@ -2248,8 +2379,7 @@ html.is-gated .gate {
 
 .gate-hint {
   position: absolute;
-  left: 70%;
-  top: 8%;
+  z-index: 23;
   width: max-content;
   max-width: 11rem;
   background: #fff;
@@ -2261,29 +2391,28 @@ html.is-gated .gate {
   font-weight: 750;
   opacity: 0;
   pointer-events: none;
-  z-index: 4;
 }
 
-.gate-head:hover + .gate-hint,
-.gate-head:focus-visible + .gate-hint {
-  opacity: 1;
-}
+.gate-head:hover ~ .gate-hint,
+.gate-head:focus-visible ~ .gate-hint,
+.gate-stage:has(.gate-head:hover) .gate-hint,
+.gate-stage:has(.gate-head:focus-visible) .gate-hint { opacity: 1; }
 
 .gate-cloud {
   position: absolute;
   left: 50%;
-  top: 46%;
+  top: 40%;
   width: 5rem;
   height: 3.4rem;
   background: #fff;
   border-radius: 50%;
   transform: translate(-50%, -50%) scale(0);
-  z-index: 4;
+  z-index: 30;
   pointer-events: none;
 }
 
 .gate.is-zoom .gate-cluster {
-  transform: scale(6.2);
+  transform: scale(6);
   transition: transform 1.45s cubic-bezier(0.7, 0, 0.2, 1);
 }
 
@@ -2292,130 +2421,196 @@ html.is-gated .gate {
   transition: transform 1.15s cubic-bezier(0.55, 0, 0.3, 1) 0.45s;
 }
 
-.gate.is-reveal {
-  opacity: 0;
-  transition: opacity 0.4s linear;
-}
+.gate.is-reveal { opacity: 0; transition: opacity 0.4s linear; }
 
-@keyframes breathe {
-  0%, 100% { transform: scale(1) rotate(var(--glance, 0deg)); }
-  50% { transform: scale(1.025) rotate(var(--glance, 0deg)); }
-}
+.gate-stage:not(.is-still) .head { animation: look 2.6s ease-in-out -1.05s infinite; }
+.gate-stage:not(.is-still) .gag-arm { animation: elbow 2.6s ease-in-out -1.05s infinite; }
+.gate-stage:not(.is-still) .gag-shoulder { animation: shoulder 2.6s ease-in-out -0.85s infinite; }
 
-@keyframes head-wobble {
-  0% { transform: rotate(calc(var(--glance, 0deg) - 4deg)); }
-  40% { transform: rotate(calc(var(--glance, 0deg) + 5deg)); }
-  100% { transform: rotate(var(--glance, 0deg)); }
-}
+.gag-sit .j-lll, .gag-sit .j-llr,
+.gag-coins .j-lll, .gag-coins .j-llr { animation: kick 2.6s ease-in-out -1.05s infinite; }
+.gag-sit .j-llr, .gag-coins .j-llr { animation-delay: -1.35s; }
+.gag-sit .slot-G, .gag-coins .slot-N { animation: dent 2.6s ease-in-out -1.05s infinite; transform-origin: 50% 0; }
+.gag-coins .coin { animation: coin 1.1s ease-in-out infinite; }
 
-@keyframes blink {
-  0%, 90%, 100% { opacity: 0; transform: scaleY(0.3); }
-  93%, 96% { opacity: 1; transform: scaleY(1); }
-}
+.gag-hang .j-lll, .gag-hang .j-llr { animation: dangle 2.4s ease-in-out -0.7s infinite; }
+.gag-hang .j-llr { animation-delay: -1.15s; }
+.gag-hang .slot-N { animation: sag 2.4s ease-in-out -0.7s infinite; transform-origin: 50% 8%; }
 
+.gag-coffee .slot-D1 { animation: leanletter 2.6s ease-in-out -1.05s infinite; transform-origin: 20% 100%; }
+.gag-coffee .torso { animation: torso-lean 2.6s ease-in-out -1.05s infinite; }
+
+.gag-climb .slot-E2 { animation: shift 2.4s ease-in-out -0.8s infinite; }
+.gag-climb .slot-D2 { animation: shift 2.4s ease-in-out -1.4s infinite; }
+.gag-climb .j-lul, .gag-climb .j-lur { animation: step 1.2s ease-in-out infinite; }
+.gag-climb .j-lur { animation-delay: -0.6s; }
+
+.gag-lasso .slot-D1 { animation: yank 2.6s ease-in-out -1.05s infinite; transform-origin: 80% 30%; }
+.gag-lasso .rope { animation: tighten 2.6s ease-in-out -1.05s infinite; transform-origin: 70% 40%; }
+
+.gag-fish .slot-D1 { animation: bite 2.6s ease-in-out -1.05s infinite; transform-origin: 50% 80%; }
+.gag-fish .line { animation: line-tug 2.6s ease-in-out -1.05s infinite; transform-origin: 70% 0; }
+
+.gag-saw .half-top { animation: notch 2.4s ease-in-out -0.9s infinite; }
+.gag-saw .prop-saw { animation: sawing 0.42s ease-in-out infinite; }
+
+.gag-frost .drip { animation: drip 2.6s ease-in-out -1.05s infinite; transform-origin: 50% 0; }
+.gag-paint .stroke path { stroke-dasharray: 90; animation: draw 2.6s ease-in-out -1.05s infinite; }
+
+.gag-wrench .slot-G { animation: straighten 2.6s ease-in-out -1.05s infinite; transform-origin: 50% 80%; }
+.gag-wrench .prop-wrench { animation: turn 1.3s ease-in-out infinite; transform-origin: 30% 70%; }
+
+.gag-ticket .ticket { animation: stick 2.6s ease-in-out -1.05s infinite; transform-origin: 0 0; }
+.gag-kite .slot-I1 { animation: tug 2.6s ease-in-out -1.05s infinite; transform-origin: 50% 0; }
+.gag-kite .kite { animation: kite-drift 2.4s ease-in-out infinite; }
+.gag-sweep .dust { animation: dust-off 2.6s ease-in-out infinite; }
+.gag-knit .needle { animation: needles 0.8s ease-in-out infinite; }
+.gag-director .slot-I1 { animation: clap 2.4s ease-in-out -0.8s infinite; transform-origin: 50% 100%; }
+
+@keyframes look {
+  0%, 42% { --add: 0deg; }
+  58%, 78% { --add: -12deg; }
+  100% { --add: 0deg; }
+}
+@keyframes elbow {
+  0%, 100% { --add: 0deg; }
+  18% { --add: -16deg; }
+  46% { --add: 22deg; }
+  68% { --add: 4deg; }
+}
+@keyframes shoulder {
+  0%, 100% { --add: 0deg; }
+  16% { --add: 12deg; }
+  44% { --add: -18deg; }
+  66% { --add: -4deg; }
+}
+@keyframes kick {
+  0%, 100% { --add: 0deg; }
+  16% { --add: -18deg; }
+  42% { --add: 28deg; }
+  64% { --add: 6deg; }
+}
+@keyframes dangle {
+  0%, 100% { --add: -12deg; }
+  50% { --add: 16deg; }
+}
+@keyframes step {
+  0%, 100% { --add: -8deg; }
+  50% { --add: 14deg; }
+}
+@keyframes torso-lean {
+  0%, 100% { --add: 0deg; }
+  40% { --add: -8deg; }
+}
+@keyframes dent {
+  0%, 100% { transform: scaleY(0.78) translateY(8%); }
+  16% { transform: scaleY(1) translateY(0); }
+  44% { transform: scaleY(0.68) translateY(12%); }
+  66% { transform: scaleY(0.8) rotate(-4deg); }
+}
+@keyframes sag {
+  0%, 100% { transform: rotate(6deg) translateY(2%); }
+  20% { transform: rotate(0deg); }
+  50% { transform: rotate(11deg) translateY(6%); }
+}
+@keyframes leanletter {
+  0%, 100% { transform: rotate(-9deg); }
+  18% { transform: rotate(-2deg); }
+  48% { transform: rotate(-16deg); }
+}
+@keyframes shift {
+  0%, 100% { transform: translateX(0); }
+  35% { transform: translateX(-3%); }
+  60% { transform: translateX(4%); }
+}
+@keyframes yank {
+  0%, 100% { transform: rotate(-26deg) translate(-6%, 4%); }
+  16% { transform: rotate(4deg) translate(1%, 0); }
+  44% { transform: rotate(-32deg) translate(-10%, 8%); }
+  68% { transform: rotate(-22deg) translate(-4%, 2%); }
+}
+@keyframes tighten {
+  0%, 100% { transform: scale(0.94); }
+  18% { transform: scale(1.08); }
+  46% { transform: scale(0.86) rotate(-6deg); }
+}
+@keyframes bite {
+  0%, 100% { transform: translateY(-14%) rotate(-4deg); }
+  16% { transform: translateY(1%); }
+  42% { transform: translateY(6%) rotate(3deg); }
+  62% { transform: translateY(-18%) rotate(-6deg); }
+}
+@keyframes line-tug {
+  0%, 100% { transform: rotate(-4deg); }
+  40% { transform: rotate(6deg); }
+  62% { transform: rotate(-8deg); }
+}
+@keyframes notch {
+  0%, 100% { transform: rotate(-9deg); }
+  18% { transform: rotate(1deg); }
+  40% { transform: rotate(6deg); }
+  56% { transform: rotate(-16deg); }
+}
+@keyframes sawing { 50% { transform: translateX(1.4cqh) rotate(-8deg); } }
+@keyframes drip {
+  0%, 70%, 100% { transform: scaleY(1); }
+  12% { transform: scaleY(0.12); }
+  48% { transform: scaleY(1); }
+}
+@keyframes draw {
+  0%, 62%, 100% { stroke-dashoffset: 0; }
+  14% { stroke-dashoffset: 90; }
+}
+@keyframes straighten {
+  0%, 55%, 100% { transform: rotate(0deg); }
+  16% { transform: rotate(12deg); }
+}
+@keyframes stick {
+  0%, 58%, 100% { transform: rotate(-8deg) scale(1); }
+  14% { transform: rotate(8deg) scale(0.7) translate(10%, -30%); }
+}
+@keyframes tug {
+  0%, 100% { transform: rotate(5deg); }
+  20% { transform: rotate(-2deg); }
+  48% { transform: rotate(12deg) translateX(3%); }
+}
+@keyframes clap {
+  0%, 100% { transform: rotate(0); }
+  18% { transform: rotate(-16deg); }
+  36% { transform: rotate(2deg); }
+}
+@keyframes dust-off {
+  0%, 20% { transform: translate(0, 0); opacity: 1; }
+  70% { transform: translate(7cqh, -3cqh); opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes needles { 50% { transform: translateY(1.2cqh) rotate(8deg); } }
+@keyframes coin { 50% { transform: translateY(-1.2cqh); } }
+@keyframes kite-drift { 50% { transform: translate(1.5cqh, -2cqh) rotate(8deg); } }
 @keyframes dot {
   0%, 100% { transform: translateY(0); opacity: 0.4; }
   50% { transform: translateY(-5px); opacity: 1; }
 }
 
-@keyframes leg-swing {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(5deg); }
-}
-
-@keyframes climb-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-@keyframes sip { 50% { transform: rotate(-12deg); } }
-@keyframes dab { 50% { transform: translateY(4px) rotate(8deg); } }
-@keyframes rope-sway { 50% { transform: rotate(6deg); } }
-@keyframes cast { 50% { transform: rotate(-16deg); } }
-@keyframes sawing { 50% { transform: translateX(8px); } }
-@keyframes turn { 50% { transform: rotate(28deg); } }
-@keyframes kite-drift { 50% { transform: translate(6px, -8px) rotate(8deg); } }
-@keyframes sweep { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
-@keyframes coin { 50% { transform: translateY(-3px); } }
-
-.ink {
-  position: fixed;
-  inset: 0;
-  z-index: 55;
-  background: #000;
-  transform: scaleX(0);
-  transform-origin: left center;
-  pointer-events: none;
-}
-
-.ink.is-on {
-  animation: ink-wipe 0.62s ease;
-}
-
-@keyframes ink-wipe {
-  0% { transform: scaleX(0); transform-origin: left center; }
-  42% { transform: scaleX(1); transform-origin: left center; }
-  43% { transform: scaleX(1); transform-origin: right center; }
-  100% { transform: scaleX(0); transform-origin: right center; }
-}
-
-.pencil {
-  position: fixed;
-  inset: 0;
-  z-index: 45;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.actor img,
-.peek-crop img {
-  animation: boil 0.32s steps(2) infinite;
-}
-
-@keyframes boil {
-  0% { translate: 0 0; }
-  50% { translate: 0.7px -0.5px; }
-}
-
-form.is-folding {
-  animation: fold-plane 0.7s ease forwards;
-  transform-origin: 20% 40%;
-}
-
-.plane {
-  position: absolute;
-  width: 4.5rem;
-  left: 30%;
-  top: 40%;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.plane.is-flying {
-  animation: throw-plane 0.85s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-}
-
-@keyframes fold-plane {
-  to { transform: scale(0.15) rotate(-18deg); opacity: 0.2; }
-}
-
-@keyframes throw-plane {
-  0% { transform: translate(0, 0) rotate(-8deg); opacity: 1; }
-  100% { transform: translate(70vw, -40vh) rotate(20deg); opacity: 0; }
-}
-
-#suggest,
-.suggest-grid > div {
-  position: relative;
-}
+.gate-stage.is-still .joint,
+.gate-stage.is-still .torso,
+.gate-stage.is-still .head,
+.gate-stage.is-still .slot,
+.gate-stage.is-still .half-top,
+.gate-stage.is-still .fx,
+.gate-stage.is-still .dust,
+.gate-stage.is-still .prop,
+.gate-stage.is-still .rope,
+.gate-stage.is-still .drip,
+.gate-stage.is-still .line,
+.gate-stage.is-still .ticket,
+.gate-stage.is-still .coin,
+.gate-stage.is-still .needle { animation: none !important; }
 
 @media (max-width: 760px) {
-  .gate-cluster { width: min(24rem, 100vw); height: min(34rem, 86vh); }
-  .gate-logo { left: 6%; width: 88%; top: 30%; }
-  .gate-actor { height: 46%; }
-  .gate.is-zoom .gate-cluster { transform: scale(7.2); }
-  .gate-hint { max-width: 8rem; font-size: 0.68rem; }
+  .gate-cluster { width: min(100vw, calc(78vh * 1.12)); }
+  .gate.is-zoom .gate-cluster { transform: scale(7); }
+  .gate-hint { max-width: 8.2rem; font-size: 0.68rem; }
 }
 
 @media print {
