@@ -38,7 +38,7 @@
   var last = 0;
   var nodes = [];
   var salt = 1;
-  var NO_FLIP = { cop: 1, banker: 1 };
+  var NO_FLIP = { cop: 1, banker: 1, shopkeeper: 1 };
   var sheetBook = [];
   var sheetImg = {};
 
@@ -170,7 +170,7 @@
   function sample(time) {
     var cast = story.cast;
     var enter0 = 2.2;
-    var enter1 = 5.2;
+    var enter1 = 5.4;
     var talk0 = 5.2;
     var talk1 = 13.2;
     var gag0 = 13.2;
@@ -181,7 +181,6 @@
     if (time < enter0) card = "title";
     else if (time >= 16.4) card = "end";
 
-    var enterU = ease((time - enter0) / (enter1 - enter0));
     var gagU = ease((time - gag0) / (gag1 - gag0));
     if (time < gag0) gagU = 0;
     if (time > gag1) gagU = 1;
@@ -198,29 +197,28 @@
     if (time >= pay0 && time < pay1 && payoff) activeLine = payoff;
 
     var focus = null;
+    var walkU = time <= enter0 ? 0 : ease(Math.min(1, (time - enter0) / (enter1 - enter0)));
     var actors = cast.map(function (actor, index) {
-      var homeX = actor.x;
       var hop = 0;
       var speaking = activeLine && activeLine.who === actor.id;
-      if (speaking && card === "scene") hop = Math.sin((time - talk0) * 7) * 0.012;
+      if (speaking && card === "scene" && walkU >= 1) hop = Math.sin((time - talk0) * 7) * 0.012;
       if (time >= gag0 && time < gag1) hop += Math.sin(time * 8) * 0.008;
-      var fromSide = index % 2 === 0 || NO_FLIP[actor.id];
-      var startX = fromSide ? actor.x - 0.12 : actor.x + 0.12;
-      var x = time < enter0 ? startX : startX + (homeX - startX) * Math.min(1, enterU);
-      var face = 1;
-      var anim = "action";
+      var walking = walkU < 1 && card === "scene";
+      var anim = walking ? (sheetClip(actor.id, "walkprop") ? "walkprop" : (sheetClip(actor.id, "walk") ? "walk" : "action")) : "action";
       if (speaking && focus === null) focus = actor;
       return {
         id: actor.id,
         html: actor.html,
-        x: x,
+        x: actor.x,
         y: actor.y - hop,
         w: actor.w,
         h: actor.h,
         rot: actor.rot + (speaking ? Math.sin(time * 5) * 1.5 : 0),
-        flip: face,
+        flip: 1,
         anim: anim,
+        walkU: walkU,
         z: actor.z,
+        slot: index,
         bubble: speaking ? activeLine.text : ""
       };
     });
@@ -278,6 +276,92 @@
     });
   }
 
+  function walkClipOf(id) {
+    return sheetClip(id, "walkprop") || sheetClip(id, "walk") || sheetClip(id, "action") || sheetClip(id, "idle");
+  }
+
+  function sheetSpan(clip) {
+    var existingW = clip.existingFrame && clip.existingFrame.frameWidth ? clip.existingFrame.frameWidth : clip.frameWidth;
+    var ax = clip.anchorOffset && clip.anchorOffset.x ? clip.anchorOffset.x : 0;
+    var left = ax + existingW / 2;
+    return { left: left, right: clip.frameWidth - left };
+  }
+
+  function facingLocked(id) {
+    var clip = sheetClip(id, "walkprop");
+    if (clip && clip.mirrorSafeForLeft === false) return true;
+    return !!NO_FLIP[id];
+  }
+
+  function assignLanes(actors, sw, sh) {
+    var specs = actors.map(function (actor, index) {
+      var action = sheetClip(actor.id, "action") || walkClipOf(actor.id);
+      var walk = walkClipOf(actor.id) || action;
+      var locked = facingLocked(actor.id);
+      if (!action) return { actor: actor, index: index, dispW: sw * 0.28, leftPx: sw * 0.14, rightPx: sw * 0.14, noFlip: locked };
+      var person = Math.max(40, action.baselineY - (action.headCenter.y - action.headRadius));
+      var scale = (actor.h * sh) / person;
+      var spanA = sheetSpan(action);
+      var spanW = sheetSpan(walk || action);
+      var left = Math.max(spanA.left, spanW.left);
+      var right = Math.max(spanA.right, spanW.right);
+      if (!locked) {
+        var side = Math.max(left, right);
+        left = side;
+        right = side;
+      }
+      var margin = Math.max(10, sh * 0.04);
+      if (action.frameHeight * scale > sh - margin * 2) scale = (sh - margin * 2) / action.frameHeight;
+      return {
+        actor: actor,
+        index: index,
+        scale: scale,
+        leftPx: left * scale,
+        rightPx: right * scale,
+        dispW: (left + right) * scale,
+        noFlip: locked
+      };
+    });
+    var gap = Math.max(16, sw * 0.025);
+    var margin = Math.max(12, sw * 0.02);
+    var travel = Math.max(48, Math.min(140, sw * 0.12));
+    var order = specs.map(function (_, i) { return i; }).sort(function (a, b) {
+      if (specs[a].noFlip !== specs[b].noFlip) return specs[a].noFlip ? -1 : 1;
+      return a - b;
+    });
+    var frames = 0;
+    specs.forEach(function (spec) { frames += spec.dispW; });
+    var avail = sw - margin * 2;
+    var need = frames + travel * specs.length + gap * Math.max(0, specs.length - 1);
+    if (need > avail && frames > 0) {
+      var room = avail - gap * Math.max(0, specs.length - 1) - travel * specs.length;
+      var k = Math.max(0.28, room / frames);
+      specs.forEach(function (spec) {
+        spec.scale = (spec.scale || 1) * k;
+        spec.dispW *= k;
+        spec.leftPx *= k;
+        spec.rightPx *= k;
+      });
+    }
+    var x = margin;
+    order.forEach(function (i, slot) {
+      var spec = specs[i];
+      spec.laneL = x;
+      spec.laneR = x + spec.dispW + travel;
+      var walkRight = spec.noFlip || slot < order.length / 2;
+      spec.start = walkRight ? spec.laneL + spec.leftPx : spec.laneR - spec.rightPx;
+      spec.home = walkRight ? spec.laneR - spec.rightPx : spec.laneL + spec.leftPx;
+      spec.face = walkRight ? 1 : -1;
+      x = spec.laneR + gap;
+      spec.actor.laneHome = spec.home;
+      spec.actor.laneStart = spec.start;
+      spec.actor.fitScale = spec.scale;
+      spec.actor.noFlip = spec.noFlip;
+      spec.actor.z = 4 + slot;
+      spec.actor.slot = slot;
+    });
+  }
+
   function applyNode(node, pose) {
     var stage = document.getElementById("theater-stage");
     var sw = stage ? stage.clientWidth : 960;
@@ -287,6 +371,19 @@
     node.el.style.transform = "rotate(" + (pose.rot || 0) + "deg)";
     var clip = node.kind === "character" || node.kind === "secret" ? sheetClip(pose.id, pose.anim || "idle") : null;
     if (clip && node.sprite) {
+      var u = pose.walkU == null ? 1 : pose.walkU;
+      if (pose.laneHome != null) {
+        var start = pose.laneStart == null ? pose.laneHome : pose.laneStart;
+        pose.feetX = start + (pose.laneHome - start) * u;
+        if (u < 1) {
+          pose.flip = pose.noFlip ? 1 : (pose.laneHome >= start ? 1 : -1);
+          if (pose.noFlip && pose.laneHome < start) {
+            pose.feetX = pose.laneStart;
+            pose.flip = 1;
+          }
+          clip = sheetClip(pose.id, pose.anim) || clip;
+        } else pose.flip = 1;
+      }
       var lay = spriteLayout(clip, pose, sw, sh);
       node.el.style.left = lay.feetX + "px";
       node.el.style.top = lay.top + "px";
@@ -296,24 +393,50 @@
       var boxH = Math.max(1, Math.round(lay.dispH));
       node.sprite.style.width = boxW + "px";
       node.sprite.style.height = boxH + "px";
-      node.sprite.style.marginLeft = (-boxW / 2) + "px";
+      node.sprite.style.marginLeft = (-lay.left) + "px";
+      node.sprite.style.transformOrigin = ((lay.left / Math.max(lay.dispW, 1)) * 100) + "% 100%";
       Array.prototype.forEach.call(node.el.children, function (child) {
         if (child !== node.sprite) child.remove();
       });
       node.sprite.hidden = false;
-      var strip = node.sprite.querySelector("img");
+      var strip = node.sprite.querySelector(".strip-a");
+      var back = node.sprite.querySelector(".strip-b");
       if (!strip) {
         strip = document.createElement("img");
+        strip.className = "strip-a";
         strip.alt = "";
         node.sprite.appendChild(strip);
+        back = document.createElement("img");
+        back.className = "strip-b";
+        back.alt = "";
+        back.style.opacity = "0";
+        node.sprite.appendChild(back);
       }
-      if (strip.getAttribute("src") !== clip.file) strip.setAttribute("src", clip.file);
+      if (strip.getAttribute("src") && strip.getAttribute("src") !== clip.file && strip._fw === clip.frameWidth) {
+        back.setAttribute("src", strip.getAttribute("src"));
+        back.width = strip.width;
+        back.height = strip.height;
+        back.style.width = strip.style.width;
+        back.style.height = "auto";
+        back.style.marginLeft = strip.style.marginLeft;
+        back.style.opacity = "1";
+        node.sprite._fadeUntil = performance.now() + 220;
+      }
+      strip.setAttribute("src", clip.file);
       var frame = Math.floor(t * clip.fps) % clip.frames;
       strip.width = clip.frameWidth * clip.frames;
       strip.height = clip.frameHeight;
       strip.style.width = (clip.frames * boxW) + "px";
       strip.style.height = "auto";
       strip.style.marginLeft = (-frame * boxW) + "px";
+      strip._fw = clip.frameWidth;
+      if (node.sprite._fadeUntil) {
+        var left = node.sprite._fadeUntil - performance.now();
+        var p = left <= 0 ? 1 : 1 - left / 220;
+        strip.style.opacity = String(p);
+        back.style.opacity = String(1 - p);
+        if (left <= 0) node.sprite._fadeUntil = 0;
+      } else strip.style.opacity = "1";
       node.sprite.style.transform = "scaleX(" + lay.face + ")";
       node._head = { x: lay.headX, y: lay.headY, r: (clip.headRadius || 48) * lay.scale };
     } else if (node.kind !== "prop") {
@@ -335,29 +458,33 @@
     var body = sheetClip(pose.id, "action") || sheetClip(pose.id, "idle") || clip;
     var person = Math.max(40, body.baselineY - (body.headCenter.y - body.headRadius));
     var scale = (pose.h * sh) / person;
+    if (pose.fitScale) scale = Math.min(scale, pose.fitScale);
     var margin = Math.max(8, sh * 0.03);
     var maxH = sh - margin * 2;
     if (clip.frameHeight * scale > maxH) scale = maxH / clip.frameHeight;
     if (clip.frameWidth * scale > sw - margin * 2) scale = (sw - margin * 2) / clip.frameWidth;
-    var feetX = (pose.x + pose.w / 2) * sw;
+    var span = sheetSpan(clip);
+    var left = span.left * scale;
+    var right = span.right * scale;
+    var feetX = pose.feetX != null ? pose.feetX : (pose.x + pose.w / 2) * sw;
     var feetY = (pose.y + pose.h) * sh;
-    var half = clip.frameWidth * scale / 2;
-    if (feetX - half < margin) feetX = half + margin;
-    if (feetX + half > sw - margin) feetX = sw - margin - half;
+    if (feetX - left < margin) feetX = left + margin;
+    if (feetX + right > sw - margin) feetX = sw - margin - right;
     var top = feetY - clip.baselineY * scale;
     if (top < margin) feetY += margin - top;
     var bottom = feetY + (clip.frameHeight - clip.baselineY) * scale;
     if (bottom > sh - margin) feetY -= bottom - (sh - margin);
-    var face = 1;
+    var face = NO_FLIP[pose.id] ? 1 : (pose.flip || 1);
     return {
       scale: scale,
       face: face,
       feetX: feetX,
       feetY: feetY,
+      left: left,
       dispW: clip.frameWidth * scale,
       dispH: clip.frameHeight * scale,
       top: feetY - clip.baselineY * scale,
-      headX: feetX + (clip.headCenter.x - clip.frameWidth / 2) * face * scale,
+      headX: feetX + (clip.headCenter.x - span.left) * face * scale,
       headY: feetY - clip.baselineY * scale + clip.headCenter.y * scale
     };
   }
@@ -390,12 +517,9 @@
       var bw = Math.min(box.width, maxW);
       var bh = box.height || 48;
       var hr = (node._head.r || 36) * sc;
-      var left = hx - bw / 2;
-      var top = hy - hr - bh - 10;
-      if (top < 8) {
-        top = Math.max(8, Math.min(hy - bh * 0.35, sh - bh - 8));
-        left = hx < sw / 2 ? hx + hr + 12 : hx - bw - hr - 12;
-      }
+      var placeRight = hx < sw * 0.55;
+      var left = placeRight ? hx + hr + 10 : hx - hr - bw - 10;
+      var top = hy - bh * 0.25;
       left = Math.max(10, Math.min(left, sw - bw - 10));
       top = Math.max(10, Math.min(top, sh - bh - 10));
       div.style.left = left + "px";
@@ -414,6 +538,8 @@
     world.style.setProperty("--ox", pose.camera.ox + "%");
     world.style.setProperty("--oy", pose.camera.oy + "%");
     world.style.transform = "translate(" + shakeX + "px," + shakeY + "px) scale(" + pose.camera.scale + ")";
+    var stageBox = document.getElementById("theater-stage");
+    if (pose.card === "scene" && stageBox) assignLanes(pose.actors, stageBox.clientWidth || 960, stageBox.clientHeight || 540);
     var ai = 0;
     var pi = 0;
     nodes.forEach(function (node) {

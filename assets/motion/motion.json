@@ -758,5 +758,295 @@
   "headRadius": 70.7,
   "facing": "front",
   "note": ""
+ },
+ {
+  "id": "rancher",
+  "anim": "walkprop",
+  "file": "assets/motion/rancher_walkprop.webp",
+  "fallback": "assets/motion/rancher_walkprop.png",
+  "frames": 12,
+  "frameWidth": 348,
+  "frameHeight": 512,
+  "fps": 17,
+  "loop": true,
+  "baselineY": 506.9,
+  "headCenter": {
+   "x": 114.8,
+   "y": 207.7
+  },
+  "headRadius": 68.9,
+  "facing": "right",
+  "existingFrame": {
+   "frameWidth": 348,
+   "frameHeight": 512,
+   "baselineY": 506.9
+  },
+  "anchorOffset": {
+   "x": 0.0,
+   "y": 0.0
+  },
+  "note": "coiled lasso carried in the front hand",
+  "mirrorSafeForLeft": true
+ },
+ {
+  "id": "kid",
+  "anim": "walkprop",
+  "file": "assets/motion/kid_walkprop.webp",
+  "fallback": "assets/motion/kid_walkprop.png",
+  "frames": 12,
+  "frameWidth": 415,
+  "frameHeight": 512,
+  "fps": 17,
+  "loop": true,
+  "baselineY": 506.4,
+  "headCenter": {
+   "x": 156.4,
+   "y": 236.8
+  },
+  "headRadius": 68.1,
+  "facing": "right",
+  "existingFrame": {
+   "frameWidth": 415,
+   "frameHeight": 512,
+   "baselineY": 506.4
+  },
+  "anchorOffset": {
+   "x": 0.0,
+   "y": 0.0
+  },
+  "note": "kite string in raised hand, kite trailing up/behind",
+  "mirrorSafeForLeft": true
+ },
+ {
+  "id": "cop",
+  "anim": "walkprop",
+  "file": "assets/motion/cop_walkprop.webp",
+  "fallback": "assets/motion/cop_walkprop.png",
+  "frames": 12,
+  "frameWidth": 389,
+  "frameHeight": 512,
+  "fps": 17,
+  "loop": true,
+  "baselineY": 507.2,
+  "headCenter": {
+   "x": 240.0,
+   "y": 228.1
+  },
+  "headRadius": 64.3,
+  "facing": "right",
+  "existingFrame": {
+   "frameWidth": 389,
+   "frameHeight": 512,
+   "baselineY": 507.2
+  },
+  "anchorOffset": {
+   "x": 0.0,
+   "y": 0.0
+  },
+  "note": "STOP paddle held up; STOP text readable. Do NOT mirror for left walking (text would reverse)",
+  "mirrorSafeForLeft": false
+ },
+ {
+  "id": "baker",
+  "anim": "walkprop",
+  "file": "assets/motion/baker_walkprop.webp",
+  "fallback": "assets/motion/baker_walkprop.png",
+  "frames": 12,
+  "frameWidth": 504,
+  "frameHeight": 512,
+  "fps": 17,
+  "loop": true,
+  "baselineY": 507.3,
+  "headCenter": {
+   "x": 304.9,
+   "y": 110.0
+  },
+  "headRadius": 91.6,
+  "facing": "right",
+  "existingFrame": {
+   "frameWidth": 504,
+   "frameHeight": 512,
+   "baselineY": 507.3
+  },
+  "anchorOffset": {
+   "x": 0.0,
+   "y": 0.0
+  },
+  "note": "bread basket and baguette carried in front",
+  "mirrorSafeForLeft": true
+ },
+ {
+  "id": "grandma",
+  "anim": "walkprop",
+  "file": "assets/motion/grandma_walkprop.webp",
+  "fallback": "assets/motion/grandma_walkprop.png",
+  "frames": 12,
+  "frameWidth": 463,
+  "frameHeight": 512,
+  "fps": 17,
+  "loop": true,
+  "baselineY": 492.7,
+  "headCenter": {
+   "x": 186.1,
+   "y": 142.0
+  },
+  "headRadius": 80.8,
+  "facing": "right",
+  "existingFrame": {
+   "frameWidth": 463,
+   "frameHeight": 512,
+   "baselineY": 492.7
+  },
+  "anchorOffset": {
+   "x": 0.0,
+   "y": 0.0
+  },
+  "note": "knitting needles and scarf carried",
+  "mirrorSafeForLeft": true
+ },
+ {
+  "id": "shopkeeper",
+  "anim": "walkprop",
+  "file": "assets/motion/shopkeeper_walkprop.webp",
+  "fallback": "assets/motion/shopkeeper_walkprop.png",
+  "frames": 12,
+  "frameWidth": 527,
+  "frameHeight": 512,
+  "fps": 17,
+  "loop": true,
+  "baselineY": 505.4,
+  "headCenter": {
+   "x": 218.9,
+   "y": 123.6
+  },
+  "headRadius": 88.0,
+  "facing": "right",
+  "existingFrame": {
+   "frameWidth": 381,
+   "frameHeight": 512,
+   "baselineY": 505.4
+  },
+  "anchorOffset": {
+   "x": 0.0,
+   "y": 0.0
+  },
+  "note": "pushing his cart (side-view cart). Cart has an M label: do NOT mirror",
+  "mirrorSafeForLeft": false
+ },
+ {
+  "id": "banker",
+  "anim": "walkprop",
+  "file": "assets/motion/banker_walkprop.webp",
+  "fallback": "assets/motion/banker_walkprop.png",
+  "frames": 12,
+  "frameWidth": 485,
+  "frameHeight": 512,
+  "fps": 17,
+  "loop": true,
+  "baselineY": 506.5,
+  "headCenter": {
+   "x": 251.2,
+   "y": 188.2
+  },
+  "headRadius": 73.3,
+  "facing": "right",
+  "existingFrame": {
+   "frameWidth": 485,
+   "frameHeight": 512,
+   "baselineY": 506.5
+  },
+  "anchorOffset": {
+   "x": 0.0,
+   "y": 0.0
+  },
+  "note": "fan of cash held in front; $ readable. Do NOT mirror",
+  "mirrorSafeForLeft": false
+ },
+ {
+  "id": "lumberjack",
+  "anim": "walkprop",
+  "file": "assets/motion/lumberjack_walkprop.webp",
+  "fallback": "assets/motion/lumberjack_walkprop.png",
+  "frames": 12,
+  "frameWidth": 500,
+  "frameHeight": 512,
+  "fps": 17,
+  "loop": true,
+  "baselineY": 495.9,
+  "headCenter": {
+   "x": 147.3,
+   "y": 189.0
+  },
+  "headRadius": 70.7,
+  "facing": "right",
+  "existingFrame": {
+   "frameWidth": 480,
+   "frameHeight": 512,
+   "baselineY": 495.9
+  },
+  "anchorOffset": {
+   "x": 20.0,
+   "y": 0.0
+  },
+  "note": "axe carried over the shoulder (handle passes in front of the face in side view)",
+  "mirrorSafeForLeft": true
+ },
+ {
+  "id": "inventor",
+  "anim": "walkprop",
+  "file": "assets/motion/inventor_walkprop.webp",
+  "fallback": "assets/motion/inventor_walkprop.png",
+  "frames": 12,
+  "frameWidth": 374,
+  "frameHeight": 512,
+  "fps": 17,
+  "loop": true,
+  "baselineY": 507.6,
+  "headCenter": {
+   "x": 143.2,
+   "y": 249.5
+  },
+  "headRadius": 59.5,
+  "facing": "right",
+  "existingFrame": {
+   "frameWidth": 374,
+   "frameHeight": 512,
+   "baselineY": 507.6
+  },
+  "anchorOffset": {
+   "x": 0.0,
+   "y": 0.0
+  },
+  "note": "lightbulb held up in front",
+  "mirrorSafeForLeft": true
+ },
+ {
+  "id": "angler",
+  "anim": "walkprop",
+  "file": "assets/motion/angler_walkprop.webp",
+  "fallback": "assets/motion/angler_walkprop.png",
+  "frames": 12,
+  "frameWidth": 510,
+  "frameHeight": 512,
+  "fps": 17,
+  "loop": true,
+  "baselineY": 506.6,
+  "headCenter": {
+   "x": 160.4,
+   "y": 194.3
+  },
+  "headRadius": 72.0,
+  "facing": "right",
+  "existingFrame": {
+   "frameWidth": 510,
+   "frameHeight": 512,
+   "baselineY": 506.6
+  },
+  "anchorOffset": {
+   "x": 0.0,
+   "y": 0.0
+  },
+  "note": "fishing rod over the shoulder, fish trailing behind",
+  "mirrorSafeForLeft": true
  }
 ]

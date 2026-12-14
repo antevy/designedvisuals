@@ -15,6 +15,11 @@
   var STAGE = 1.5;
   var LOGO_W = 863;
   var LOGO_H = 591;
+  var WORD_TOP = 13 / 591;
+  var SOLE = {
+    rancher: 0.9921, kid: 0.9883, cop: 0.9911, baker: 0.9911, grandma: 0.9911,
+    shopkeeper: 0.9921, banker: 0.9921, lumberjack: 0.9911, inventor: 0.9921, angler: 0.9921
+  };
 
   try {
     if (new URLSearchParams(location.search).get("scene")) root.classList.add("is-gated");
@@ -160,8 +165,17 @@
       elbows: asList(points.elbows),
       leanElbow: asPoint(points.leanElbow),
       grips: grips.length ? grips : hands,
-      footY: footY
+      footY: footY,
+      sole: SOLE[who] || footY
     };
+  }
+
+  function wordTop(logo) {
+    return logo.y + logo.h * WORD_TOP;
+  }
+
+  function plantFeet(fig, pose, logo) {
+    fig.y = wordTop(logo) - (pose.sole || pose.footY) * fig.h;
   }
 
   function findPose(who, kind) {
@@ -414,9 +428,8 @@
       fig.w = imgSit * pose.aspect;
       var seats = [0.22, 0.36, 0.5, 0.64, 0.78];
       var seatX = logo.x + logo.w * seats[(combo.seat || 0) % seats.length];
-      var seatY = logo.y;
       fig.x = seatX - pose.seat.x * fig.w;
-      fig.y = seatY - pose.footY * fig.h;
+      plantFeet(fig, pose, logo);
       var seatPct = pose.seat.y * 100;
       clips = {
         body: [0, 0, Math.max(0, 100 - (seatPct + 3)), 0],
@@ -448,12 +461,10 @@
         a1: "-12deg",
         pull: "-3%"
       };
-      rope = {
-        x1: fig.x + hand.x * fig.w,
-        y1: fig.y + Math.max(0.04, hand.y - 0.14) * fig.h,
-        x2: target.x + target.w * 0.58,
-        y2: target.y + target.h * 0.42
-      };
+      var loopRight = fig.x + 0.99 * fig.w;
+      var clear = logo.x - logo.w * 0.02;
+      if (loopRight > clear) fig.x -= loopRight - clear;
+      rope = null;
       hintText = "Got the letter.";
     } else if (sceneKind === "fish") {
       placeSize(0.78, hatTop(pose), pose.footY);
@@ -485,9 +496,8 @@
       if (sceneKind === "lasso") seatFrac = 0.3;
       if (sceneKind === "knit") seatFrac = 0.62;
       var seatX = logo.x + logo.w * seatFrac;
-      var seatY = logo.y;
       fig.x = seatX - pose.seat.x * fig.w;
-      fig.y = seatY - pose.footY * fig.h;
+      plantFeet(fig, pose, logo);
       clips = { full: [0, 0, 0, 0] };
       motion = "sit";
       entrance = "drop";
@@ -522,12 +532,7 @@
           a1: "-11deg",
           pull: "-2%"
         };
-        rope = {
-          x1: fig.x + raised.x * fig.w,
-          y1: fig.y + Math.max(0.04, raised.y - 0.14) * fig.h,
-          x2: caught.x + caught.w * 0.5,
-          y2: caught.y + caught.h * 0.3
-        };
+        rope = null;
         hintText = "Got the letter.";
       }
     }

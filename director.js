@@ -38,7 +38,7 @@
       prop: "rod",
       lines: [
         { role: 0, phase: "setup", text: "{name} has the good spot. Obviously." },
-        { role: 1, phase: "setup", text: "My {trait} says this wave is suspicious." },
+        { role: 1, phase: "setup", text: "I don't trust this wave, not with {trait}." },
         { role: 0, phase: "gag", text: "I reeled in the pier's opinion." },
         { role: 1, phase: "payoff", text: "First prize is a compliment. I'll take it." }
       ]
@@ -66,7 +66,7 @@
       prop: "kite",
       lines: [
         { role: 0, phase: "setup", text: "{name} lets out more string. On purpose." },
-        { role: 1, phase: "setup", text: "Hold my {trait}. The wind just quit." },
+        { role: 1, phase: "setup", text: "Hold my {prop}. The wind just quit." },
         { role: 0, phase: "gag", text: "The kite filed a flight plan without us." },
         { role: 1, phase: "payoff", text: "Higher. Always higher. Bring it home." }
       ]
@@ -118,8 +118,16 @@
     return list[Math.floor(rand() * list.length)];
   }
 
+  function propOf(trait) {
+    return String(trait || "").replace(/^(a|an|the)\s+/i, "");
+  }
+
   function fill(text, person) {
-    return text.replace(/\{name\}/g, person.name).replace(/\{trait\}/g, person.trait);
+    var prop = propOf(person.trait);
+    return text
+      .replace(/\{name\}/g, person.name)
+      .replace(/\{trait\}/g, person.trait)
+      .replace(/\{prop\}/g, prop);
   }
 
   function figure(person, xCenter, ground) {

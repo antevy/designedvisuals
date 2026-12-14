@@ -2376,7 +2376,7 @@ html.is-gated .gate {
 .gate-stage:not(.is-still) .motion-bob,
 .gate-stage:not(.is-still) .motion-sit { animation: gate-bob 2.7s ease-in-out infinite; }
 .gate-stage:not(.is-still) .motion-kick {
-  transform-origin: var(--ox) var(--oy);
+  transform-origin: 50% 100%;
   animation: gate-kick 1.15s ease-in-out infinite;
 }
 .gate-stage:not(.is-still) .motion-lean {
@@ -2923,8 +2923,8 @@ html.is-gated .gate {
   50% { translate: 0 -1.7%; }
 }
 @keyframes gate-kick {
-  0%, 100% { transform: rotate(5deg); }
-  50% { transform: rotate(-6deg); }
+  0%, 100% { transform: none; }
+  50% { transform: translateX(1.4%); }
 }
 @keyframes gate-wave {
   0%, 100% { transform: rotate(0deg); }
@@ -3110,6 +3110,10 @@ html.is-gated .gate {
 
 .mover img,
 .th-sprite img {
+  position: absolute;
+  top: auto;
+  bottom: 0;
+  left: 0;
   display: block;
   max-width: none;
   max-height: none;
