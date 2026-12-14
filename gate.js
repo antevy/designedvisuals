@@ -275,6 +275,7 @@
     var fromX = "0%";
     var origin = { x: 50, y: 40 };
     var clips = null;
+    var arms = null;
     var letter = null;
     var rope = null;
     var yarns = [];
@@ -324,17 +325,80 @@
       grips.forEach(function (p) { if (p.y < handY) handY = p.y; });
       var ry = pose.headRadius * pose.aspect;
       if (combo.edge === "bottom") {
-        var clearY = Math.max(0.02, pose.head.y - ry);
-        var below = Math.max(0.45, pose.footY - clearY);
-        var imgH = (0.72 * logo.h) / below;
+        var pair = grips.slice().sort(function (a, b) { return a.x - b.x; });
+        var leftG = pair[0];
+        var rightG = pair[pair.length - 1];
+        var target = 0.09;
+        var showFrom = 0.16;
+        var showSpan = Math.max(0.62, pose.footY - showFrom);
+        var imgH = (0.8 * logo.h) / showSpan;
         fig.h = imgH;
         fig.w = imgH * pose.aspect;
         fig.x = logo.x + (logo.w - fig.w) / 2;
-        fig.y = (logo.y + logo.h) - clearY * fig.h;
-        clips = { hangFront: [clearY * 100, 0, 0, 0] };
+        var gripLine = logo.y + (578 / LOGO_H) * logo.h;
+        var peek = logo.h * 0.006;
+        fig.y = gripLine + peek - target * fig.h;
+        var topCut = 17;
+        var hip = Math.min(84, Math.max(68, pose.seat.y * 100 - 4));
+        function pct(v) { return n(v) + "%"; }
+        clips = {
+          hangHat: "polygon(22% 0, 78% 0, 78% " + pct(topCut + 4) + ", 22% " + pct(topCut + 4) + ")",
+          hangBody: "polygon(" +
+            "23% " + pct(topCut) + ", 77% " + pct(topCut) + ", 77% 42%, 72% 50%, 72% " + pct(hip + 4) +
+            ", 28% " + pct(hip + 4) + ", 28% 50%, 23% 42%)",
+          hangLegs: [Math.max(0, hip - 6), 0, 0, 0]
+        };
+        var mitt = combo.person.id === "lumberjack";
+        var gripY = target * 100;
+        var hold = [{ x: 9, y: gripY, src: leftG }, { x: 91, y: gripY, src: rightG }];
+        var shoulders = [{ x: 32, y: 50 }, { x: 68, y: 50 }];
+        var gear = [];
+        hold.forEach(function (g, i) {
+          var s = shoulders[i];
+          var dx = (g.x - s.x) / 100;
+          var dy = (g.y - s.y) / 100;
+          var ang = Math.atan2(dy, dx * pose.aspect) * 180 / Math.PI;
+          var len = Math.hypot(dx, dy / pose.aspect) * 100 + (mitt ? 7 : 5.5);
+          var thick = (mitt ? 0.07 : 0.05) * pose.aspect * 100;
+          gear.push({
+            kind: "bone",
+            x: s.x,
+            y: s.y - thick / 2,
+            len: len,
+            ang: ang,
+            thick: thick,
+            mitt: mitt
+          });
+          var size = mitt ? 13 : 11;
+          gear.push({
+            kind: "fist",
+            x: g.x,
+            y: g.y,
+            w: size,
+            h: size * pose.aspect,
+            mitt: mitt
+          });
+        });
+        arms = { gear: gear };
+        var bandTop = 288 / LOGO_H;
+        letter = {
+          box: {
+            id: "band",
+            x: logo.x,
+            y: logo.y + bandTop * logo.h,
+            w: logo.w,
+            h: (1 - bandTop) * logo.h
+          },
+          anim: "dip",
+          origin: "50% 0%",
+          z: 6,
+          a0: "0deg",
+          a1: "0deg"
+        };
+        motion = "hang-bottom";
         entrance = "rise";
         hintText = "Nice view from down here.";
-        origin = { x: 50, y: clearY * 100 };
+        origin = { x: 50, y: target * 100 };
       } else {
         var showTo = Math.min(0.58, Math.max(pose.head.y + ry + 0.06, 0.46));
         var imgHTop = (0.5 * logo.h) / showTo;
@@ -343,11 +407,11 @@
         fig.x = logo.x + (logo.w - fig.w) / 2;
         fig.y = logo.y - showTo * fig.h + logo.h * 0.018;
         clips = { hangFront: [0, 0, Math.max(0, 100 - showTo * 100), 0] };
+        motion = "hang";
         entrance = "drop";
         hintText = "Don't look down.";
         origin = { x: 50, y: showTo * 100 };
       }
-      motion = "hang";
     } else if (sceneKind === "sit") {
       var bodySpan = Math.max(0.45, pose.footY - hatTop(pose));
       var imgSit = (0.92 * logo.h) / bodySpan;
@@ -534,6 +598,7 @@
       logo: boxOf(logo),
       fig: { x: mx(fig.x), y: my(fig.y), w: mw(fig.w), h: mh(fig.h), flip: fig.flip },
       clips: clips,
+      arms: arms,
       motion: motion,
       entrance: entrance,
       fromX: fromX,
@@ -569,7 +634,23 @@
   }
 
   function clipStyle(parts) {
+    if (typeof parts === "string") return "clip-path:" + parts;
     return "clip-path:inset(" + n(parts[0]) + "% " + n(parts[1]) + "% " + n(parts[2]) + "% " + n(parts[3]) + "%)";
+  }
+
+  function photoSlice(pose, cls, style) {
+    return '<div class="gate-slice' + (cls || "") + '"' + (style ? ' style="' + style + '"' : "") + '><img class="gate-photo" alt="" src="' + pose.file + '"></div>';
+  }
+
+  function hangGear(pose, layout) {
+    var gear = layout.arms && layout.arms.gear;
+    if (!gear) return "";
+    return gear.map(function (bit) {
+      if (bit.kind === "bone") {
+        return '<i class="hang-bone' + (bit.mitt ? " mitt" : "") + '" aria-hidden="true" style="left:' + n(bit.x) + "%;top:" + n(bit.y) + "%;width:" + n(bit.len) + "%;height:" + n(bit.thick) + "%;transform:rotate(" + n(bit.ang) + 'deg)"></i>';
+      }
+      return '<i class="hang-fist' + (bit.mitt ? " mitt" : "") + '" aria-hidden="true" style="left:' + n(bit.x) + "%;top:" + n(bit.y) + "%;width:" + n(bit.w) + "%;height:" + n(bit.h) + '%"></i>';
+    }).join("");
   }
 
   function actorHTML(pose, layout, layer) {
@@ -578,19 +659,24 @@
     var enter = "enter-" + layout.entrance;
     var slices = [];
     var swing = layout.motion === "hang" ? " motion-hang" : "";
+    var pendulum = layout.motion === "hang-bottom" ? " motion-hang-bottom" : "";
     if (layer === "back") {
-      if (clips.hip) {
-        slices.push('<div class="gate-slice" style="' + clipStyle(clips.hip) + '"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
-      }
+      if (clips.hip) slices.push(photoSlice(pose, "", clipStyle(clips.hip)));
       if (clips.hangBack) {
-        slices.push('<div class="gate-slice' + swing + '" style="' + clipStyle(clips.hangBack) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+        slices.push(photoSlice(pose, swing, clipStyle(clips.hangBack) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + "%"));
       }
+      if (clips.hangHat) slices.push(photoSlice(pose, "", clipStyle(clips.hangHat)));
+      if (layout.arms) slices.push(hangGear(pose, layout));
     } else {
       if (clips.hangFront) {
-        slices.push('<div class="gate-slice' + swing + '" style="' + clipStyle(clips.hangFront) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+        slices.push(photoSlice(pose, swing, clipStyle(clips.hangFront) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + "%"));
+      }
+      if (clips.hangBody) slices.push(photoSlice(pose, "", clipStyle(clips.hangBody)));
+      if (clips.hangLegs) {
+        slices.push(photoSlice(pose, " motion-hang-legs", clipStyle(clips.hangLegs) + ";--ox:50%;--oy:" + n(pose.seat.y * 100) + "%"));
       }
       if (clips.hangFeet) {
-        slices.push('<div class="gate-slice' + swing + '" style="' + clipStyle(clips.hangFeet) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+        slices.push(photoSlice(pose, swing, clipStyle(clips.hangFeet) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + "%"));
       }
       if (clips.full) {
         slices.push('<div class="gate-slice motion-' + layout.motion + '" style="--ox:' + n(layout.origin.x) + '%;--oy:' + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
@@ -613,7 +699,7 @@
     }
     if (!slices.length) return "";
     var hx = layout.fig.flip < 0 ? (1 - pose.head.x) : pose.head.x;
-    return '<div class="gate-fig gate-fig-' + layer + " " + enter + '" data-hx="' + hx + '" data-hy="' + pose.head.y + '" data-hr="' + pose.headRadius + '" data-fallback="' + pose.fallback + '" style="left:' + n(fig.x) + "%;top:" + n(fig.y) + "%;width:" + n(fig.w) + "%;height:" + n(fig.h) + "%;--from:" + layout.fromX + '"><div class="gate-motion" style="--flip:' + layout.fig.flip + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%">' + slices.join("") + "</div></div>";
+    return '<div class="gate-fig gate-fig-' + layer + " " + enter + '" data-hx="' + hx + '" data-hy="' + pose.head.y + '" data-hr="' + pose.headRadius + '" data-fallback="' + pose.fallback + '" style="left:' + n(fig.x) + "%;top:" + n(fig.y) + "%;width:" + n(fig.w) + "%;height:" + n(fig.h) + "%;--from:" + layout.fromX + '"><div class="gate-motion' + pendulum + '" style="--flip:' + layout.fig.flip + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%">' + slices.join("") + "</div></div>";
   }
 
   function letterHTML(layout) {
@@ -671,7 +757,8 @@
         });
       });
     }
-    stage.className = "gate-stage scene-" + combo.scene + " who-" + combo.person.id + (reduced ? " is-still" : "");
+    var edgeClass = combo.scene === "hang" && combo.edge === "bottom" ? " edge-bottom" : "";
+    stage.className = "gate-stage scene-" + combo.scene + edgeClass + " who-" + combo.person.id + (reduced ? " is-still" : "");
     if (hint) hint.textContent = layout.hint;
     if (nameEl) nameEl.textContent = combo.person.name + ". " + layout.hint + " Activate to enter.";
     if (gate) gate.classList.add("is-ready");
