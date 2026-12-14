@@ -322,47 +322,42 @@
       var grips = pose.grips.length ? pose.grips : [grip];
       var handY = grips[0].y;
       grips.forEach(function (p) { if (p.y < handY) handY = p.y; });
-      var drop = Math.max(0.42, pose.footY - handY);
+      var ry = pose.headRadius * pose.aspect;
       if (combo.edge === "bottom") {
-        var imgH = (0.62 * logo.h) / drop;
+        var clearY = Math.max(0.02, pose.head.y - ry);
+        var below = Math.max(0.45, pose.footY - clearY);
+        var imgH = (0.72 * logo.h) / below;
         fig.h = imgH;
         fig.w = imgH * pose.aspect;
         fig.x = logo.x + (logo.w - fig.w) / 2;
-        fig.y = (logo.y + logo.h) - handY * fig.h - fig.h * 0.035;
-        clips = { full: [0, 0, 0, 0] };
+        fig.y = (logo.y + logo.h) - clearY * fig.h;
+        clips = { hangFront: [clearY * 100, 0, 0, 0] };
         entrance = "rise";
         hintText = "Nice view from down here.";
+        origin = { x: 50, y: clearY * 100 };
       } else {
-        var imgHTop = (1.12 * logo.h) / drop;
+        var showTo = Math.min(0.58, Math.max(pose.head.y + ry + 0.06, 0.46));
+        var imgHTop = (0.5 * logo.h) / showTo;
         fig.h = imgHTop;
         fig.w = imgHTop * pose.aspect;
         fig.x = logo.x + (logo.w - fig.w) / 2;
-        fig.y = logo.y - handY * fig.h;
-        var gripLine = handY * 100;
-        var logoBottomFrac = ((logo.y + logo.h) - fig.y) / fig.h * 100;
-        clips = {
-          hangBack: [gripLine + 5, 0, 0, 0],
-          hangFront: [0, 0, Math.max(0, 100 - (gripLine + 9)), 0],
-          hangFeet: [Math.min(96, Math.max(gripLine + 12, logoBottomFrac - 1)), 0, 0, 0]
-        };
+        fig.y = logo.y - showTo * fig.h + logo.h * 0.018;
+        clips = { hangFront: [0, 0, Math.max(0, 100 - showTo * 100), 0] };
         entrance = "drop";
         hintText = "Don't look down.";
+        origin = { x: 50, y: showTo * 100 };
       }
       motion = "hang";
-      origin = { x: 50, y: handY * 100 };
     } else if (sceneKind === "sit") {
-      var leg = Math.max(0.1, pose.footY - pose.seat.y);
-      var bodySpan = Math.max(0.4, pose.footY - hatTop(pose));
-      var imgSit = (0.42 * logo.h) / leg;
-      var capSit = (2.05 * logo.h) / bodySpan;
-      if (imgSit > capSit) imgSit = capSit;
+      var bodySpan = Math.max(0.45, pose.footY - hatTop(pose));
+      var imgSit = (0.92 * logo.h) / bodySpan;
       fig.h = imgSit;
       fig.w = imgSit * pose.aspect;
       var seats = [0.22, 0.36, 0.5, 0.64, 0.78];
       var seatX = logo.x + logo.w * seats[(combo.seat || 0) % seats.length];
-      var seatY = logo.y + logo.h * 0.01;
+      var seatY = logo.y;
       fig.x = seatX - pose.seat.x * fig.w;
-      fig.y = seatY - pose.seat.y * fig.h + logo.h * 0.16;
+      fig.y = seatY - pose.seat.y * fig.h;
       var seatPct = pose.seat.y * 100;
       clips = {
         body: [0, 0, Math.max(0, 100 - (seatPct + 3)), 0],
@@ -500,26 +495,37 @@
       maxX = Math.max(maxX, b.x + (b.w || 0));
       maxY = Math.max(maxY, b.y + (b.h || 0));
     });
-    minX -= 5;
-    minY -= 4;
-    maxX += 5;
-    maxY += 5;
     var bw = Math.max(1, maxX - minX);
     var bh = Math.max(1, maxY - minY);
-    var availW = 92;
-    var availH = 90;
-    var pctH = availH;
-    var pctW = pctH * (bw / bh) / STAGE;
-    if (pctW > availW) {
-      pctW = availW;
-      pctH = pctW * STAGE * (bh / bw);
+    var view = stage ? stage.getBoundingClientRect() : { width: 1440, height: 900 };
+    var vw = view.width || 1440;
+    var vh = view.height || 900;
+    var aspect = LOGO_W / LOGO_H;
+    var mobile = vw < 760;
+    var logoWpx = mobile ? vw * 0.85 : vw * 0.45;
+    var logoHpx = logoWpx / aspect;
+    var heightCap = mobile ? vh * 0.42 : vh * 0.5;
+    if (logoHpx > heightCap) {
+      logoHpx = heightCap;
+      logoWpx = logoHpx * aspect;
     }
-    var ox = (100 - pctW) / 2;
-    var oy = (100 - pctH) / 2;
-    function mx(u) { return ox + (u - minX) / bw * pctW; }
-    function my(u) { return oy + (u - minY) / bh * pctH; }
-    function mw(u) { return u / bw * pctW; }
-    function mh(u) { return u / bh * pctH; }
+    var pxPerUnit = logoHpx / logo.h;
+    function mw(u) { return u * pxPerUnit / vw * 100; }
+    function mh(u) { return u * pxPerUnit / vh * 100; }
+    var contentW = mw(bw);
+    var contentH = mh(bh);
+    var left = (100 - contentW) / 2;
+    var top = (100 - contentH) / 2;
+    if (contentW <= 97) {
+      if (left < 1.5) left = 1.5;
+      if (left + contentW > 98.5) left = 98.5 - contentW;
+    }
+    if (contentH <= 96) {
+      if (top < 2) top = 2;
+      if (top + contentH > 98) top = 98 - contentH;
+    }
+    function mx(u) { return left + mw(u - minX); }
+    function my(u) { return top + mh(u - minY); }
     function boxOf(b) {
       return { x: mx(b.x), y: my(b.y), w: mw(b.w), h: mh(b.h), id: b.id };
     }
@@ -550,7 +556,12 @@
   }
 
   function lineGeom(x1, y1, x2, y2) {
-    var dx = (x2 - x1) * STAGE;
+    var ratio = 1.6;
+    if (stage) {
+      var box = stage.getBoundingClientRect();
+      if (box.height) ratio = box.width / box.height;
+    }
+    var dx = (x2 - x1) * ratio;
     var dy = y2 - y1;
     var len = Math.hypot(dx, dy) / STAGE;
     var ang = Math.atan2(dy, dx) * 180 / Math.PI;
@@ -809,7 +820,10 @@
     buildScene(combo);
   }
 
-  window.addEventListener("resize", placeHead);
+  window.addEventListener("resize", function () {
+    if (shown && POSE_BOOK) buildScene(shown);
+    else placeHead();
+  });
 
   function bootGate() {
     if (!shown) shown = rollCombo();

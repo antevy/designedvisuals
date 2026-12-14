@@ -2189,8 +2189,10 @@ html.is-gated .gate {
 
 .gate-cluster {
   position: relative;
-  width: min(86vw, calc(74vh * 1.5));
-  aspect-ratio: 1.5 / 1;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  align-self: stretch;
   transform-origin: 50% 42%;
   will-change: transform;
 }
@@ -2926,7 +2928,7 @@ html.is-gated .gate {
 }
 
 @media (max-width: 760px) {
-  .gate-cluster { width: min(94vw, calc(70vh * 1.5)); }
+  .gate-cluster { width: 100%; height: 100%; }
   .gate-photo {
     filter:
       drop-shadow(1px 0 0 #fff)
