@@ -2150,6 +2150,34 @@ body.is-screening .buddy {
   transform: translateX(-50%) rotate(225deg);
 }
 
+.th-caption {
+  display: block;
+  margin: 0;
+  background: #fff;
+  color: #000;
+  border: 2px solid #fff;
+  padding: 0.45rem 0.75rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.th-caption[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .theater-panel {
+    width: calc(100% - 0.4rem);
+    padding: 0.35rem;
+  }
+
+  .theater-stage {
+    aspect-ratio: 3 / 4;
+  }
+}
+
 .theater-bar {
   display: flex;
   flex-wrap: wrap;

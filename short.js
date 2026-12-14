@@ -310,8 +310,8 @@
         left = side;
         right = side;
       }
-      var margin = Math.max(10, sh * 0.04);
-      if (sw < 760) scale = Math.max(scale, (sh * 0.58) / person);
+      var margin = Math.max(sw < 760 ? 4 : 10, sh * (sw < 760 ? 0.02 : 0.04));
+      if (sw < 760) scale = Math.max(scale, (sh * 0.72) / person);
       if (action.frameHeight * scale > sh - margin * 2) scale = (sh - margin * 2) / action.frameHeight;
       return {
         actor: actor,
@@ -323,9 +323,9 @@
         noFlip: locked
       };
     });
-    var gap = Math.max(16, sw * 0.025);
-    var margin = Math.max(12, sw * 0.02);
-    var travel = Math.max(48, Math.min(140, sw * 0.12));
+    var gap = Math.max(sw < 760 ? 6 : 16, sw * (sw < 760 ? 0.01 : 0.025));
+    var margin = Math.max(sw < 760 ? 4 : 12, sw * (sw < 760 ? 0.01 : 0.02));
+    var travel = sw < 760 ? 8 : Math.max(48, Math.min(140, sw * 0.12));
     var order = specs.map(function (_, i) { return i; }).sort(function (a, b) {
       if (specs[a].noFlip !== specs[b].noFlip) return specs[a].noFlip ? -1 : 1;
       return a - b;
@@ -495,13 +495,21 @@
     var stage = document.getElementById("theater-stage");
     if (!host || !stage) return;
     host.innerHTML = "";
-    if (pose.card !== "scene") return;
+    var caption = document.getElementById("th-caption");
+    if (pose.card !== "scene") {
+      if (caption) {
+        caption.hidden = true;
+        caption.textContent = "";
+      }
+      return;
+    }
     var sw = stage.clientWidth;
     var sh = stage.clientHeight;
     var ox = (pose.camera.ox / 100) * sw;
     var oy = (pose.camera.oy / 100) * sh;
     var sc = pose.camera.scale || 1;
     var stageBox = stage.getBoundingClientRect();
+    var captions = [];
     var actorIndex = 0;
     nodes.forEach(function (node) {
       if (node.kind !== "character" && node.kind !== "secret") return;
@@ -581,13 +589,27 @@
           div.style.maxWidth = Math.max(120, (parseFloat(div.style.maxWidth) || 220) - 24) + "px";
         }
       }
+      if (placed) {
+        var got = div.getBoundingClientRect();
+        var still = false;
+        nodes.forEach(function (other) {
+          if (other.kind !== "character" && other.kind !== "secret") return;
+          var sprite = other.sprite;
+          if (!sprite) return;
+          var r = sprite.getBoundingClientRect();
+          if (got.left < r.right - 2 && got.right > r.left + 2 && got.top < r.bottom - 2 && got.bottom > r.top + 2) still = true;
+        });
+        if (still) placed = false;
+      }
       if (!placed) {
-        div.style.left = Math.max(8, Math.min(hx - bw / 2, sw - bw - 8)) + "px";
-        div.style.top = Math.max(8, hy - hr - bh - 12) + "px";
-        div.classList.add("tail-down");
-        div.style.setProperty("--tail", "50%");
+        div.remove();
+        captions.push(actor.bubble);
       }
     });
+    if (caption) {
+      caption.hidden = !captions.length;
+      caption.textContent = captions.join(" ");
+    }
   }
 
   function render(time) {
