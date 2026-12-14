@@ -27,7 +27,7 @@
   function play(origin, atCover) {
     if (busy) return Promise.resolve();
     busy = true;
-    var dot = pointOf(origin);
+    var dot = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     place(dot);
     iris.hidden = false;
     root.classList.add("is-iris");

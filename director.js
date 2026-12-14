@@ -189,13 +189,13 @@
       label: story.fx,
       kind: "prop",
       html: propMarkup(story.prop) + '<b class="th-fx">' + story.fx + "</b>",
-      x: 0.44,
-      y: 0.46,
-      w: 0.12,
-      h: 0.16,
+      x: 0.78,
+      y: 0.06,
+      w: 0.1,
+      h: 0.12,
       rot: -8,
       flip: 1,
-      z: 6,
+      z: 3,
       text: story.fx
     };
     return {

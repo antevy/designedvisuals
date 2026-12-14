@@ -70,19 +70,31 @@
   }
 
   function paintFrame(mover, clip, src, frame) {
-    var width = mover.offsetWidth || 1;
-    mover.style.backgroundImage = "url('" + src + "')";
-    mover.style.backgroundSize = (clip.frames * width) + "px " + mover.offsetHeight + "px";
-    mover.style.backgroundPosition = (-frame * width) + "px 0";
+    var img = mover.querySelector("img");
+    if (!img) {
+      img = document.createElement("img");
+      img.alt = "";
+      mover.appendChild(img);
+    }
+    if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+    var width = mover.clientWidth || parseFloat(mover.style.width) || 1;
+    var height = mover.clientHeight || parseFloat(mover.style.height) || 1;
+    img.width = clip.frameWidth * clip.frames;
+    img.height = clip.frameHeight;
+    img.style.width = (clip.frames * width) + "px";
+    img.style.height = "auto";
+    img.style.marginLeft = (-frame * width) + "px";
   }
 
   function fitScale(actor, clip) {
-    var idle = clipFor(whoOf(actor), "idle") || clip;
-    var img = actor.querySelector("img");
-    var target = img ? img.getBoundingClientRect().height : 0;
-    if (target < 40) target = window.innerHeight * 0.5;
+    var bodyClip = clipFor(whoOf(actor), "action") || clipFor(whoOf(actor), "idle") || clip;
+    var poseImg = actor.querySelector("picture img");
+    var target = poseImg ? poseImg.getBoundingClientRect().height : 0;
+    if (target < 40) target = window.innerHeight * 0.42;
     var scene = actor.closest(".scene");
-    var sceneH = scene ? scene.clientHeight : window.innerHeight;
+    var sceneRect = scene ? scene.getBoundingClientRect() : { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
+    var sceneH = sceneRect.height || window.innerHeight;
+    var sceneW = sceneRect.width || window.innerWidth;
     var ground = 0.8;
     if (scene) {
       var raw = scene.style.getPropertyValue("--ground") || "";
@@ -90,13 +102,19 @@
       if (n > 1) ground = n / 100;
       else if (n > 0) ground = n;
     }
-    var header = document.querySelector(".site-header");
-    var headerH = header ? header.getBoundingClientRect().height : 64;
     var feetFromTop = sceneH * ground;
-    var available = Math.max(180, feetFromTop - headerH - 18);
-    var scale = target / personPx(idle);
-    var maxScale = available / Math.max(1, clip.baselineY);
-    return Math.min(scale, maxScale);
+    var topLimit = 12;
+    var caption = scene ? scene.querySelector(".caption") : null;
+    if (caption) topLimit = Math.max(topLimit, caption.getBoundingClientRect().bottom - sceneRect.top + 8);
+    var header = document.querySelector(".site-header");
+    if (header) topLimit = Math.max(topLimit, header.getBoundingClientRect().bottom - sceneRect.top + 6);
+    var maxScaleTop = Math.max(0.02, (feetFromTop - topLimit) / Math.max(1, clip.baselineY));
+    var home = parseFloat(String(actor.style.getPropertyValue("--x") || "50").replace("%", "")) / 100;
+    var center = sceneW * home;
+    var side = Math.max(16, Math.min(center, sceneW - center) - 8);
+    var maxScaleW = (side * 2) / Math.max(1, clip.frameWidth);
+    var scale = target / personPx(bodyClip);
+    return Math.max(0.02, Math.min(scale, maxScaleTop, maxScaleW));
   }
 
   function sizeMover(actor, mover, clip) {
@@ -172,71 +190,25 @@
     if (ready) loadActor(actor);
     var home = parseFloat(String(actor.style.getPropertyValue("--x") || "50").replace("%", ""));
     if (!actor._run) {
-      var fromRight = index % 2 === 1 && !NO_FLIP[id];
-      actor._run = {
-        home: home,
-        x: fromRight ? Math.min(92, home + 36) : Math.max(6, home - 36),
-        dir: fromRight ? -1 : 1,
-        mode: "walk",
-        held: 0
-      };
+      actor._run = { home: home, x: home, mode: "action", held: 0 };
     }
     var run = actor._run;
     var sheets = actor._sheets || {};
-    var anim = "idle";
+    var anim = "action";
     var face = 1;
-    var bodyH = 200;
-    var pic = actor.querySelector("img");
-    if (pic) bodyH = pic.getBoundingClientRect().height || bodyH;
-    if (!paused && sheets.walk) {
-      if (run.mode === "walk") {
-        var cycle = sheets.walk.clip.frames / sheets.walk.clip.fps;
-        var speed = (0.46 * bodyH / Math.max(width, 1)) * 100 / cycle;
-        if (speed > 16) speed = 16;
-        var leftward = run.dir < 0;
-        if (NO_FLIP[id] && leftward) {
-          anim = "idle";
-          face = 1;
-        } else {
-          anim = "walk";
-          face = leftward ? -1 : 1;
-        }
-        run.x += run.dir * speed * dt;
-        var arrived = run.dir > 0 ? run.x >= run.home : run.x <= run.home;
-        if (arrived) {
-          run.x = run.home;
-          run.mode = "idle";
-          run.held = 0;
-        }
-      } else {
-        run.x = run.home;
-        run.held += dt;
-        face = 1;
-        if (run.mode === "idle" && run.held > 2.1) { run.mode = "talk"; run.held = 0; }
-        else if (run.mode === "talk" && run.held > 3.1) { run.mode = "action"; run.held = 0; }
-        else if (run.mode === "action" && run.held > 3.4) {
-          run.mode = "walk";
-          run.held = 0;
-          var leftRoom = run.home - 34;
-          if (NO_FLIP[id] || leftRoom < 8) {
-            run.dir = 1;
-            run.x = Math.max(34, run.home - 14);
-          } else {
-            run.dir = -1;
-            run.x = Math.min(88, run.home + 14);
-          }
-        }
-        anim = run.mode;
-      }
+    run.x = run.home;
+    if (!paused && sheets.action) {
+      run.held += dt;
+      if (run.mode === "action" && run.held > 3.6) { run.mode = "talk"; run.held = 0; }
+      else if (run.mode === "talk" && run.held > 3.2) { run.mode = "action"; run.held = 0; }
     } else {
-      run.x = run.home;
-      anim = "idle";
-      face = 1;
+      run.held = 0;
     }
-    if (NO_FLIP[id]) face = 1;
+    if (!sheets.action) anim = "idle";
     actor.style.setProperty("--mx", run.x + "%");
     actor.setAttribute("data-move", anim);
-    var pack = (paused ? sheets.idle : (sheets[anim] || sheets.idle)) || sheets.walk;
+    var pack = sheets.action || sheets.idle || sheets.walk;
+    if (paused || reduced) anim = "action";
     var mover = actor._mover || (pack ? arm(actor) : null);
     if (mover && pack) {
       if (!mover._sized || mover._anim !== pack.clip.anim) {
@@ -250,7 +222,7 @@
       mover.style.transform = "scaleX(" + face + ")";
     }
     var say = ensureBubble(actor);
-    if (anim === "talk" && !paused) {
+    if (run.mode === "talk" && !paused && sheets.action) {
       var list = LINES[id] || ["Hello."];
       say.hidden = false;
       say.textContent = list[index % list.length];

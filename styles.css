@@ -67,6 +67,15 @@ a {
   border: 0;
 }
 
+.pencil {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 45;
+}
+
 .skip {
   position: absolute;
   left: 1rem;
@@ -446,6 +455,17 @@ html.js .scene.is-caption .caption {
 html.js .scene.is-active .actor-pop {
   animation: rise 0.7s cubic-bezier(0.18, 1.25, 0.36, 1) both;
   animation-delay: var(--delay, 0s);
+}
+
+html.is-iris .actor-pop,
+html.js .actor.has-mover .actor-pop {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.scene-dark .mover {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, 0.95));
 }
 
 .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -1552,6 +1572,15 @@ html.js .scene.is-caption .hotspot {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+
+.play-actions {
+  position: sticky;
+  bottom: 0.6rem;
+  z-index: 5;
+  margin-top: 0.7rem;
+  padding: 0.35rem 0;
+  background: #fff;
 }
 
 .play-tray {
@@ -3074,10 +3103,22 @@ html.is-gated .gate {
 .th-sprite {
   position: absolute;
   left: 50%;
-  background-repeat: no-repeat;
-  background-position: 0 0;
+  overflow: hidden;
   pointer-events: none;
   transform-origin: 50% 100%;
+}
+
+.mover img,
+.th-sprite img {
+  display: block;
+  max-width: none;
+  max-height: none;
+  height: auto;
+  width: auto;
+}
+
+.theater.is-night .th-sprite {
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 6px rgba(255, 255, 255, 0.95));
 }
 
 html.is-paused .actor,
@@ -3142,8 +3183,8 @@ html:not(.is-paused) .scene-next {
 .iris.is-hole,
 .iris.is-hole.is-open {
   background: transparent;
-  width: 18px;
-  height: 18px;
+  width: 0;
+  height: 0;
   border-radius: 50%;
   left: var(--ix);
   top: var(--iy);
@@ -3165,9 +3206,14 @@ html:not(.is-paused) .scene-next {
 
 .iris.is-fade.is-faded { opacity: 1; }
 
+#build.band {
+  padding-top: 1.15rem;
+  padding-bottom: 1.25rem;
+}
+
 .studio {
   display: grid;
-  gap: 1.5rem;
+  gap: 0.7rem;
 }
 
 .cast-picks,
@@ -3178,23 +3224,25 @@ html:not(.is-paused) .scene-next {
 }
 
 .cast-picks button {
-  width: 7.2rem;
-  min-height: 8.4rem;
-  padding: 0.45rem;
+  width: 5.4rem;
+  min-height: 0;
+  padding: 0.28rem 0.2rem 0.35rem;
   border: 2px solid #000;
-  border-radius: 1rem;
+  border-radius: 0.8rem;
   background: #fff;
   color: #000;
   cursor: pointer;
+  font-size: 0.72rem;
+  line-height: 1.15;
 }
 
 .cast-picks button img {
-  width: 4.6rem;
-  height: 4.6rem;
+  width: 2.7rem;
+  height: 2.7rem;
   object-fit: cover;
   border-radius: 50%;
   display: block;
-  margin: 0 auto 0.35rem;
+  margin: 0 auto 0.2rem;
 }
 
 .cast-picks button.is-on,

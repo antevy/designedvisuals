@@ -416,7 +416,7 @@
       var seatX = logo.x + logo.w * seats[(combo.seat || 0) % seats.length];
       var seatY = logo.y;
       fig.x = seatX - pose.seat.x * fig.w;
-      fig.y = seatY - pose.seat.y * fig.h;
+      fig.y = seatY - pose.footY * fig.h;
       var seatPct = pose.seat.y * 100;
       clips = {
         body: [0, 0, Math.max(0, 100 - (seatPct + 3)), 0],
@@ -485,9 +485,9 @@
       if (sceneKind === "lasso") seatFrac = 0.3;
       if (sceneKind === "knit") seatFrac = 0.62;
       var seatX = logo.x + logo.w * seatFrac;
-      var seatY = logo.y + logo.h * 0.012;
+      var seatY = logo.y;
       fig.x = seatX - pose.seat.x * fig.w;
-      fig.y = seatY - pose.seat.y * fig.h;
+      fig.y = seatY - pose.footY * fig.h;
       clips = { full: [0, 0, 0, 0] };
       motion = "sit";
       entrance = "drop";

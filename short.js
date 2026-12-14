@@ -205,14 +205,10 @@
       if (speaking && card === "scene") hop = Math.sin((time - talk0) * 7) * 0.012;
       if (time >= gag0 && time < gag1) hop += Math.sin(time * 8) * 0.008;
       var fromSide = index % 2 === 0 || NO_FLIP[actor.id];
-      var startX = fromSide ? actor.x - 0.42 : actor.x + 0.42;
+      var startX = fromSide ? actor.x - 0.12 : actor.x + 0.12;
       var x = time < enter0 ? startX : startX + (homeX - startX) * Math.min(1, enterU);
       var face = 1;
-      if (!NO_FLIP[actor.id]) face = fromSide ? 1 : -1;
-      var anim = "idle";
-      if (time >= enter0 && time < enter1) anim = NO_FLIP[actor.id] && !fromSide ? "idle" : "walk";
-      else if (speaking) anim = "talk";
-      else if (time >= gag0 && time < gag1) anim = "action";
+      var anim = "action";
       if (speaking && focus === null) focus = actor;
       return {
         id: actor.id,
@@ -252,19 +248,10 @@
       return { id: prop.id, html: prop.html, x: x, y: y, w: prop.w, h: prop.h, rot: rot, flip: prop.flip, opacity: opacity, z: prop.z, text: prop.text, bubble: "" };
     });
 
-    var scale = 1.14 - Math.min(1, enterU) * 0.14;
+    var scale = 1;
     var ox = 50;
-    var oy = 58;
+    var oy = 50;
     var shake = 0;
-    if (activeLine && activeLine.phase === "gag") shake = 2;
-    if (focus) {
-      scale = 1.08;
-      ox = (focus.x + focus.w / 2) * 100;
-      oy = (focus.y + focus.h * 0.35) * 100;
-    } else if (time >= gag0 && time < gag1) {
-      scale = 1.06;
-      shake = 1.5;
-    }
 
     return {
       card: card,
@@ -310,13 +297,23 @@
       node.sprite.style.width = boxW + "px";
       node.sprite.style.height = boxH + "px";
       node.sprite.style.marginLeft = (-boxW / 2) + "px";
-      var baked = node.el.querySelector("img, svg");
-      if (baked) baked.remove();
+      Array.prototype.forEach.call(node.el.children, function (child) {
+        if (child !== node.sprite) child.remove();
+      });
       node.sprite.hidden = false;
-      node.sprite.style.backgroundImage = "url('" + clip.file + "')";
+      var strip = node.sprite.querySelector("img");
+      if (!strip) {
+        strip = document.createElement("img");
+        strip.alt = "";
+        node.sprite.appendChild(strip);
+      }
+      if (strip.getAttribute("src") !== clip.file) strip.setAttribute("src", clip.file);
       var frame = Math.floor(t * clip.fps) % clip.frames;
-      node.sprite.style.backgroundSize = (clip.frames * boxW) + "px " + boxH + "px";
-      node.sprite.style.backgroundPosition = (-frame * boxW) + "px 0";
+      strip.width = clip.frameWidth * clip.frames;
+      strip.height = clip.frameHeight;
+      strip.style.width = (clip.frames * boxW) + "px";
+      strip.style.height = "auto";
+      strip.style.marginLeft = (-frame * boxW) + "px";
       node.sprite.style.transform = "scaleX(" + lay.face + ")";
       node._head = { x: lay.headX, y: lay.headY, r: (clip.headRadius || 48) * lay.scale };
     } else if (node.kind !== "prop") {
@@ -335,14 +332,23 @@
   }
 
   function spriteLayout(clip, pose, sw, sh) {
-    var idle = sheetClip(pose.id, "idle") || clip;
-    var person = Math.max(40, idle.baselineY - (idle.headCenter.y - idle.headRadius));
+    var body = sheetClip(pose.id, "action") || sheetClip(pose.id, "idle") || clip;
+    var person = Math.max(40, body.baselineY - (body.headCenter.y - body.headRadius));
     var scale = (pose.h * sh) / person;
+    var margin = Math.max(8, sh * 0.03);
+    var maxH = sh - margin * 2;
+    if (clip.frameHeight * scale > maxH) scale = maxH / clip.frameHeight;
+    if (clip.frameWidth * scale > sw - margin * 2) scale = (sw - margin * 2) / clip.frameWidth;
     var feetX = (pose.x + pose.w / 2) * sw;
     var feetY = (pose.y + pose.h) * sh;
-    var margin = Math.max(8, sh * 0.04);
-    if (feetY - clip.baselineY * scale < margin) scale = Math.max(0.01, (feetY - margin) / clip.baselineY);
-    var face = NO_FLIP[pose.id] ? 1 : (pose.flip || 1);
+    var half = clip.frameWidth * scale / 2;
+    if (feetX - half < margin) feetX = half + margin;
+    if (feetX + half > sw - margin) feetX = sw - margin - half;
+    var top = feetY - clip.baselineY * scale;
+    if (top < margin) feetY += margin - top;
+    var bottom = feetY + (clip.frameHeight - clip.baselineY) * scale;
+    if (bottom > sh - margin) feetY -= bottom - (sh - margin);
+    var face = 1;
     return {
       scale: scale,
       face: face,
@@ -427,6 +433,8 @@
     if (snap.rain) sky.classList.add("rain");
     if (snap.snow) sky.classList.add("snow");
     if (snap.stars || snap.land === "night") sky.classList.add("stars");
+    var shell = document.getElementById("theater");
+    if (shell) shell.classList.toggle("is-night", snap.land === "night" || snap.dark);
   }
 
   function openShort(reshuffle) {
