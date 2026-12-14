@@ -3251,11 +3251,11 @@ html:not(.is-paused) .scene-next {
 .iris.is-dot.is-covered {
   inset: 0;
   clip-path: circle(12px at var(--ix) var(--iy));
-  transition: clip-path 0.52s cubic-bezier(0.45, 0, 0.2, 1);
+  transition: clip-path 1.05s cubic-bezier(0.45, 0, 0.2, 1);
 }
 
 .iris.is-dot.is-covered {
-  clip-path: circle(150vmax at var(--ix) var(--iy));
+  clip-path: circle(75vmax at var(--ix) var(--iy));
 }
 
 .iris.is-hole,
@@ -3268,12 +3268,12 @@ html:not(.is-paused) .scene-next {
   top: var(--iy);
   transform: translate(-50%, -50%);
   box-shadow: 0 0 0 220vmax #000;
-  transition: width 0.56s cubic-bezier(0.45, 0, 0.2, 1), height 0.56s cubic-bezier(0.45, 0, 0.2, 1);
+  transition: width 1.1s cubic-bezier(0.45, 0, 0.2, 1), height 1.1s cubic-bezier(0.45, 0, 0.2, 1);
 }
 
 .iris.is-hole.is-open {
-  width: 320vmax;
-  height: 320vmax;
+  width: 150vmax;
+  height: 150vmax;
 }
 
 .iris.is-hold {

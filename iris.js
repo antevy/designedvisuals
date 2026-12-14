@@ -52,7 +52,7 @@
     iris.className = "iris is-dot";
     return wait(30).then(function () {
       iris.classList.add("is-covered");
-      return wait(540);
+      return wait(1080);
     }).then(function () {
       iris.className = "iris is-hold";
       var job = atCover ? atCover() : null;
@@ -67,7 +67,7 @@
     }).then(function () {
       iris.style.transition = "";
       iris.classList.add("is-open");
-      return wait(620);
+      return wait(1160);
     }).then(function () {
       iris.hidden = true;
       iris.className = "iris";
