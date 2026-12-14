@@ -27,6 +27,10 @@
   function setInert(on) {
     if (header) header.inert = on;
     if (main) main.inert = on;
+    var footer = document.querySelector(".site-footer");
+    var skip = document.querySelector(".skip");
+    if (footer) footer.inert = on;
+    if (skip) skip.inert = on;
   }
 
   function finishGate() {
@@ -315,22 +319,61 @@
       hintText = "Mind if I lean here?";
     } else if (sceneKind === "hang") {
       var grip = gripCenter(pose);
+      var grips = pose.grips.length ? pose.grips : [grip];
+      var handY = grips[0].y;
+      grips.forEach(function (p) { if (p.y < handY) handY = p.y; });
+      var drop = Math.max(0.42, pose.footY - handY);
       if (combo.edge === "bottom") {
-        placeSize(0.78, grip.y, pose.footY);
+        var imgH = (0.62 * logo.h) / drop;
+        fig.h = imgH;
+        fig.w = imgH * pose.aspect;
         fig.x = logo.x + (logo.w - fig.w) / 2;
-        fig.y = (logo.y + logo.h) - grip.y * fig.h - fig.h * 0.055;
+        fig.y = (logo.y + logo.h) - handY * fig.h - fig.h * 0.035;
+        clips = { full: [0, 0, 0, 0] };
         entrance = "rise";
         hintText = "Nice view from down here.";
       } else {
-        placeSize(0.72, grip.y, pose.footY);
+        var imgHTop = (1.12 * logo.h) / drop;
+        fig.h = imgHTop;
+        fig.w = imgHTop * pose.aspect;
         fig.x = logo.x + (logo.w - fig.w) / 2;
-        fig.y = logo.y - grip.y * fig.h;
+        fig.y = logo.y - handY * fig.h;
+        var gripLine = handY * 100;
+        var logoBottomFrac = ((logo.y + logo.h) - fig.y) / fig.h * 100;
+        clips = {
+          hangBack: [gripLine + 5, 0, 0, 0],
+          hangFront: [0, 0, Math.max(0, 100 - (gripLine + 9)), 0],
+          hangFeet: [Math.min(96, Math.max(gripLine + 12, logoBottomFrac - 1)), 0, 0, 0]
+        };
         entrance = "drop";
         hintText = "Don't look down.";
       }
       motion = "hang";
-      origin = { x: 50, y: grip.y * 100 };
-      clips = { full: [0, 0, 0, 0] };
+      origin = { x: 50, y: handY * 100 };
+    } else if (sceneKind === "sit") {
+      var leg = Math.max(0.1, pose.footY - pose.seat.y);
+      var bodySpan = Math.max(0.4, pose.footY - hatTop(pose));
+      var imgSit = (0.42 * logo.h) / leg;
+      var capSit = (2.05 * logo.h) / bodySpan;
+      if (imgSit > capSit) imgSit = capSit;
+      fig.h = imgSit;
+      fig.w = imgSit * pose.aspect;
+      var seats = [0.22, 0.36, 0.5, 0.64, 0.78];
+      var seatX = logo.x + logo.w * seats[(combo.seat || 0) % seats.length];
+      var seatY = logo.y + logo.h * 0.01;
+      fig.x = seatX - pose.seat.x * fig.w;
+      fig.y = seatY - pose.seat.y * fig.h + logo.h * 0.16;
+      var seatPct = pose.seat.y * 100;
+      clips = {
+        body: [0, 0, Math.max(0, 100 - (seatPct + 3)), 0],
+        legs: [Math.max(0, seatPct - 1), 0, 0, 0]
+      };
+      motion = "sit";
+      entrance = "drop";
+      origin = { x: pose.seat.x * 100, y: pose.seat.y * 100 };
+      var bench = letterAt(logo, seatX, logo.y + logo.h * 0.18);
+      letter = { box: bench, anim: "squash", origin: "50% 0%", z: 4 };
+      hintText = "These letters make a good bench.";
     } else if (sceneKind === "lasso" && combo.spot !== "top") {
       placeSize(0.9, hatTop(pose), pose.footY);
       fig.y = (logo.y + logo.h) - pose.footY * fig.h;
@@ -523,10 +566,21 @@
     var clips = layout.clips || {};
     var enter = "enter-" + layout.entrance;
     var slices = [];
+    var swing = layout.motion === "hang" ? " motion-hang" : "";
     if (layer === "back") {
-      if (!clips.hip) return "";
-      slices.push('<div class="gate-slice" style="' + clipStyle(clips.hip) + '"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      if (clips.hip) {
+        slices.push('<div class="gate-slice" style="' + clipStyle(clips.hip) + '"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      }
+      if (clips.hangBack) {
+        slices.push('<div class="gate-slice' + swing + '" style="' + clipStyle(clips.hangBack) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      }
     } else {
+      if (clips.hangFront) {
+        slices.push('<div class="gate-slice' + swing + '" style="' + clipStyle(clips.hangFront) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      }
+      if (clips.hangFeet) {
+        slices.push('<div class="gate-slice' + swing + '" style="' + clipStyle(clips.hangFeet) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      }
       if (clips.full) {
         slices.push('<div class="gate-slice motion-' + layout.motion + '" style="--ox:' + n(layout.origin.x) + '%;--oy:' + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
       }
@@ -582,7 +636,7 @@
   }
 
   function buildScene(combo) {
-    var kind = combo.scene === "lean" ? "lean" : (combo.scene === "hang" ? "hang" : "sit_activity");
+    var kind = combo.scene === "lean" ? "lean" : (combo.scene === "hang" ? "hang" : (combo.scene === "sit" ? "sit" : "sit_activity"));
     var pose = findPose(combo.person.id, kind);
     var layout = compose(combo, pose);
     var html = [];
@@ -796,6 +850,30 @@
 
   if (root.classList.contains("is-gated")) setInert(true);
 
+  if (gate) {
+    gate.addEventListener("keydown", function (event) {
+      if (!root.classList.contains("is-gated")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        enterSite(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      var items = [document.querySelector(".gate-enter"), head].filter(Boolean);
+      if (!items.length) return;
+      var index = items.indexOf(document.activeElement);
+      if (event.shiftKey) {
+        if (index <= 0) {
+          event.preventDefault();
+          items[items.length - 1].focus();
+        }
+      } else if (index === -1 || index === items.length - 1) {
+        event.preventDefault();
+        items[0].focus();
+      }
+    });
+  }
+
   if (head) {
     head.addEventListener("click", function () { enterSite(true); });
     head.addEventListener("mousemove", function (event) {
@@ -862,6 +940,7 @@
     window.addEventListener("resize", resize);
     var last = null;
     window.addEventListener("pointermove", function (event) {
+      if (document.documentElement.classList.contains("is-paused")) return;
       if (event.pointerType && event.pointerType !== "mouse") return;
       if (last && Math.hypot(event.clientX - last.x, event.clientY - last.y) < 8) return;
       last = { x: event.clientX, y: event.clientY };

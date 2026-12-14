@@ -332,6 +332,10 @@
 
   function tick(now) {
     if (!playing) return;
+    if (document.documentElement.classList.contains("is-paused")) {
+      last = 0;
+      return;
+    }
     if (!last) last = now;
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -426,6 +430,14 @@
   });
 
   document.getElementById("th-close").addEventListener("click", closeTheater);
+  document.addEventListener("dv-motion", function () {
+    if (playing && !document.documentElement.classList.contains("is-paused")) {
+      last = 0;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    }
+  });
+
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && !theater.hidden && !document.fullscreenElement) closeTheater();
   });

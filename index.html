@@ -6,12 +6,12 @@
   <title>Designed Visuals</title>
   <meta name="description" content="Short animated cartoon videos from Designed Visuals. Meet the characters, watch the channel, and suggest the next idea.">
   <meta name="theme-color" content="#000000">
-  <link rel="canonical" href="https://antevy.github.io/noah-video-publisher/">
+  <link rel="canonical" href="https://antevy.github.io/designedvisuals/">
   <meta property="og:title" content="Designed Visuals">
   <meta property="og:description" content="Short animated cartoon videos from Designed Visuals. Meet the characters, watch the channel, and suggest the next idea.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://antevy.github.io/noah-video-publisher/">
-  <meta property="og:image" content="https://antevy.github.io/noah-video-publisher/assets/og-image.png">
+  <meta property="og:url" content="https://antevy.github.io/designedvisuals/">
+  <meta property="og:image" content="https://antevy.github.io/designedvisuals/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Designed Visuals">
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Designed Visuals">
   <meta name="twitter:description" content="Short animated cartoon videos from Designed Visuals. Meet the characters, watch the channel, and suggest the next idea.">
-  <meta name="twitter:image" content="https://antevy.github.io/noah-video-publisher/assets/og-image.png">
+  <meta name="twitter:image" content="https://antevy.github.io/designedvisuals/assets/og-image.png">
   <meta name="twitter:image:alt" content="Designed Visuals">
   <meta name="application-name" content="Designed Visuals">
   <link rel="icon" href="favicon.ico" sizes="any">
@@ -40,7 +40,7 @@
   </script>
 </head>
 <body class="home">
-  <div class="gate" id="gate">
+  <div class="gate" id="gate" role="region" aria-label="Intro">
     <a class="gate-enter" href="#journey">Enter</a>
     <div class="gate-cluster" id="gate-cluster">
       <div class="gate-stage" id="gate-stage">
@@ -670,8 +670,8 @@
                 <button type="button" data-act="back">Back</button>
                 <button type="button" data-act="delete">Delete</button>
               </div>
-              <label class="play-range">Rotate
-                <input id="play-rotate" type="range" min="-180" max="180" value="0">
+              <label class="play-range" for="play-rotate">Rotate
+                <input id="play-rotate" type="range" min="-180" max="180" value="0" aria-valuemin="-180" aria-valuemax="180" aria-label="Rotate the selected piece">
               </label>
               <label class="play-line-field" id="play-line-field" hidden>Words
                 <input id="play-line" type="text" maxlength="90" autocomplete="off">
@@ -688,7 +688,7 @@
             </div>
             <label class="play-line-field" for="episode-title">Episode title</label>
             <input id="episode-title" type="text" maxlength="60" placeholder="Leave blank for a generated title" autocomplete="off">
-            <p class="play-hint">Drag to move. The corner handle resizes, the round one turns. Arrows nudge a selected piece. Delete removes it. Play short runs a little cartoon of this scene.</p>
+            <p class="play-hint">Drag to move. The corner handle resizes and the round handle turns. With a piece selected, arrow keys nudge it, and arrow keys on a handle resize or turn it. Delete removes it. Play short runs a little cartoon of this scene.</p>
             <p class="sr-only" id="play-status" aria-live="polite"></p>
           </div>
         </div>
@@ -748,10 +748,10 @@
             </label>
             <label class="field">
               <span>Idea</span>
-              <textarea id="idea" name="idea" maxlength="2000" required></textarea>
+              <textarea id="idea" name="idea" maxlength="2000" required aria-required="true" aria-describedby="form-error"></textarea>
             </label>
             <p class="form-note">This sends the idea to <a href="mailto:designedvisualsteam@gmail.com">designedvisualsteam@gmail.com</a>.</p>
-            <p class="form-error" id="form-error" hidden role="alert"></p>
+            <p class="form-error" id="form-error" hidden role="alert" aria-live="assertive"></p>
             <button type="submit">Send the idea</button>
           </form>
           <svg class="plane" id="paper-plane" viewBox="0 0 80 48" aria-hidden="true" hidden><path d="M2 24 L78 4 L48 44 L36 26 Z" fill="#fff" stroke="#000" stroke-width="3"/><path d="M36 26 L78 4 L44 24" fill="none" stroke="#000" stroke-width="2"/></svg>
@@ -808,6 +808,7 @@
           <li><a href="privacy.html">Privacy</a></li>
           <li><a href="terms.html">Terms</a></li>
           <li><a href="data-deletion.html">Data deletion</a></li>
+          <li><a href="accessibility.html">Accessibility</a></li>
         </ul>
       </nav>
     </div>
@@ -841,13 +842,13 @@
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Designed Visuals",
-    "url": "https://antevy.github.io/noah-video-publisher/",
-    "logo": "https://antevy.github.io/noah-video-publisher/assets/apple-touch-icon.png",
+    "url": "https://antevy.github.io/designedvisuals/",
+    "logo": "https://antevy.github.io/designedvisuals/assets/apple-touch-icon.png",
     "email": "designedvisualsteam@gmail.com",
     "sameAs": ["https://www.youtube.com/@DesignedVisuals", "https://www.instagram.com/designedvisualsig/", "https://www.facebook.com/profile.php?id=61597507914465"]
   }
   </script>
-  <div id="theater" class="theater" hidden>
+  <div id="theater" class="theater" hidden role="dialog" aria-modal="true" aria-label="Cartoon player">
     <div class="theater-stage" id="theater-stage">
       <div class="theater-sky" id="theater-sky"></div>
       <div class="theater-world" id="theater-world"></div>
@@ -870,8 +871,8 @@
       <button type="button" id="th-video">Download video</button>
       <button type="button" id="th-send">Send this as an idea</button>
       <button type="button" id="th-close">Close</button>
-      <label class="th-seek">Time
-        <input id="th-seek" type="range" min="0" max="1000" value="0">
+      <label class="th-seek" for="th-seek">Time
+        <input id="th-seek" type="range" min="0" max="1000" value="0" aria-valuemin="0" aria-valuemax="1000" aria-label="Playback time">
       </label>
     </div>
     <div class="storyboard" id="storyboard" hidden></div>

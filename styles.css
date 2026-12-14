@@ -45,8 +45,9 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid #fff;
   outline-offset: 3px;
+  box-shadow: 0 0 0 5px #000;
 }
 
 ::selection {
@@ -76,7 +77,8 @@ a {
   padding: 0.5rem 0.75rem;
 }
 
-.skip:focus {
+.skip:focus,
+.skip:focus-visible {
   top: 0.75rem;
 }
 
@@ -104,6 +106,47 @@ a {
   gap: 1rem;
 }
 
+.motion-toggle {
+  margin-left: 0.5rem;
+  background: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+  padding: 0.35rem 0.55rem;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.motion-toggle[aria-pressed="true"] {
+  background: #fff;
+  color: #000;
+}
+
+html.is-paused .bob,
+html.is-paused .sway,
+html.is-paused .rock,
+html.is-paused .wiggle,
+html.is-paused .hmm i,
+html.is-paused .gate-fig,
+html.is-paused .gate-slice,
+html.is-paused .letter-spin,
+html.is-paused .lasso-loop,
+html.is-paused .lasso-line,
+html.is-paused .yarn-pivot,
+html.is-paused .piece-bob,
+html.is-paused .play-sky,
+html.is-paused .ink.is-on,
+html.is-paused .plane.is-flying,
+html.is-paused .actor-pop,
+html.is-paused .scroll-cue i::after {
+  animation-play-state: paused !important;
+}
+
 .brand {
   display: block;
   flex: none;
@@ -125,6 +168,8 @@ a {
   background: transparent;
   color: var(--paper);
   border: 1px solid var(--paper);
+  min-height: 1.5rem;
+  min-width: 1.5rem;
   padding: 0.45rem 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -447,7 +492,9 @@ html.js .scene.is-active .actor-pop {
 
 .dots button {
   width: 2.75rem;
-  height: 0.85rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
   padding: 0;
   border: 0;
   background: transparent;
@@ -956,6 +1003,10 @@ body.doc {
   width: min(44rem, calc(100% - 2.5rem));
 }
 
+.doc-main a {
+  overflow-wrap: anywhere;
+}
+
 .doc-main h1 {
   margin: 0;
   font-size: clamp(2.2rem, 6vw, 3.5rem);
@@ -1208,6 +1259,12 @@ code {
   .actor.is-wobble .actor-inner,
   .gate-figure,
   .gate-actor,
+  .gate-fig,
+  .gate-slice,
+  .letter-spin,
+  .lasso-loop,
+  .lasso-line,
+  .yarn-pivot,
   .gate-prop svg,
   .joint,
   .slot,
@@ -1666,8 +1723,10 @@ html.js .scene.is-caption .hotspot {
 
 .piece .grip {
   position: absolute;
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
   border: 2px solid var(--ink);
   background: var(--paper);
   padding: 0;
@@ -2111,6 +2170,9 @@ html.is-gated .gate {
   top: 0.8rem;
   left: 0.8rem;
   z-index: 3;
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+  padding: 0.35rem 0.2rem;
   color: #fff;
   font-size: 0.78rem;
   letter-spacing: 0.16em;
@@ -2853,6 +2915,14 @@ html.is-gated .gate {
 @keyframes gate-yarn {
   0%, 100% { rotate: -5deg; }
   50% { rotate: 7deg; }
+}
+
+@media (max-width: 360px) {
+  .wrap,
+  .bar,
+  .doc-main .wrap {
+    width: calc(100% - 1.25rem);
+  }
 }
 
 @media (max-width: 760px) {

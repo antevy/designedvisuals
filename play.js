@@ -341,6 +341,27 @@
     turn.type = "button";
     turn.className = "grip grip-turn";
     turn.setAttribute("aria-label", "Rotate");
+    resize.addEventListener("keydown", function (event) {
+      var width = piece.offsetWidth || 80;
+      var next = width;
+      if (event.key === "ArrowRight" || event.key === "ArrowUp") next = width + 12;
+      else if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = Math.max(48, width - 12);
+      else return;
+      piece.style.width = next + "px";
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    turn.addEventListener("keydown", function (event) {
+      var rot = parseFloat(piece.dataset.rot || "0");
+      if (event.key === "ArrowRight" || event.key === "ArrowUp") rot += 15;
+      else if (event.key === "ArrowLeft" || event.key === "ArrowDown") rot -= 15;
+      else return;
+      piece.dataset.rot = String(rot);
+      if (rotateInput) rotateInput.value = String(rot);
+      applyTransform(piece);
+      event.preventDefault();
+      event.stopPropagation();
+    });
     piece.appendChild(resize);
     piece.appendChild(turn);
     stage.appendChild(piece);

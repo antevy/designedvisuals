@@ -9,6 +9,31 @@
 
   setVH();
 
+  var bar = document.querySelector(".site-header .bar");
+  if (bar && !document.getElementById("motion-toggle")) {
+    var motionBtn = document.createElement("button");
+    motionBtn.type = "button";
+    motionBtn.className = "motion-toggle";
+    motionBtn.id = "motion-toggle";
+    function paintMotion(paused) {
+      root.classList.toggle("is-paused", paused);
+      motionBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+      motionBtn.textContent = paused ? "Play motion" : "Pause motion";
+    }
+    paintMotion(reduced);
+    if (reduced) {
+      motionBtn.textContent = "Motion reduced";
+      motionBtn.setAttribute("aria-disabled", "true");
+      motionBtn.title = "Animations stay off because this browser asked for reduced motion.";
+    }
+    motionBtn.addEventListener("click", function () {
+      if (reduced) return;
+      paintMotion(!root.classList.contains("is-paused"));
+      document.dispatchEvent(new CustomEvent("dv-motion"));
+    });
+    bar.appendChild(motionBtn);
+  }
+
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("primary-nav");
 
@@ -395,10 +420,23 @@
       var name = (data.get("name") || "").toString().trim();
       var email = (data.get("email") || "").toString().trim();
 
+      form.querySelectorAll("[aria-invalid]").forEach(function (field) {
+        field.removeAttribute("aria-invalid");
+      });
       if (!idea) {
         error.textContent = "Add the idea first.";
         error.hidden = false;
-        form.querySelector("#idea").focus();
+        var ideaField = form.querySelector("#idea");
+        ideaField.setAttribute("aria-invalid", "true");
+        ideaField.focus();
+        return;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        error.textContent = "That email does not look complete. Use name@example.com, or leave it blank.";
+        error.hidden = false;
+        var emailField = form.querySelector("#email");
+        emailField.setAttribute("aria-invalid", "true");
+        emailField.focus();
         return;
       }
 
