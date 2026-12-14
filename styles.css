@@ -2323,11 +2323,22 @@ html.is-gated .gate {
 .gate-fig-back { z-index: 2; }
 .gate-fig-front { z-index: 7; rotate: var(--glance, 0deg); transform-origin: 50% 28%; }
 
+.gate-pin { position: absolute; inset: 0; }
+
 .gate-motion {
   position: absolute;
   inset: 0;
   transform: scaleX(var(--flip, 1));
-  transform-origin: var(--ox, 50%) var(--oy, 40%);
+  /* Mirror around the middle so a flipped character stays where it was placed. */
+  transform-origin: 50% 50%;
+}
+.gate-motion.motion-hang-bottom { transform-origin: var(--ox) var(--oy); }
+
+.pin-dot {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
 }
 
 .gate-slice { position: absolute; inset: 0; }
@@ -2366,6 +2377,16 @@ html.is-gated .gate {
   pointer-events: none;
 }
 
+.letter-cut,
+.letter-hole {
+  position: absolute;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+.letter-cut { inset: 0; width: 100%; height: 100%; }
+.letter-hole { filter: brightness(0); }
+
 .letter-clip {
   position: relative;
   width: 100%;
@@ -2392,10 +2413,11 @@ html.is-gated .gate {
   pointer-events: none;
 }
 
-.lasso-line { z-index: 11; }
+.lasso-line { z-index: 11; left: 0; top: 0; width: 0; rotate: 0rad; }
 .lasso-loop {
   position: absolute;
   z-index: 12;
+  width: auto;
   translate: -50% -50%;
   border-radius: 50%;
   border: 3px solid #fff;
@@ -2423,7 +2445,10 @@ html.is-gated .gate {
 }
 
 .gate-stage:not(.is-still) .motion-bob,
-.gate-stage:not(.is-still) .motion-sit { animation: gate-bob 2.7s ease-in-out infinite; }
+.gate-stage:not(.is-still) .motion-sit {
+  transform-origin: var(--ox, 50%) var(--oy, 84%);
+  animation: gate-bob 2.7s ease-in-out infinite;
+}
 .gate-stage:not(.is-still) .motion-kick {
   transform-origin: 50% 100%;
   animation: gate-kick 1.15s ease-in-out infinite;
@@ -2456,13 +2481,12 @@ html.is-gated .gate {
 .gate-stage:not(.is-still) .react-press { animation: gate-press 2.3s ease-in-out 0.35s infinite both; }
 .gate-stage:not(.is-still) .react-yank { animation: gate-yank 1.45s ease-in-out 0.4s infinite both; }
 .gate-stage:not(.is-still) .react-lift { animation: gate-lift 2.2s ease-in-out 0.35s infinite both; }
-.gate-stage:not(.is-still) .react-wobble { animation: gate-wobble 0.86s ease-in-out infinite; }
+.gate-stage:not(.is-still) .react-wobble { animation: gate-wobble 0.86s ease-out infinite; }
 .gate-stage:not(.is-still) .react-drape { animation: gate-drape 2.6s ease-in-out infinite both; }
 .gate-stage:not(.is-still) .react-dip { animation: gate-dip 2.8s cubic-bezier(0.45, 0, 0.55, 1) 0.45s infinite both; }
-.gate-stage:not(.is-still) .tug { animation: gate-tug 1.45s ease-in-out infinite; }
 .gate-stage:not(.is-still) .yarn-sway { animation: gate-yarn 2.5s ease-in-out infinite; }
 
-.gate-stage.is-still .react-squash { transform: scaleY(0.96); }
+.gate-stage.is-still .react-squash { transform: none; }
 .gate-stage.is-still .react-press,
 .gate-stage.is-still .react-yank,
 .gate-stage.is-still .react-drape { transform: rotate(var(--a0, -3deg)); }
@@ -2967,9 +2991,10 @@ html.is-gated .gate {
   0% { translate: 0 28%; }
   100% { translate: 0 0; }
 }
+/* Breathing: the body stretches up from where it sits, so it never lifts off. */
 @keyframes gate-bob {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -1.7%; }
+  0%, 100% { scale: 1 1; }
+  50% { scale: 1 1.022; }
 }
 @keyframes gate-kick {
   0%, 100% { transform: none; }
@@ -3034,26 +3059,26 @@ html.is-gated .gate {
   72% { translate: -0.5% -0.8%; rotate: 1deg; }
 }
 @keyframes gate-squash {
-  0%, 100% { transform: scaleY(0.97); }
-  40% { transform: scaleY(0.9) translateY(1.4%); }
+  0%, 100% { transform: scaleY(0.995); }
+  40% { transform: scaleY(0.955); }
 }
 @keyframes gate-press {
-  0%, 100% { transform: rotate(var(--a0, -3deg)); }
-  45% { transform: rotate(var(--a1, -8deg)); }
+  0%, 100% { transform: rotate(var(--a0, 1deg)); }
+  45% { transform: rotate(var(--a1, 4deg)); }
 }
 @keyframes gate-yank {
   0%, 100% { transform: rotate(var(--a0, -3deg)) translateX(0); }
   38% { transform: rotate(var(--a1, -12deg)) translateX(var(--pull, -2%)); }
 }
 @keyframes gate-lift {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  48% { transform: translateY(-9%) rotate(-4deg); }
+  0%, 100% { transform: rotate(0deg); }
+  48% { transform: rotate(-3deg); }
 }
 @keyframes gate-wobble {
-  0%, 100% { transform: rotate(-2deg); }
-  28% { transform: rotate(8deg); }
-  52% { transform: rotate(-7deg); }
-  74% { transform: rotate(4deg); }
+  0%, 44% { transform: rotate(0deg); }
+  54% { transform: rotate(2.5deg); }
+  70% { transform: rotate(-1deg); }
+  84%, 100% { transform: rotate(0deg); }
 }
 @keyframes gate-drape {
   0%, 100% { transform: rotate(var(--a0, -2deg)); }
