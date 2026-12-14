@@ -2127,9 +2127,9 @@ html.is-gated .gate {
 
 .gate-cluster {
   position: relative;
-  width: min(98vw, calc(92vh * 1.12));
-  aspect-ratio: 1.12 / 1;
-  transform-origin: 50% 40%;
+  width: min(86vw, calc(74vh * 1.5));
+  aspect-ratio: 1.5 / 1;
+  transform-origin: 50% 42%;
   will-change: transform;
 }
 
@@ -2173,6 +2173,21 @@ html.is-gated .gate {
   transform-origin: 0 0;
   transform: rotate(calc(var(--rest, 0deg) + var(--add)));
 }
+
+.fig {
+  position: absolute;
+  width: auto;
+  max-width: none;
+  z-index: 2;
+  pointer-events: none;
+  filter:
+    drop-shadow(2px 0 0 #000)
+    drop-shadow(-2px 0 0 #000)
+    drop-shadow(0 2px 0 #000)
+    drop-shadow(0 -2px 0 #000);
+}
+
+.fig-front { z-index: 8; }
 
 .bone {
   position: absolute;
@@ -2503,10 +2518,8 @@ html.is-gated .gate {
   40% { --add: -8deg; }
 }
 @keyframes dent {
-  0%, 100% { transform: scaleY(0.78) translateY(8%); }
-  16% { transform: scaleY(1) translateY(0); }
-  44% { transform: scaleY(0.68) translateY(12%); }
-  66% { transform: scaleY(0.8) rotate(-4deg); }
+  0%, 100% { transform: scaleY(0.97) translateY(1%); }
+  40% { transform: scaleY(0.94) translateY(2%); }
 }
 @keyframes sag {
   0%, 100% { transform: rotate(6deg) translateY(2%); }
@@ -2524,10 +2537,8 @@ html.is-gated .gate {
   60% { transform: translateX(4%); }
 }
 @keyframes yank {
-  0%, 100% { transform: rotate(-26deg) translate(-6%, 4%); }
-  16% { transform: rotate(4deg) translate(1%, 0); }
-  44% { transform: rotate(-32deg) translate(-10%, 8%); }
-  68% { transform: rotate(-22deg) translate(-4%, 2%); }
+  0%, 100% { transform: rotate(-5deg); }
+  45% { transform: rotate(-8deg); }
 }
 @keyframes tighten {
   0%, 100% { transform: scale(0.94); }
@@ -2535,10 +2546,8 @@ html.is-gated .gate {
   46% { transform: scale(0.86) rotate(-6deg); }
 }
 @keyframes bite {
-  0%, 100% { transform: translateY(-14%) rotate(-4deg); }
-  16% { transform: translateY(1%); }
-  42% { transform: translateY(6%) rotate(3deg); }
-  62% { transform: translateY(-18%) rotate(-6deg); }
+  0%, 100% { transform: translateY(-3%); }
+  45% { transform: translateY(-6%); }
 }
 @keyframes line-tug {
   0%, 100% { transform: rotate(-4deg); }
@@ -2608,7 +2617,7 @@ html.is-gated .gate {
 .gate-stage.is-still .needle { animation: none !important; }
 
 @media (max-width: 760px) {
-  .gate-cluster { width: min(100vw, calc(78vh * 1.12)); }
+  .gate-cluster { width: min(94vw, calc(70vh * 1.5)); }
   .gate.is-zoom .gate-cluster { transform: scale(7); }
   .gate-hint { max-width: 8.2rem; font-size: 0.68rem; }
 }
