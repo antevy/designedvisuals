@@ -2,9 +2,9 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var theater = document.getElementById("theater");
   var stage = document.getElementById("play-stage");
-  if (!theater || !stage) return;
+  if (!theater) return;
 
-  var DURATION = 16.8;
+  var DURATION = 18;
   var world = document.getElementById("theater-world");
   var sky = document.getElementById("theater-sky");
   var titleCard = document.getElementById("th-title-card");
@@ -135,17 +135,17 @@
 
   function sample(time) {
     var cast = story.cast;
-    var enter0 = 2.3;
-    var enter1 = 5.0;
-    var talk0 = 5.0;
-    var talk1 = 12.4;
-    var gag0 = 12.4;
-    var gag1 = 14.5;
-    var pay0 = 14.5;
-    var pay1 = 15.7;
+    var enter0 = 2.2;
+    var enter1 = 5.2;
+    var talk0 = 5.2;
+    var talk1 = 13.2;
+    var gag0 = 13.2;
+    var gag1 = 15.2;
+    var pay0 = 15.2;
+    var pay1 = 16.4;
     var card = "scene";
     if (time < enter0) card = "title";
-    else if (time >= 15.7) card = "end";
+    else if (time >= 16.4) card = "end";
 
     var enterU = ease((time - enter0) / (enter1 - enter0));
     var gagU = ease((time - gag0) / (gag1 - gag0));
@@ -171,8 +171,8 @@
       var x = time < enter0 ? startX : startX + (homeX - startX) * Math.min(1, enterU);
       var hop = 0;
       var speaking = activeLine && activeLine.who === actor.id;
-      if (speaking && card === "scene") hop = Math.sin((time - talk0) * 10) * 0.015;
-      if (time >= gag0 && time < gag1) hop += Math.sin(time * 16) * 0.01;
+      if (speaking && card === "scene") hop = Math.sin((time - talk0) * 7) * 0.012;
+      if (time >= gag0 && time < gag1) hop += Math.sin(time * 8) * 0.008;
       var face = 1;
       if (enterU > 0.65) {
         var center = 0.5;
@@ -186,7 +186,7 @@
         y: actor.y - hop,
         w: actor.w,
         h: actor.h,
-        rot: actor.rot + (speaking ? Math.sin(time * 8) * 3 : 0),
+        rot: actor.rot + (speaking ? Math.sin(time * 5) * 1.5 : 0),
         flip: face * (actor.flip || 1),
         z: actor.z,
         bubble: speaking ? activeLine.text : ""
@@ -197,7 +197,7 @@
       var x = prop.x;
       var y = prop.y;
       var rot = prop.rot;
-      var opacity = 1;
+      var opacity = time >= gag0 && time < gag1 + 0.4 ? 1 : 0;
       if (prop.id === "kite") {
         x = prop.x + gagU * 0.35;
         y = prop.y - gagU * 0.28;
@@ -213,21 +213,21 @@
       } else if (prop.id === "hat") {
         y = prop.y - Math.sin(gagU * Math.PI) * 0.08;
       }
-      return { id: prop.id, html: prop.html, x: x, y: y, w: prop.w, h: prop.h, rot: rot, flip: prop.flip, opacity: opacity, z: prop.z, text: prop.text };
+      return { id: prop.id, html: prop.html, x: x, y: y, w: prop.w, h: prop.h, rot: rot, flip: prop.flip, opacity: opacity, z: prop.z, text: prop.text, bubble: "" };
     });
 
     var scale = 1.14 - Math.min(1, enterU) * 0.14;
     var ox = 50;
     var oy = 58;
     var shake = 0;
-    if (activeLine && activeLine.phase === "gag") shake = 7;
+    if (activeLine && activeLine.phase === "gag") shake = 2;
     if (focus) {
-      scale = 1.28;
+      scale = 1.18;
       ox = (focus.x + focus.w / 2) * 100;
-      oy = (focus.y + focus.h * 0.3) * 100;
+      oy = (focus.y + focus.h * 0.28) * 100;
     } else if (time >= gag0 && time < gag1) {
-      scale = 1.08;
-      shake = 5;
+      scale = 1.06;
+      shake = 1.5;
     }
 
     return {
@@ -262,12 +262,15 @@
     node.el.style.width = (pose.w * 100) + "%";
     node.el.style.zIndex = String(pose.z || 2);
     node.el.style.opacity = String(pose.opacity == null ? 1 : pose.opacity);
-    node.el.style.transform = "rotate(" + (pose.rot || 0) + "deg) scaleX(" + (pose.flip || 1) + ")";
+    node.el.style.transform = "rotate(" + (pose.rot || 0) + "deg)";
+    var graphic = node.el.querySelector("img, svg");
+    if (graphic) graphic.style.transform = "scaleX(" + (pose.flip || 1) + ")";
     if (pose.bubble) {
       node.bubble.hidden = false;
       node.bubble.textContent = pose.bubble;
-      node.bubble.style.left = "10%";
-      node.bubble.style.bottom = "92%";
+      node.bubble.style.left = "0";
+      node.bubble.style.bottom = "102%";
+      node.bubble.style.transform = "none";
     } else node.bubble.hidden = true;
   }
 
@@ -360,7 +363,7 @@
       [7.2, "Setup"],
       [13.2, "Gag"],
       [15.1, "Payoff"],
-      [16.3, "The End"]
+      [17.2, "The End"]
     ];
     frames.forEach(function (frame, index) {
       var button = document.createElement("button");
@@ -391,6 +394,11 @@
   });
 
   document.getElementById("th-replay").addEventListener("click", function () {
+    if (directed) {
+      openPlan(directed);
+      return;
+    }
+    if (!stage) return;
     snap = readSnap();
     story = compile(snap);
     ensureNodes();
@@ -407,8 +415,14 @@
   });
 
   document.getElementById("th-shuffle").addEventListener("click", function () {
+    if (window.DVRemix) {
+      openPlan(window.DVRemix());
+      sayLive("Remix. " + story.title);
+      return;
+    }
     salt += 29;
     if (titleInput) titleInput.value = "";
+    if (!snap) return;
     story = compile(snap);
     t = reduced ? 1.1 : 0;
     render(t);
@@ -556,7 +570,20 @@
     var sprites = pose.props.concat(pose.actors).sort(function (a, b) { return (a.z || 0) - (b.z || 0); });
     sprites.forEach(function (sprite) {
       var img = images[sprite.id];
-      if (!img) return;
+      if (!img) {
+        if (sprite.text) {
+          ctx.save();
+          ctx.fillStyle = "#fff";
+          ctx.strokeStyle = "#000";
+          ctx.lineWidth = 4;
+          ctx.font = "800 " + Math.round(h * 0.06) + "px sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeText(sprite.text, sprite.x * w + sprite.w * w / 2, sprite.y * h);
+          ctx.fillText(sprite.text, sprite.x * w + sprite.w * w / 2, sprite.y * h);
+          ctx.restore();
+        }
+        return;
+      }
       var dw = sprite.w * w;
       var dh = sprite.h * h;
       ctx.save();
@@ -654,9 +681,57 @@
     });
   }
 
+  var directed = null;
+
+  function openPlan(plan) {
+    directed = plan;
+    snap = {
+      land: plan.land,
+      dark: !!plan.dark,
+      rain: false,
+      snow: false,
+      stars: !!plan.stars,
+      items: []
+    };
+    story = {
+      title: plan.title,
+      lines: plan.lines,
+      cast: plan.cast,
+      props: plan.props,
+      land: plan.land,
+      dark: !!plan.dark,
+      rain: false,
+      snow: false,
+      stars: !!plan.stars
+    };
+    ensureNodes();
+    paintSky();
+    theater.hidden = false;
+    document.body.classList.add("is-screening");
+    t = 0;
+    render(0);
+    if (reduced) {
+      buildBoard();
+      playBtn.hidden = true;
+      document.getElementById("th-video").hidden = true;
+      sayLive("Storyboard. Motion is reduced, so the short is frames.");
+    } else {
+      board.hidden = true;
+      playBtn.hidden = false;
+      document.getElementById("th-video").hidden = false;
+      playing = true;
+      playBtn.textContent = "Pause";
+      last = 0;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    }
+    playBtn.focus();
+  }
+
+  window.dvPlayPlan = openPlan;
+
   window.dvPlayShort = function () {
-    snap = null;
-    openShort(false);
+    if (directed) openPlan(directed);
   };
 
   theater.seekTo = function (time) {

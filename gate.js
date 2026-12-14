@@ -54,20 +54,16 @@
     if (busy) return;
     busy = true;
     var journey = document.getElementById("journey");
-    if (!zoom || reduced) {
+    function reveal() {
+      scrollToJourney(journey);
+      finishGate();
+    }
+    if (!zoom || reduced || !window.DVIris) {
       if (gate) gate.classList.add("is-reveal");
-      window.setTimeout(function () {
-        scrollToJourney(journey);
-        finishGate();
-      }, reduced ? 280 : 360);
+      window.setTimeout(reveal, reduced ? 180 : 280);
       return;
     }
-    gate.classList.add("is-zoom");
-    window.setTimeout(function () {
-      scrollToJourney(journey);
-      gate.classList.add("is-reveal");
-    }, 1150);
-    window.setTimeout(finishGate, 1600);
+    window.DVIris.play(head, reveal);
   }
 
   var CAST = [
@@ -335,10 +331,9 @@
         fig.h = imgH;
         fig.w = imgH * pose.aspect;
         fig.x = logo.x + (logo.w - fig.w) / 2;
-        var gripLine = logo.y + (578 / LOGO_H) * logo.h;
-        var peek = logo.h * 0.006;
-        fig.y = gripLine + peek - target * fig.h;
-        var topCut = 17;
+        var bodyLine = 0.18;
+        fig.y = (logo.y + logo.h) + logo.h * 0.01 - bodyLine * fig.h;
+        var topCut = 18;
         var hip = Math.min(84, Math.max(68, pose.seat.y * 100 - 4));
         function pct(v) { return n(v) + "%"; }
         clips = {
@@ -461,32 +456,26 @@
       };
       hintText = "Got the letter.";
     } else if (sceneKind === "fish") {
-      placeSize(0.84, hatTop(pose), pose.footY);
-      fig.y = (logo.y + logo.h) - pose.footY * fig.h;
-      var rodX = 0.94;
-      var rodY = 0.28;
-      var fishX = logo.x + logo.w * 0.86;
-      fig.x = fishX - rodX * fig.w;
+      placeSize(0.78, hatTop(pose), pose.footY);
+      fig.y = (logo.y + logo.h * 0.92) - pose.footY * fig.h;
+      fig.x = logo.x - fig.w * 0.42;
       motion = "reel";
       entrance = "slide";
-      fromX = "-16%";
+      fromX = "-12%";
       clips = { full: [0, 0, 0, 0] };
-      var tip = { x: fig.x + rodX * fig.w, y: fig.y + rodY * fig.h };
-      var hooked = letterAt(logo, tip.x - logo.w * 0.06, tip.y + logo.h * 0.08);
-      letter = { box: hooked, anim: "lift", origin: "50% 100%", z: 8 };
+      var hooked = uLetter(logo, "D1");
+      letter = { box: hooked, anim: "lift", origin: "50% 100%", z: 5 };
       hintText = "The logo is biting.";
     } else if (sceneKind === "chop") {
-      placeSize(0.86, hatTop(pose), pose.footY);
-      fig.y = (logo.y + logo.h) - pose.footY * fig.h;
-      var axe = { x: 0.9, y: 0.32 };
-      var mark = uLetter(logo, "N");
-      fig.x = (mark.x + mark.w * 0.55) - axe.x * fig.w;
+      placeSize(0.78, hatTop(pose), pose.footY);
+      fig.y = (logo.y + logo.h * 0.94) - pose.footY * fig.h;
+      fig.x = logo.x - fig.w * 0.46;
       motion = "chop";
       entrance = "slide";
-      fromX = "-14%";
-      var upper = 46;
-      clips = { wave: [0, 0, 100 - upper, 0], lower: [upper - 3, 0, 0, 0] };
-      letter = { box: mark, anim: "wobble", origin: "50% 80%", z: 4 };
+      fromX = "-10%";
+      clips = { full: [0, 0, 0, 0] };
+      var mark = uLetter(logo, "D1");
+      letter = { box: mark, anim: "wobble", origin: "20% 70%", z: 4 };
       hintText = "This curve has to go.";
     } else {
       var frac = sceneKind === "knit" ? 0.76 : 0.8;
@@ -1003,28 +992,18 @@
     });
   }
 
-  var ink = document.getElementById("ink");
   document.querySelectorAll(".site-header .nav a[href^='#']").forEach(function (link) {
     link.addEventListener("click", function (event) {
-      if (reduced || !ink) return;
       var id = link.getAttribute("href");
       var target = document.querySelector(id);
-      if (!target) return;
+      if (!target || !window.DVIris) return;
       event.preventDefault();
-      ink.hidden = false;
-      ink.classList.remove("is-on");
-      void ink.offsetWidth;
-      ink.classList.add("is-on");
-      window.setTimeout(function () {
+      window.DVIris.play(link, function () {
         var headerH = document.querySelector(".site-header").offsetHeight;
         var top = target.getBoundingClientRect().top + window.scrollY;
         if (id !== "#journey") top -= headerH;
         window.scrollTo(0, top);
-      }, 230);
-      window.setTimeout(function () {
-        ink.classList.remove("is-on");
-        ink.hidden = true;
-      }, 640);
+      });
     });
   });
 
