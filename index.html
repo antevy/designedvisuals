@@ -11,16 +11,22 @@
   <meta property="og:description" content="Short animated cartoon videos from Designed Visuals. Meet the characters, watch the channel, and suggest the next idea.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://antevy.github.io/noah-video-publisher/">
-  <meta property="og:image" content="https://antevy.github.io/noah-video-publisher/assets/puffy_pfp.png">
+  <meta property="og:image" content="https://antevy.github.io/noah-video-publisher/assets/og-image.png">
   <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Designed Visuals">
   <meta property="og:site_name" content="Designed Visuals">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Designed Visuals">
   <meta name="twitter:description" content="Short animated cartoon videos from Designed Visuals. Meet the characters, watch the channel, and suggest the next idea.">
-  <meta name="twitter:image" content="https://antevy.github.io/noah-video-publisher/assets/puffy_pfp.png">
-  <link rel="icon" href="assets/puffy_pfp.png" type="image/png">
-  <link rel="apple-touch-icon" href="assets/apple-touch.png">
+  <meta name="twitter:image" content="https://antevy.github.io/noah-video-publisher/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Designed Visuals">
+  <meta name="application-name" content="Designed Visuals">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="assets/favicon-16.png" sizes="16x16">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="preload" as="image" href="assets/logo.webp" type="image/webp">
   <link rel="stylesheet" href="styles.css">
   <script>
@@ -37,14 +43,20 @@
   <div class="gate" id="gate">
     <a class="gate-enter" href="#journey">Enter</a>
     <div class="gate-cluster" id="gate-cluster">
-      <img class="gate-logo" src="assets/logo.webp" alt="" width="863" height="591">
-      <button type="button" class="gate-kid" id="gate-kid" aria-describedby="gate-hint">
-        <img src="assets/characters/kid.svg" alt="Kite Kid" width="595" height="800">
-        <span class="blink" aria-hidden="true"></span>
-        <span class="hmm" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="gate-hint" id="gate-hint">...what am I thinking?</span>
-      </button>
-      <span class="gate-cloud" aria-hidden="true"></span>
+      <div class="gate-stage" id="gate-stage">
+        <img class="gate-logo" src="assets/logo.webp" alt="" width="863" height="591">
+        <div class="gate-prop" id="gate-prop" aria-hidden="true"></div>
+        <div class="gate-actor" id="gate-actor">
+          <img class="gate-figure" id="gate-figure" alt="" width="461" height="800">
+          <span class="blink" aria-hidden="true"></span>
+          <span class="hmm" aria-hidden="true"><i></i><i></i><i></i></span>
+          <button type="button" class="gate-head" id="gate-head" aria-describedby="gate-hint">
+            <span class="sr-only" id="gate-name">Click the head</span>
+          </button>
+          <span class="gate-hint" id="gate-hint">...what am I thinking?</span>
+        </div>
+        <span class="gate-cloud" aria-hidden="true"></span>
+      </div>
     </div>
   </div>
   <div class="ink" id="ink" hidden></div>
@@ -835,7 +847,7 @@
     "@type": "Organization",
     "name": "Designed Visuals",
     "url": "https://antevy.github.io/noah-video-publisher/",
-    "logo": "https://antevy.github.io/noah-video-publisher/assets/puffy_pfp.png",
+    "logo": "https://antevy.github.io/noah-video-publisher/assets/apple-touch-icon.png",
     "email": "designedvisualsteam@gmail.com",
     "sameAs": ["https://www.youtube.com/@DesignedVisuals", "https://www.instagram.com/designedvisualsig/", "https://www.facebook.com/profile.php?id=61597507914465"]
   }
