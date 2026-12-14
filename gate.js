@@ -345,8 +345,12 @@
         fig.h = imgH;
         fig.w = imgH * pose.aspect;
         fig.x = logo.x + (logo.w - fig.w) / 2;
-        var bodyLine = 0.18;
-        fig.y = (logo.y + logo.h) + logo.h * 0.01 - bodyLine * fig.h;
+        // Hang below the logo with the whole head clear of the letters.
+        // Only the fists reach up and grip the bottom edge from behind.
+        var crown = Math.max(0, hatTop(pose) - 0.01);
+        var logoBottom = logo.y + logo.h * 0.975;
+        fig.y = logoBottom + logo.h * 0.035 - crown * fig.h;
+        target = (logoBottom - fig.y) / fig.h;
         var topCut = 18;
         var hip = Math.min(84, Math.max(68, pose.seat.y * 100 - 4));
         function pct(v) { return n(v) + "%"; }
@@ -441,7 +445,7 @@
       var bench = letterAt(logo, seatX, logo.y + logo.h * 0.18);
       letter = { box: bench, anim: "squash", origin: "50% 0%", z: 4 };
       hintText = "These letters make a good bench.";
-    } else if (sceneKind === "lasso" && combo.spot !== "top") {
+    } else if (sceneKind === "lasso") {
       placeSize(0.9, hatTop(pose), pose.footY);
       fig.y = (logo.y + logo.h) - pose.footY * fig.h;
       var hand = highHand(pose);
@@ -464,7 +468,13 @@
       var loopRight = fig.x + 0.99 * fig.w;
       var clear = logo.x - logo.w * 0.02;
       if (loopRight > clear) fig.x -= loopRight - clear;
-      rope = null;
+      // The rope runs from the raised hand and its loop catches the D.
+      rope = {
+        x1: fig.x + hand.x * fig.w,
+        y1: fig.y + hand.y * fig.h,
+        x2: target.x + target.w * 0.5,
+        y2: target.y + target.h * 0.42
+      };
       hintText = "Got the letter.";
     } else if (sceneKind === "fish") {
       placeSize(0.78, hatTop(pose), pose.footY);
@@ -506,9 +516,7 @@
       letter = { box: under, anim: "squash", origin: "50% 0%", z: 4 };
       hintText = "These letters make a good bench.";
       if (sceneKind === "knit") {
-        fig.x = logo.x - fig.w - logo.w * 0.04;
-        plantFeet(fig, pose, logo);
-        hintText = "The scarf stays off the letters.";
+        hintText = "Knitting with a view.";
       }
       if (sceneKind === "lasso") {
         var raised = highHand(pose);
@@ -707,10 +715,16 @@
 
   function ropeHTML(rope, letter) {
     if (!rope) return "";
-    var g = lineGeom(rope.x1, rope.y1, rope.x2, rope.y2);
-    var loop = letter ? Math.max(6, letter.box.h * 0.62) : 8;
+    var loop = letter ? Math.max(6, letter.box.h * 0.72) : 8;
+    var ratio = STAGE;
+    if (stage) {
+      var box = stage.getBoundingClientRect();
+      if (box.height) ratio = box.width / box.height;
+    }
+    // Stop the rope at the near side of the loop so it doesn't cross the letter.
+    var g = lineGeom(rope.x1, rope.y1, rope.x2 - loop / ratio / 2, rope.y2);
     return '<span class="lasso-line tug" style="left:' + n(g.x) + "%;top:" + n(g.y) + "%;width:" + n(g.len) + "%;--ang:" + n(g.ang) + 'deg"></span>' +
-      '<span class="lasso-loop" style="left:' + n(rope.x2) + "%;top:" + n(rope.y2) + "%;height:" + n(loop) + "%;width:" + n(loop / STAGE) + '%"><i></i></span>';
+      '<span class="lasso-loop" style="left:' + n(rope.x2) + "%;top:" + n(rope.y2) + "%;height:" + n(loop) + "%;width:" + n(loop / ratio) + '%"><i></i></span>';
   }
 
   function yarnHTML(yarns) {
