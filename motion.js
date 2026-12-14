@@ -246,7 +246,7 @@
       var sheets = actor._sheets || {};
       var pack = sheets.walkprop || sheets.action || sheets.walk || sheets.idle;
       if (!pack) continue;
-      var span = widestSpan(sheets, false);
+      var span = widestSpan(sheets, !lockedFacing(whoOf(actor)));
       var person = personPx(pack.clip);
       var home = parseFloat(String(actor.style.getPropertyValue("--x") || "50").replace("%", ""));
       items.push({
@@ -261,12 +261,12 @@
     if (!items.length) return;
     var space = Math.max(80, metrics.sceneH * metrics.ground - metrics.topLimit);
     var mobile = sceneW < 760;
-    var body = metrics.sceneH * (mobile ? 0.56 : 0.44);
+    var body = mobile ? 340 * (metrics.sceneH / 844) : metrics.sceneH * 0.44;
     items.forEach(function (item) {
       body = Math.min(body, space * item.person / Math.max(1, item.baseline));
-      if (mobile) body = Math.min(body, (sceneW - 28) * item.person / Math.max(1, item.span.width));
+      body = Math.min(body, (sceneW - 24) * item.person / Math.max(1, item.span.width));
     });
-    body = Math.max(70, body);
+    body = Math.max(mobile ? 120 : 70, body);
     items.sort(function (a, b) { return a.homePx - b.homePx; });
     items.forEach(function (item, index) {
       var scale = body / item.person;
@@ -279,6 +279,9 @@
       if (minC <= maxC) homePx = Math.max(minC, Math.min(maxC, homePx));
       else homePx = sceneW / 2;
       item.homePx = homePx;
+      item.pace = !lockedFacing(whoOf(item.actor));
+      item.leftX = (Math.min(minC, maxC) / sceneW) * 100;
+      item.rightX = (Math.max(minC, maxC) / sceneW) * 100;
       item.offLeft = -item.right - 24;
       item.offRight = sceneW + item.left + 24;
       item.enterRight = false;
@@ -417,31 +420,42 @@
     }
     var run = actor._run;
     if (band && !run.aimed) {
-      run.x = band.enterRight ? band.maxX : band.minX;
-      run.dest = band.homeX;
+      if (band.pace) {
+        run.x = band.leftX;
+        run.dest = band.rightX;
+      } else {
+        run.x = band.minX;
+        run.dest = band.homeX;
+      }
       run.phase = "walk";
       run.held = 0;
       run.aimed = true;
     }
     if (!paused && band && (sheets.walkprop || sheets.walk)) {
       run.held += dt;
-      var speed = 260 / Math.max(width, 1) * 100;
+      var speed = 220 / Math.max(width, 1) * 100;
       var step = speed * dt;
-      if (run.phase === "wait" && run.held >= run.wait) {
-        run.phase = "walk";
-        run.held = 0;
-      } else if (run.phase === "walk") {
+      if (run.phase === "walk") {
         if (Math.abs(run.dest - run.x) <= step) {
           run.x = run.dest;
-          run.phase = Math.abs(run.dest - band.homeX) < 0.4 ? "action" : "hold";
+          if (band.pace) {
+            run.phase = "action";
+          } else if (Math.abs(run.dest - band.homeX) < 0.5) {
+            run.phase = "action";
+          } else {
+            run.phase = "hold";
+          }
           run.held = 0;
         } else {
           var dir = run.dest > run.x ? 1 : -1;
           var next = run.x + dir * step;
+          if (band.pace) {
+            next = Math.max(band.leftX, Math.min(band.rightX, next));
+          }
           var nextPx = (next / 100) * width;
           if (!spriteHits(actor, nextPx, width)) run.x = next;
         }
-      } else if (run.phase === "hold" && run.held > 0.45) {
+      } else if (run.phase === "hold" && run.held > 0.12) {
         run.x = band.minX;
         run.dest = band.homeX;
         run.phase = "walk";
@@ -450,17 +464,28 @@
         run.phase = "talk";
         run.held = 0;
       } else if (run.phase === "talk" && run.held > 2.2) {
+        run.phase = band.pace ? "turn" : "idle";
+        run.held = 0;
+      } else if (run.phase === "idle" && run.held > 1.1) {
         run.dest = band.maxX;
+        run.phase = "walk";
+        run.held = 0;
+      } else if (run.phase === "turn" && run.held > 0.35) {
+        run.dest = Math.abs(run.x - band.leftX) < Math.abs(run.x - band.rightX) ? band.rightX : band.leftX;
         run.phase = "walk";
         run.held = 0;
       }
     }
+    if (band && band.pace) run.x = Math.max(band.leftX, Math.min(band.rightX, run.x));
     var anim = "action";
     var face = 1;
     if (paused || reduced || !(sheets.walkprop || sheets.walk)) {
-      anim = "action";
+      anim = sheets.action ? "action" : "idle";
     } else if (run.phase === "walk" || run.phase === "hold") {
       anim = sheets.walkprop ? "walkprop" : "walk";
+      face = noFlip ? 1 : (run.dest >= run.x ? 1 : -1);
+    } else if (run.phase === "idle" || run.phase === "turn") {
+      anim = sheets.idle ? "idle" : "action";
       face = noFlip ? 1 : (run.dest >= run.x ? 1 : -1);
     } else anim = "action";
     actor.style.setProperty("--mx", run.x + "%");

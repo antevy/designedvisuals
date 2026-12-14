@@ -311,6 +311,7 @@
         right = side;
       }
       var margin = Math.max(10, sh * 0.04);
+      if (sw < 760) scale = Math.max(scale, (sh * 0.58) / person);
       if (action.frameHeight * scale > sh - margin * 2) scale = (sh - margin * 2) / action.frameHeight;
       return {
         actor: actor,
@@ -506,8 +507,12 @@
       if (node.kind !== "character" && node.kind !== "secret") return;
       var actor = pose.actors[actorIndex++];
       if (!actor || !actor.bubble || !node._head) return;
-      var hx = ox + (node._head.x - ox) * sc;
-      var hy = oy + (node._head.y - oy) * sc;
+      var spriteBox = node.sprite.getBoundingClientRect();
+      var frameLeft = spriteBox.left - stageBox.left;
+      var frameTop = spriteBox.top - stageBox.top;
+      var localHead = node._head.x - frameLeft;
+      var hx = frameLeft + (localHead > 8 && localHead < spriteBox.width - 8 ? localHead : spriteBox.width * 0.5);
+      var hy = frameTop + Math.max(16, Math.min(spriteBox.height * 0.34, (node._head.r || 36) + 8));
       var div = document.createElement("div");
       div.className = "th-bubble";
       div.textContent = actor.bubble;
@@ -525,10 +530,10 @@
         if (!sprite) return;
         var r = sprite.getBoundingClientRect();
         bodies.push({
-          left: r.left - stageBox.left - 18,
-          right: r.right - stageBox.left + 18,
-          top: r.top - stageBox.top - 22,
-          bottom: r.bottom - stageBox.top + 10
+          left: r.left - stageBox.left - 6,
+          right: r.right - stageBox.left + 6,
+          top: r.top - stageBox.top - 4,
+          bottom: r.bottom - stageBox.top + 4
         });
       });
       var size = 16;
@@ -543,11 +548,11 @@
         bw = box.width;
         bh = box.height || 36;
         var spots = [
-          { left: hx - bw / 2, top: hy - hr - bh - 28 },
-          { left: hx - bw - hr - 12, top: hy - hr - bh - 8 },
-          { left: hx + hr + 12, top: hy - hr - bh - 8 },
-          { left: 12, top: 12 },
-          { left: sw - bw - 12, top: 12 }
+          { left: hx - bw / 2, top: hy - hr - bh - 16 },
+          { left: hx - bw * 0.2, top: hy - hr - bh - 10 },
+          { left: hx - bw * 0.8, top: hy - hr - bh - 10 },
+          { left: hx + hr + 10, top: hy - bh * 0.4 },
+          { left: hx - bw - hr - 10, top: hy - bh * 0.4 }
         ];
         for (var s = 0; s < spots.length; s++) {
           var left = Math.max(8, Math.min(spots[s].left, sw - bw - 8));
@@ -561,6 +566,11 @@
           if (!hit) {
             div.style.left = left + "px";
             div.style.top = top + "px";
+            var above = top + bh < hy;
+            div.classList.toggle("tail-down", above);
+            div.classList.toggle("tail-up", !above);
+            var tail = Math.max(16, Math.min(84, ((hx - left) / Math.max(bw, 1)) * 100));
+            div.style.setProperty("--tail", tail + "%");
             placed = true;
             break;
           }
@@ -573,7 +583,9 @@
       }
       if (!placed) {
         div.style.left = Math.max(8, Math.min(hx - bw / 2, sw - bw - 8)) + "px";
-        div.style.top = "8px";
+        div.style.top = Math.max(8, hy - hr - bh - 12) + "px";
+        div.classList.add("tail-down");
+        div.style.setProperty("--tail", "50%");
       }
     });
   }

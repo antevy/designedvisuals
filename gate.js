@@ -562,16 +562,21 @@
     function mh(u) { return u * pxPerUnit / vh * 100; }
     var contentW = mw(bw);
     var contentH = mh(bh);
+    var fitW = mobile ? 90 : 96;
+    var fitH = mobile ? 86 : 94;
+    if (contentW > fitW || contentH > fitH) {
+      pxPerUnit *= Math.min(fitW / contentW, fitH / contentH);
+      contentW = mw(bw);
+      contentH = mh(bh);
+    }
     var left = (100 - contentW) / 2;
     var top = (100 - contentH) / 2;
-    if (contentW <= 97) {
-      if (left < 1.5) left = 1.5;
-      if (left + contentW > 98.5) left = 98.5 - contentW;
-    }
-    if (contentH <= 96) {
-      if (top < 2) top = 2;
-      if (top + contentH > 98) top = 98 - contentH;
-    }
+    var marginX = mobile ? 4 : 1.5;
+    var marginY = mobile ? 5 : 2;
+    if (left < marginX) left = marginX;
+    if (left + contentW > 100 - marginX) left = 100 - marginX - contentW;
+    if (top < marginY) top = marginY;
+    if (top + contentH > 100 - marginY) top = 100 - marginY - contentH;
     function mx(u) { return left + mw(u - minX); }
     function my(u) { return top + mh(u - minY); }
     function boxOf(b) {
