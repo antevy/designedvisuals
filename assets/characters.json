@@ -1,0 +1,231 @@
+{
+  "brand": "Designed Visuals",
+  "style": "black & white (white fills, near-black ink outlines, one light grey #d4d4d4), flat outlined cartoon, same rig and look as the channel characters",
+  "notes": [
+    "All characters are transparent PNG (800px tall) + traced SVG.",
+    "Avatars are 512x512 PNG, already circular (transparent corners) with a black ring; circle-crop safe.",
+    "Landscape files are 2400x1350 (16:9); ground_y is the fraction of image height where characters' feet should sit.",
+    "Suggested character display height: ~50-60% of the viewport height."
+  ],
+  "landscapes": [
+    {
+      "file": "landscapes/city.png",
+      "name": "Main Street",
+      "ground_y": 0.8,
+      "notes": "Wide empty road/crosswalk in the middle; stand characters on the street at ground_y.",
+      "id": "city",
+      "size": [
+        2400,
+        1350
+      ]
+    },
+    {
+      "file": "landscapes/farm.png",
+      "name": "Rolling Farmland",
+      "ground_y": 0.86,
+      "notes": "Big empty grass foreground. farm_wide_tile.png is a 4800px mirror-tiled seamless version for parallax.",
+      "wide_file": "landscapes/farm_wide_tile.png",
+      "id": "farm",
+      "size": [
+        2400,
+        1350
+      ]
+    },
+    {
+      "file": "landscapes/desert.png",
+      "name": "Canyon Country",
+      "ground_y": 0.82,
+      "notes": "Open sand floor in lower half.",
+      "id": "desert",
+      "size": [
+        2400,
+        1350
+      ]
+    },
+    {
+      "file": "landscapes/seaside.png",
+      "name": "The Pier",
+      "ground_y": 0.9,
+      "notes": "Stand characters on the wooden deck (bottom 25%).",
+      "id": "seaside",
+      "size": [
+        2400,
+        1350
+      ]
+    },
+    {
+      "file": "landscapes/forest.png",
+      "name": "Pine Peaks",
+      "ground_y": 0.9,
+      "notes": "Clearing in the foreground.",
+      "id": "forest",
+      "size": [
+        2400,
+        1350
+      ]
+    },
+    {
+      "file": "landscapes/night.png",
+      "name": "Rooftop Night",
+      "ground_y": 0.92,
+      "notes": "Mostly black sky; stand characters on the rooftop floor at the bottom.",
+      "id": "night",
+      "size": [
+        2400,
+        1350
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "rancher",
+      "name": "The Rancher",
+      "bio": "Never met a rope he couldn't twirl or a canyon he couldn't squint at.",
+      "landscape": "desert",
+      "action": "Spinning a lasso overhead",
+      "character_png": "characters/rancher.png",
+      "character_svg": "characters/rancher.svg",
+      "avatar_png": "avatars/rancher.png",
+      "landscape_png": "landscapes/desert.png",
+      "png_size": [
+        461,
+        800
+      ]
+    },
+    {
+      "id": "kid",
+      "name": "Kite Kid",
+      "bio": "Small human, huge ambitions, one very tall string.",
+      "landscape": "farm",
+      "action": "Flying a kite from the top of a hill",
+      "character_png": "characters/kid.png",
+      "character_svg": "characters/kid.svg",
+      "avatar_png": "avatars/kid.png",
+      "landscape_png": "landscapes/farm.png",
+      "png_size": [
+        595,
+        800
+      ]
+    },
+    {
+      "id": "cop",
+      "name": "Officer Halt",
+      "bio": "Runs the busiest crosswalk in town with one raised paddle and zero chill.",
+      "landscape": "city",
+      "action": "Directing traffic with a STOP sign",
+      "character_png": "characters/cop.png",
+      "character_svg": "characters/cop.svg",
+      "avatar_png": "avatars/cop.png",
+      "landscape_png": "landscapes/city.png",
+      "png_size": [
+        515,
+        800
+      ]
+    },
+    {
+      "id": "baker",
+      "name": "The Baker",
+      "bio": "Wakes up before the sun so the whole street smells like fresh bread.",
+      "landscape": "city",
+      "action": "Carrying a basket of baguettes",
+      "character_png": "characters/baker.png",
+      "character_svg": "characters/baker.svg",
+      "avatar_png": "avatars/baker.png",
+      "landscape_png": "landscapes/city.png",
+      "png_size": [
+        606,
+        800
+      ]
+    },
+    {
+      "id": "grandma",
+      "name": "Grandma Purl",
+      "bio": "Has been knitting the same scarf since forever, and it's still growing.",
+      "landscape": "farm",
+      "action": "Knitting in a rocking chair on the porch",
+      "character_png": "characters/grandma.png",
+      "character_svg": "characters/grandma.svg",
+      "avatar_png": "avatars/grandma.png",
+      "landscape_png": "landscapes/farm.png",
+      "png_size": [
+        726,
+        800
+      ]
+    },
+    {
+      "id": "shopkeeper",
+      "name": "The Shopkeeper",
+      "bio": "Owner of a one-man shop on wheels, and he delivers.",
+      "landscape": "seaside",
+      "action": "Pushing a shopping cart along the boardwalk",
+      "character_png": "characters/shopkeeper.png",
+      "character_svg": "characters/shopkeeper.svg",
+      "avatar_png": "avatars/shopkeeper.png",
+      "landscape_png": "landscapes/seaside.png",
+      "png_size": [
+        817,
+        800
+      ]
+    },
+    {
+      "id": "banker",
+      "name": "The Banker",
+      "bio": "Counts it twice, smirks, then counts it again.",
+      "landscape": "night",
+      "action": "Fanning out two handfuls of cash while bills float around",
+      "character_png": "characters/banker.png",
+      "character_svg": "characters/banker.svg",
+      "avatar_png": "avatars/banker.png",
+      "landscape_png": "landscapes/night.png",
+      "png_size": [
+        733,
+        800
+      ]
+    },
+    {
+      "id": "lumberjack",
+      "name": "The Lumberjack",
+      "bio": "Built like a barn door, gentle as a kitten, loud about both.",
+      "landscape": "forest",
+      "action": "Shouldering a big axe in the pine clearing",
+      "character_png": "characters/lumberjack.png",
+      "character_svg": "characters/lumberjack.svg",
+      "avatar_png": "avatars/lumberjack.png",
+      "landscape_png": "landscapes/forest.png",
+      "png_size": [
+        523,
+        800
+      ]
+    },
+    {
+      "id": "inventor",
+      "name": "The Inventor",
+      "bio": "Always one lightbulb away from a world-changing (or room-clearing) idea.",
+      "landscape": "night",
+      "action": "Holding up a glowing lightbulb under the stars",
+      "character_png": "characters/inventor.png",
+      "character_svg": "characters/inventor.svg",
+      "avatar_png": "avatars/inventor.png",
+      "landscape_png": "landscapes/night.png",
+      "png_size": [
+        481,
+        800
+      ]
+    },
+    {
+      "id": "angler",
+      "name": "The Angler",
+      "bio": "Fishes for compliments, and sometimes a fish.",
+      "landscape": "seaside",
+      "action": "Reeling in a catch with a long fishing rod",
+      "character_png": "characters/angler.png",
+      "character_svg": "characters/angler.svg",
+      "avatar_png": "avatars/angler.png",
+      "landscape_png": "landscapes/seaside.png",
+      "png_size": [
+        966,
+        800
+      ]
+    }
+  ]
+}
