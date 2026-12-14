@@ -38,6 +38,40 @@
   var last = 0;
   var nodes = [];
   var salt = 1;
+  var NO_FLIP = { cop: 1, banker: 1 };
+  var sheetBook = [];
+  var sheetImg = {};
+
+  function loadSheetBook() {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", "assets/motion/motion.json");
+    xhr.onload = function () {
+      try { sheetBook = JSON.parse(xhr.responseText) || []; } catch (err) { sheetBook = []; }
+      if (!Array.isArray(sheetBook)) sheetBook = [];
+    };
+    xhr.send();
+  }
+  loadSheetBook();
+
+  function sheetClip(id, anim) {
+    for (var i = 0; i < sheetBook.length; i++) {
+      if (sheetBook[i].id === id && sheetBook[i].anim === anim) return sheetBook[i];
+    }
+    return null;
+  }
+
+  function sheetImage(clip) {
+    if (!clip) return null;
+    var key = clip.file;
+    if (sheetImg[key]) return sheetImg[key].complete ? sheetImg[key] : null;
+    var img = new Image();
+    img.src = clip.file;
+    sheetImg[key] = img;
+    img.onerror = function () {
+      if (clip.fallback) img.src = clip.fallback;
+    };
+    return null;
+  }
 
   function sayLive(text) {
     if (live) live.textContent = text;
@@ -165,19 +199,20 @@
 
     var focus = null;
     var actors = cast.map(function (actor, index) {
-      var fromLeft = index % 2 === 0;
       var homeX = actor.x;
-      var startX = fromLeft ? actor.x - 0.55 : actor.x + 0.55;
-      var x = time < enter0 ? startX : startX + (homeX - startX) * Math.min(1, enterU);
       var hop = 0;
       var speaking = activeLine && activeLine.who === actor.id;
       if (speaking && card === "scene") hop = Math.sin((time - talk0) * 7) * 0.012;
       if (time >= gag0 && time < gag1) hop += Math.sin(time * 8) * 0.008;
+      var fromSide = index % 2 === 0 || NO_FLIP[actor.id];
+      var startX = fromSide ? actor.x - 0.42 : actor.x + 0.42;
+      var x = time < enter0 ? startX : startX + (homeX - startX) * Math.min(1, enterU);
       var face = 1;
-      if (enterU > 0.65) {
-        var center = 0.5;
-        face = (actor.x + actor.w / 2) < center ? 1 : -1;
-      } else face = fromLeft ? 1 : -1;
+      if (!NO_FLIP[actor.id]) face = fromSide ? 1 : -1;
+      var anim = "idle";
+      if (time >= enter0 && time < enter1) anim = NO_FLIP[actor.id] && !fromSide ? "idle" : "walk";
+      else if (speaking) anim = "talk";
+      else if (time >= gag0 && time < gag1) anim = "action";
       if (speaking && focus === null) focus = actor;
       return {
         id: actor.id,
@@ -187,7 +222,8 @@
         w: actor.w,
         h: actor.h,
         rot: actor.rot + (speaking ? Math.sin(time * 5) * 1.5 : 0),
-        flip: face * (actor.flip || 1),
+        flip: face,
+        anim: anim,
         z: actor.z,
         bubble: speaking ? activeLine.text : ""
       };
@@ -222,9 +258,9 @@
     var shake = 0;
     if (activeLine && activeLine.phase === "gag") shake = 2;
     if (focus) {
-      scale = 1.18;
+      scale = 1.08;
       ox = (focus.x + focus.w / 2) * 100;
-      oy = (focus.y + focus.h * 0.28) * 100;
+      oy = (focus.y + focus.h * 0.35) * 100;
     } else if (time >= gag0 && time < gag1) {
       scale = 1.06;
       shake = 1.5;
@@ -246,32 +282,118 @@
     story.props.concat(story.cast).forEach(function (item) {
       var el = document.createElement("div");
       el.className = item.kind === "character" || item.kind === "secret" ? "th-actor" : "th-prop";
-      el.innerHTML = item.html;
-      var bubble = document.createElement("div");
-      bubble.className = "th-bubble";
-      bubble.hidden = true;
-      el.appendChild(bubble);
+      var sprite = document.createElement("span");
+      sprite.className = "th-sprite";
+      if (item.kind === "prop") el.innerHTML = item.html;
+      el.appendChild(sprite);
       world.appendChild(el);
-      nodes.push({ el: el, bubble: bubble, id: item.id, kind: item.kind });
+      nodes.push({ el: el, sprite: sprite, id: item.id, kind: item.kind });
     });
   }
 
   function applyNode(node, pose) {
-    node.el.style.left = (pose.x * 100) + "%";
-    node.el.style.top = (pose.y * 100) + "%";
-    node.el.style.width = (pose.w * 100) + "%";
+    var stage = document.getElementById("theater-stage");
+    var sw = stage ? stage.clientWidth : 960;
+    var sh = stage ? stage.clientHeight : 540;
     node.el.style.zIndex = String(pose.z || 2);
     node.el.style.opacity = String(pose.opacity == null ? 1 : pose.opacity);
     node.el.style.transform = "rotate(" + (pose.rot || 0) + "deg)";
-    var graphic = node.el.querySelector("img, svg");
-    if (graphic) graphic.style.transform = "scaleX(" + (pose.flip || 1) + ")";
-    if (pose.bubble) {
-      node.bubble.hidden = false;
-      node.bubble.textContent = pose.bubble;
-      node.bubble.style.left = "0";
-      node.bubble.style.bottom = "102%";
-      node.bubble.style.transform = "none";
-    } else node.bubble.hidden = true;
+    var clip = node.kind === "character" || node.kind === "secret" ? sheetClip(pose.id, pose.anim || "idle") : null;
+    if (clip && node.sprite) {
+      var lay = spriteLayout(clip, pose, sw, sh);
+      node.el.style.left = lay.feetX + "px";
+      node.el.style.top = lay.top + "px";
+      node.el.style.width = "0";
+      node.sprite.style.top = "0";
+      var boxW = Math.max(1, Math.round(lay.dispW));
+      var boxH = Math.max(1, Math.round(lay.dispH));
+      node.sprite.style.width = boxW + "px";
+      node.sprite.style.height = boxH + "px";
+      node.sprite.style.marginLeft = (-boxW / 2) + "px";
+      var baked = node.el.querySelector("img, svg");
+      if (baked) baked.remove();
+      node.sprite.hidden = false;
+      node.sprite.style.backgroundImage = "url('" + clip.file + "')";
+      var frame = Math.floor(t * clip.fps) % clip.frames;
+      node.sprite.style.backgroundSize = (clip.frames * boxW) + "px " + boxH + "px";
+      node.sprite.style.backgroundPosition = (-frame * boxW) + "px 0";
+      node.sprite.style.transform = "scaleX(" + lay.face + ")";
+      node._head = { x: lay.headX, y: lay.headY };
+    } else if (node.kind !== "prop") {
+      if (!node.el.querySelector("img")) node.el.insertAdjacentHTML("afterbegin", pose.html || "");
+      var graphic = node.el.querySelector("img, svg");
+      if (graphic) graphic.style.transform = "scaleX(" + (NO_FLIP[pose.id] ? 1 : (pose.flip || 1)) + ")";
+      node.el.style.left = (pose.x * 100) + "%";
+      node.el.style.top = (pose.y * 100) + "%";
+      node.el.style.width = (pose.w * 100) + "%";
+      node._head = { x: (pose.x + pose.w / 2) * sw, y: pose.y * sh };
+    } else {
+      node.el.style.left = (pose.x * 100) + "%";
+      node.el.style.top = (pose.y * 100) + "%";
+      node.el.style.width = (pose.w * 100) + "%";
+    }
+  }
+
+  function spriteLayout(clip, pose, sw, sh) {
+    var idle = sheetClip(pose.id, "idle") || clip;
+    var person = Math.max(40, idle.baselineY - (idle.headCenter.y - idle.headRadius));
+    var scale = (pose.h * sh) / person;
+    var feetX = (pose.x + pose.w / 2) * sw;
+    var feetY = (pose.y + pose.h) * sh;
+    var margin = Math.max(8, sh * 0.04);
+    if (feetY - clip.baselineY * scale < margin) scale = Math.max(0.01, (feetY - margin) / clip.baselineY);
+    var face = NO_FLIP[pose.id] ? 1 : (pose.flip || 1);
+    return {
+      scale: scale,
+      face: face,
+      feetX: feetX,
+      feetY: feetY,
+      dispW: clip.frameWidth * scale,
+      dispH: clip.frameHeight * scale,
+      top: feetY - clip.baselineY * scale,
+      headX: feetX + (clip.headCenter.x - clip.frameWidth / 2) * face * scale,
+      headY: feetY - clip.baselineY * scale + clip.headCenter.y * scale
+    };
+  }
+
+  function placeLines(pose) {
+    var host = document.getElementById("th-lines");
+    var stage = document.getElementById("theater-stage");
+    if (!host || !stage) return;
+    host.innerHTML = "";
+    if (pose.card !== "scene") return;
+    var sw = stage.clientWidth;
+    var sh = stage.clientHeight;
+    var ox = (pose.camera.ox / 100) * sw;
+    var oy = (pose.camera.oy / 100) * sh;
+    var sc = pose.camera.scale || 1;
+    var actorIndex = 0;
+    nodes.forEach(function (node) {
+      if (node.kind !== "character" && node.kind !== "secret") return;
+      var actor = pose.actors[actorIndex++];
+      if (!actor || !actor.bubble || !node._head) return;
+      var hx = ox + (node._head.x - ox) * sc;
+      var hy = oy + (node._head.y - oy) * sc;
+      var div = document.createElement("div");
+      div.className = "th-bubble";
+      div.textContent = actor.bubble;
+      host.appendChild(div);
+      var maxW = Math.min(sw * 0.46, 320);
+      div.style.maxWidth = maxW + "px";
+      var box = div.getBoundingClientRect();
+      var bw = Math.min(box.width, maxW);
+      var bh = box.height || 48;
+      var left = hx - bw / 2;
+      var top = hy - bh - 14;
+      if (top < 10) {
+        top = Math.max(10, Math.min(hy - bh * 0.2, sh - bh - 10));
+        left = hx < sw / 2 ? hx + 28 : hx - bw - 28;
+      }
+      left = Math.max(10, Math.min(left, sw - bw - 10));
+      top = Math.max(10, Math.min(top, sh - bh - 10));
+      div.style.left = left + "px";
+      div.style.top = top + "px";
+    });
   }
 
   function render(time) {
@@ -291,6 +413,7 @@
       if (node.kind === "character" || node.kind === "secret") applyNode(node, pose.actors[ai++]);
       else applyNode(node, pose.props[pi++]);
     });
+    placeLines(pose);
     if (pose.line && pose.card === "scene") sayLive(pose.line);
     else if (pose.card === "title") sayLive("A Designed Visuals Short. " + story.title);
     else if (pose.card === "end") sayLive("The End. Make your own at Designed Visuals.");
@@ -584,14 +707,29 @@
         }
         return;
       }
-      var dw = sprite.w * w;
-      var dh = sprite.h * h;
+      var clip = sprite.anim ? sheetClip(sprite.id, sprite.anim) : null;
+      var sheet = sheetImage(clip);
+      var face = NO_FLIP[sprite.id] ? 1 : (sprite.flip || 1);
       ctx.save();
-      ctx.translate((sprite.x + sprite.w / 2) * w, (sprite.y + sprite.h / 2) * h);
-      ctx.rotate((sprite.rot || 0) * Math.PI / 180);
-      ctx.scale(sprite.flip || 1, 1);
       ctx.globalAlpha = sprite.opacity == null ? 1 : sprite.opacity;
-      ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      var headX = (sprite.x + sprite.w / 2) * w;
+      var headY = sprite.y * h;
+      if (sheet && clip) {
+        var lay = spriteLayout(clip, sprite, w, h);
+        var frame = Math.floor(time * clip.fps) % clip.frames;
+        ctx.translate(lay.feetX, lay.top);
+        ctx.scale(lay.face, 1);
+        ctx.drawImage(sheet, frame * clip.frameWidth, 0, clip.frameWidth, clip.frameHeight, -lay.dispW / 2, 0, lay.dispW, lay.dispH);
+        headX = lay.headX;
+        headY = lay.headY;
+      } else {
+        var dw = sprite.w * w;
+        var dh = sprite.h * h;
+        ctx.translate((sprite.x + sprite.w / 2) * w, (sprite.y + sprite.h / 2) * h);
+        ctx.rotate((sprite.rot || 0) * Math.PI / 180);
+        ctx.scale(face, 1);
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      }
       ctx.restore();
       if (sprite.bubble) {
         ctx.save();
@@ -599,17 +737,29 @@
         ctx.fillStyle = "#fff";
         ctx.strokeStyle = "#000";
         ctx.lineWidth = 3;
-        var bw = Math.min(w * 0.32, Math.max(160, sprite.bubble.length * 11));
-        var bh = 54;
-        var bx = sprite.x * w;
-        var by = sprite.y * h - bh - 8;
-        roundRect(ctx, bx, by, bw, bh, 22);
+        ctx.font = "700 22px sans-serif";
+        var maxW = Math.min(w * 0.42, 340);
+        var words = sprite.bubble.split(" ");
+        var lines = [];
+        var line = "";
+        words.forEach(function (word) {
+          var test = line ? line + " " + word : word;
+          if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = word; }
+          else line = test;
+        });
+        if (line) lines.push(line);
+        var bh = lines.length * 28 + 18;
+        var bw = 0;
+        lines.forEach(function (row) { bw = Math.max(bw, ctx.measureText(row).width); });
+        bw = Math.min(maxW, bw + 28);
+        var bx = Math.max(8, Math.min(headX - bw / 2, w - bw - 8));
+        var by = Math.max(8, Math.min(headY - bh - 12, h - bh - 8));
+        roundRect(ctx, bx, by, bw, bh, 16);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = "#000";
-        ctx.font = "700 20px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(sprite.bubble.slice(0, 42), bx + 14, by + 34);
+        ctx.textAlign = "center";
+        lines.forEach(function (row, li) { ctx.fillText(row, bx + bw / 2, by + 28 + li * 28); });
         ctx.restore();
       }
     });

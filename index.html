@@ -811,33 +811,36 @@
   }
   </script>
   <div id="theater" class="theater" hidden role="dialog" aria-modal="true" aria-label="Cartoon player">
-    <div class="theater-stage" id="theater-stage">
-      <div class="theater-sky" id="theater-sky"></div>
-      <div class="theater-world" id="theater-world"></div>
-      <div class="th-card th-title" id="th-title-card">
-        <img src="assets/logo.webp" alt="Designed Visuals" width="863" height="591">
-        <p>A Designed Visuals Short</p>
-        <h3 id="th-episode"></h3>
+    <div class="theater-panel">
+      <div class="theater-stage" id="theater-stage">
+        <div class="theater-sky" id="theater-sky"></div>
+        <div class="theater-world" id="theater-world"></div>
+        <div class="th-lines" id="th-lines"></div>
+        <div class="th-card th-title" id="th-title-card">
+          <img src="assets/logo.webp" alt="Designed Visuals" width="863" height="591">
+          <p>A Designed Visuals Short</p>
+          <h3 id="th-episode"></h3>
+        </div>
+        <div class="th-card th-end" id="th-end-card" hidden>
+          <p class="th-end-word">The End</p>
+          <img src="assets/logo.webp" alt="" width="863" height="591">
+          <p>Make your own at Designed Visuals</p>
+        </div>
       </div>
-      <div class="th-card th-end" id="th-end-card" hidden>
-        <p class="th-end-word">The End</p>
-        <img src="assets/logo.webp" alt="" width="863" height="591">
-        <p>Make your own at Designed Visuals</p>
+      <div class="theater-bar">
+        <button type="button" id="th-play">Pause</button>
+        <button type="button" id="th-replay">Replay</button>
+        <button type="button" id="th-shuffle">Remix</button>
+        <button type="button" id="th-full">Fullscreen</button>
+        <button type="button" id="th-video">Download video</button>
+        <button type="button" id="th-send">Send this as an idea</button>
+        <button type="button" id="th-close">Close</button>
+        <label class="th-seek" for="th-seek">Time
+          <input id="th-seek" type="range" min="0" max="1000" value="0" aria-valuemin="0" aria-valuemax="1000" aria-label="Playback time">
+        </label>
       </div>
+      <div class="storyboard" id="storyboard" hidden></div>
     </div>
-    <div class="theater-bar">
-      <button type="button" id="th-play">Pause</button>
-      <button type="button" id="th-replay">Replay</button>
-      <button type="button" id="th-shuffle">Remix</button>
-      <button type="button" id="th-full">Fullscreen</button>
-      <button type="button" id="th-video">Download video</button>
-      <button type="button" id="th-send">Send this as an idea</button>
-      <button type="button" id="th-close">Close</button>
-      <label class="th-seek" for="th-seek">Time
-        <input id="th-seek" type="range" min="0" max="1000" value="0" aria-valuemin="0" aria-valuemax="1000" aria-label="Playback time">
-      </label>
-    </div>
-    <div class="storyboard" id="storyboard" hidden></div>
     <p class="sr-only" id="th-live" aria-live="polite"></p>
   </div>
   <script src="iris.js"></script>
