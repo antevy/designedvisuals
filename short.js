@@ -2,9 +2,9 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var theater = document.getElementById("theater");
   var stage = document.getElementById("play-stage");
-  if (!theater || !stage) return;
+  if (!theater) return;
 
-  var DURATION = 16.8;
+  var DURATION = 18;
   var world = document.getElementById("theater-world");
   var sky = document.getElementById("theater-sky");
   var titleCard = document.getElementById("th-title-card");
@@ -38,6 +38,40 @@
   var last = 0;
   var nodes = [];
   var salt = 1;
+  var NO_FLIP = { cop: 1, banker: 1, shopkeeper: 1 };
+  var sheetBook = [];
+  var sheetImg = {};
+
+  function loadSheetBook() {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", "assets/motion/motion.json");
+    xhr.onload = function () {
+      try { sheetBook = JSON.parse(xhr.responseText) || []; } catch (err) { sheetBook = []; }
+      if (!Array.isArray(sheetBook)) sheetBook = [];
+    };
+    xhr.send();
+  }
+  loadSheetBook();
+
+  function sheetClip(id, anim) {
+    for (var i = 0; i < sheetBook.length; i++) {
+      if (sheetBook[i].id === id && sheetBook[i].anim === anim) return sheetBook[i];
+    }
+    return null;
+  }
+
+  function sheetImage(clip) {
+    if (!clip) return null;
+    var key = clip.file;
+    if (sheetImg[key]) return sheetImg[key].complete ? sheetImg[key] : null;
+    var img = new Image();
+    img.src = clip.file;
+    sheetImg[key] = img;
+    img.onerror = function () {
+      if (clip.fallback) img.src = clip.fallback;
+    };
+    return null;
+  }
 
   function sayLive(text) {
     if (live) live.textContent = text;
@@ -135,19 +169,18 @@
 
   function sample(time) {
     var cast = story.cast;
-    var enter0 = 2.3;
-    var enter1 = 5.0;
-    var talk0 = 5.0;
-    var talk1 = 12.4;
-    var gag0 = 12.4;
-    var gag1 = 14.5;
-    var pay0 = 14.5;
-    var pay1 = 15.7;
+    var enter0 = 2.2;
+    var enter1 = 5.4;
+    var talk0 = 5.2;
+    var talk1 = 13.2;
+    var gag0 = 13.2;
+    var gag1 = 15.2;
+    var pay0 = 15.2;
+    var pay1 = 16.4;
     var card = "scene";
     if (time < enter0) card = "title";
-    else if (time >= 15.7) card = "end";
+    else if (time >= 16.4) card = "end";
 
-    var enterU = ease((time - enter0) / (enter1 - enter0));
     var gagU = ease((time - gag0) / (gag1 - gag0));
     if (time < gag0) gagU = 0;
     if (time > gag1) gagU = 1;
@@ -164,31 +197,28 @@
     if (time >= pay0 && time < pay1 && payoff) activeLine = payoff;
 
     var focus = null;
+    var walkU = time <= enter0 ? 0 : ease(Math.min(1, (time - enter0) / (enter1 - enter0)));
     var actors = cast.map(function (actor, index) {
-      var fromLeft = index % 2 === 0;
-      var homeX = actor.x;
-      var startX = fromLeft ? actor.x - 0.55 : actor.x + 0.55;
-      var x = time < enter0 ? startX : startX + (homeX - startX) * Math.min(1, enterU);
       var hop = 0;
       var speaking = activeLine && activeLine.who === actor.id;
-      if (speaking && card === "scene") hop = Math.sin((time - talk0) * 10) * 0.015;
-      if (time >= gag0 && time < gag1) hop += Math.sin(time * 16) * 0.01;
-      var face = 1;
-      if (enterU > 0.65) {
-        var center = 0.5;
-        face = (actor.x + actor.w / 2) < center ? 1 : -1;
-      } else face = fromLeft ? 1 : -1;
+      if (speaking && card === "scene" && walkU >= 1) hop = Math.sin((time - talk0) * 7) * 0.012;
+      if (time >= gag0 && time < gag1) hop += Math.sin(time * 8) * 0.008;
+      var walking = walkU < 1 && card === "scene";
+      var anim = walking ? (sheetClip(actor.id, "walkprop") ? "walkprop" : (sheetClip(actor.id, "walk") ? "walk" : "action")) : "action";
       if (speaking && focus === null) focus = actor;
       return {
         id: actor.id,
         html: actor.html,
-        x: x,
+        x: actor.x,
         y: actor.y - hop,
         w: actor.w,
         h: actor.h,
-        rot: actor.rot + (speaking ? Math.sin(time * 8) * 3 : 0),
-        flip: face * (actor.flip || 1),
+        rot: actor.rot + (speaking ? Math.sin(time * 5) * 1.5 : 0),
+        flip: 1,
+        anim: anim,
+        walkU: walkU,
         z: actor.z,
+        slot: index,
         bubble: speaking ? activeLine.text : ""
       };
     });
@@ -197,7 +227,7 @@
       var x = prop.x;
       var y = prop.y;
       var rot = prop.rot;
-      var opacity = 1;
+      var opacity = time >= gag0 && time < gag1 + 0.4 ? 1 : 0;
       if (prop.id === "kite") {
         x = prop.x + gagU * 0.35;
         y = prop.y - gagU * 0.28;
@@ -213,22 +243,13 @@
       } else if (prop.id === "hat") {
         y = prop.y - Math.sin(gagU * Math.PI) * 0.08;
       }
-      return { id: prop.id, html: prop.html, x: x, y: y, w: prop.w, h: prop.h, rot: rot, flip: prop.flip, opacity: opacity, z: prop.z, text: prop.text };
+      return { id: prop.id, html: prop.html, x: x, y: y, w: prop.w, h: prop.h, rot: rot, flip: prop.flip, opacity: opacity, z: prop.z, text: prop.text, bubble: "" };
     });
 
-    var scale = 1.14 - Math.min(1, enterU) * 0.14;
+    var scale = 1;
     var ox = 50;
-    var oy = 58;
+    var oy = 50;
     var shake = 0;
-    if (activeLine && activeLine.phase === "gag") shake = 7;
-    if (focus) {
-      scale = 1.28;
-      ox = (focus.x + focus.w / 2) * 100;
-      oy = (focus.y + focus.h * 0.3) * 100;
-    } else if (time >= gag0 && time < gag1) {
-      scale = 1.08;
-      shake = 5;
-    }
 
     return {
       card: card,
@@ -246,29 +267,349 @@
     story.props.concat(story.cast).forEach(function (item) {
       var el = document.createElement("div");
       el.className = item.kind === "character" || item.kind === "secret" ? "th-actor" : "th-prop";
-      el.innerHTML = item.html;
-      var bubble = document.createElement("div");
-      bubble.className = "th-bubble";
-      bubble.hidden = true;
-      el.appendChild(bubble);
+      var sprite = document.createElement("span");
+      sprite.className = "th-sprite";
+      if (item.kind === "prop") el.innerHTML = item.html;
+      el.appendChild(sprite);
       world.appendChild(el);
-      nodes.push({ el: el, bubble: bubble, id: item.id, kind: item.kind });
+      nodes.push({ el: el, sprite: sprite, id: item.id, kind: item.kind });
+    });
+  }
+
+  function walkClipOf(id) {
+    return sheetClip(id, "walkprop") || sheetClip(id, "walk") || sheetClip(id, "action") || sheetClip(id, "idle");
+  }
+
+  function sheetSpan(clip) {
+    var existingW = clip.existingFrame && clip.existingFrame.frameWidth ? clip.existingFrame.frameWidth : clip.frameWidth;
+    var ax = clip.anchorOffset && clip.anchorOffset.x ? clip.anchorOffset.x : 0;
+    var left = ax + existingW / 2;
+    return { left: left, right: clip.frameWidth - left };
+  }
+
+  function facingLocked(id) {
+    var clip = sheetClip(id, "walkprop");
+    if (clip && clip.mirrorSafeForLeft === false) return true;
+    return !!NO_FLIP[id];
+  }
+
+  function assignLanes(actors, sw, sh) {
+    var specs = actors.map(function (actor, index) {
+      var action = sheetClip(actor.id, "action") || walkClipOf(actor.id);
+      var walk = walkClipOf(actor.id) || action;
+      var locked = facingLocked(actor.id);
+      if (!action) return { actor: actor, index: index, dispW: sw * 0.28, leftPx: sw * 0.14, rightPx: sw * 0.14, noFlip: locked };
+      var person = Math.max(40, action.baselineY - (action.headCenter.y - action.headRadius));
+      var scale = (actor.h * sh) / person;
+      var spanA = sheetSpan(action);
+      var spanW = sheetSpan(walk || action);
+      var left = Math.max(spanA.left, spanW.left);
+      var right = Math.max(spanA.right, spanW.right);
+      if (!locked) {
+        var side = Math.max(left, right);
+        left = side;
+        right = side;
+      }
+      var margin = Math.max(sw < 760 ? 4 : 10, sh * (sw < 760 ? 0.02 : 0.04));
+      if (sw < 760) scale = Math.max(scale, (sh * 0.72) / person);
+      if (action.frameHeight * scale > sh - margin * 2) scale = (sh - margin * 2) / action.frameHeight;
+      return {
+        actor: actor,
+        index: index,
+        scale: scale,
+        leftPx: left * scale,
+        rightPx: right * scale,
+        dispW: (left + right) * scale,
+        noFlip: locked
+      };
+    });
+    var gap = Math.max(sw < 760 ? 6 : 16, sw * (sw < 760 ? 0.01 : 0.025));
+    var margin = Math.max(sw < 760 ? 4 : 12, sw * (sw < 760 ? 0.01 : 0.02));
+    var travel = sw < 760 ? 8 : Math.max(48, Math.min(140, sw * 0.12));
+    var order = specs.map(function (_, i) { return i; }).sort(function (a, b) {
+      if (specs[a].noFlip !== specs[b].noFlip) return specs[a].noFlip ? -1 : 1;
+      return a - b;
+    });
+    var frames = 0;
+    specs.forEach(function (spec) { frames += spec.dispW; });
+    var avail = sw - margin * 2;
+    var need = frames + travel * specs.length + gap * Math.max(0, specs.length - 1);
+    if (need > avail && frames > 0) {
+      var room = avail - gap * Math.max(0, specs.length - 1) - travel * specs.length;
+      var k = Math.max(0.28, room / frames);
+      specs.forEach(function (spec) {
+        spec.scale = (spec.scale || 1) * k;
+        spec.dispW *= k;
+        spec.leftPx *= k;
+        spec.rightPx *= k;
+      });
+    }
+    var x = margin;
+    order.forEach(function (i, slot) {
+      var spec = specs[i];
+      spec.laneL = x;
+      spec.laneR = x + spec.dispW + travel;
+      var walkRight = spec.noFlip || slot < order.length / 2;
+      spec.start = walkRight ? spec.laneL + spec.leftPx : spec.laneR - spec.rightPx;
+      spec.home = walkRight ? spec.laneR - spec.rightPx : spec.laneL + spec.leftPx;
+      spec.face = walkRight ? 1 : -1;
+      x = spec.laneR + gap;
+      spec.actor.laneHome = spec.home;
+      spec.actor.laneStart = spec.start;
+      spec.actor.fitScale = spec.scale;
+      spec.actor.noFlip = spec.noFlip;
+      spec.actor.z = 4 + slot;
+      spec.actor.slot = slot;
     });
   }
 
   function applyNode(node, pose) {
-    node.el.style.left = (pose.x * 100) + "%";
-    node.el.style.top = (pose.y * 100) + "%";
-    node.el.style.width = (pose.w * 100) + "%";
+    var stage = document.getElementById("theater-stage");
+    var sw = stage ? stage.clientWidth : 960;
+    var sh = stage ? stage.clientHeight : 540;
     node.el.style.zIndex = String(pose.z || 2);
     node.el.style.opacity = String(pose.opacity == null ? 1 : pose.opacity);
-    node.el.style.transform = "rotate(" + (pose.rot || 0) + "deg) scaleX(" + (pose.flip || 1) + ")";
-    if (pose.bubble) {
-      node.bubble.hidden = false;
-      node.bubble.textContent = pose.bubble;
-      node.bubble.style.left = "10%";
-      node.bubble.style.bottom = "92%";
-    } else node.bubble.hidden = true;
+    node.el.style.transform = "rotate(" + (pose.rot || 0) + "deg)";
+    var clip = node.kind === "character" || node.kind === "secret" ? sheetClip(pose.id, pose.anim || "idle") : null;
+    if (clip && node.sprite) {
+      var u = pose.walkU == null ? 1 : pose.walkU;
+      if (pose.laneHome != null) {
+        var start = pose.laneStart == null ? pose.laneHome : pose.laneStart;
+        pose.feetX = start + (pose.laneHome - start) * u;
+        if (u < 1) {
+          pose.flip = pose.noFlip ? 1 : (pose.laneHome >= start ? 1 : -1);
+          if (pose.noFlip && pose.laneHome < start) {
+            pose.feetX = pose.laneStart;
+            pose.flip = 1;
+          }
+          clip = sheetClip(pose.id, pose.anim) || clip;
+        } else pose.flip = 1;
+      }
+      var lay = spriteLayout(clip, pose, sw, sh);
+      node.el.style.left = lay.feetX + "px";
+      node.el.style.top = lay.top + "px";
+      node.el.style.width = "0";
+      node.sprite.style.top = "0";
+      var boxW = Math.max(1, Math.round(lay.dispW));
+      var boxH = Math.max(1, Math.round(lay.dispH));
+      node.sprite.style.width = boxW + "px";
+      node.sprite.style.height = boxH + "px";
+      node.sprite.style.marginLeft = (-lay.left) + "px";
+      node.sprite.style.transformOrigin = ((lay.left / Math.max(lay.dispW, 1)) * 100) + "% 100%";
+      Array.prototype.forEach.call(node.el.children, function (child) {
+        if (child !== node.sprite) child.remove();
+      });
+      node.sprite.hidden = false;
+      var strip = node.sprite.querySelector(".strip-a");
+      var back = node.sprite.querySelector(".strip-b");
+      if (!strip) {
+        strip = document.createElement("img");
+        strip.className = "strip-a";
+        strip.alt = "";
+        node.sprite.appendChild(strip);
+        back = document.createElement("img");
+        back.className = "strip-b";
+        back.alt = "";
+        back.style.opacity = "0";
+        node.sprite.appendChild(back);
+      }
+      if (strip.getAttribute("src") && strip.getAttribute("src") !== clip.file && strip._fw === clip.frameWidth) {
+        back.setAttribute("src", strip.getAttribute("src"));
+        back.width = strip.width;
+        back.height = strip.height;
+        back.style.width = strip.style.width;
+        back.style.height = "auto";
+        back.style.marginLeft = strip.style.marginLeft;
+        back.style.opacity = "1";
+        node.sprite._fadeUntil = performance.now() + 220;
+      }
+      strip.setAttribute("src", clip.file);
+      var frame = Math.floor(t * clip.fps) % clip.frames;
+      strip.width = clip.frameWidth * clip.frames;
+      strip.height = clip.frameHeight;
+      strip.style.width = (clip.frames * boxW) + "px";
+      strip.style.height = "auto";
+      strip.style.marginLeft = (-frame * boxW) + "px";
+      strip._fw = clip.frameWidth;
+      if (node.sprite._fadeUntil) {
+        var left = node.sprite._fadeUntil - performance.now();
+        var p = left <= 0 ? 1 : 1 - left / 220;
+        strip.style.opacity = String(p);
+        back.style.opacity = String(1 - p);
+        if (left <= 0) node.sprite._fadeUntil = 0;
+      } else strip.style.opacity = "1";
+      node.sprite.style.transform = "scaleX(" + lay.face + ")";
+      node._head = { x: lay.headX, y: lay.headY, r: (clip.headRadius || 48) * lay.scale };
+    } else if (node.kind !== "prop") {
+      if (!node.el.querySelector("img")) node.el.insertAdjacentHTML("afterbegin", pose.html || "");
+      var graphic = node.el.querySelector("img, svg");
+      if (graphic) graphic.style.transform = "scaleX(" + (NO_FLIP[pose.id] ? 1 : (pose.flip || 1)) + ")";
+      node.el.style.left = (pose.x * 100) + "%";
+      node.el.style.top = (pose.y * 100) + "%";
+      node.el.style.width = (pose.w * 100) + "%";
+      node._head = { x: (pose.x + pose.w / 2) * sw, y: pose.y * sh };
+    } else {
+      node.el.style.left = (pose.x * 100) + "%";
+      node.el.style.top = (pose.y * 100) + "%";
+      node.el.style.width = (pose.w * 100) + "%";
+    }
+  }
+
+  function spriteLayout(clip, pose, sw, sh) {
+    var body = sheetClip(pose.id, "action") || sheetClip(pose.id, "idle") || clip;
+    var person = Math.max(40, body.baselineY - (body.headCenter.y - body.headRadius));
+    var scale = (pose.h * sh) / person;
+    if (pose.fitScale) scale = Math.min(scale, pose.fitScale);
+    var margin = Math.max(8, sh * 0.03);
+    var maxH = sh - margin * 2;
+    if (clip.frameHeight * scale > maxH) scale = maxH / clip.frameHeight;
+    if (clip.frameWidth * scale > sw - margin * 2) scale = (sw - margin * 2) / clip.frameWidth;
+    var span = sheetSpan(clip);
+    var left = span.left * scale;
+    var right = span.right * scale;
+    var feetX = pose.feetX != null ? pose.feetX : (pose.x + pose.w / 2) * sw;
+    var feetY = (pose.y + pose.h) * sh;
+    if (feetX - left < margin) feetX = left + margin;
+    if (feetX + right > sw - margin) feetX = sw - margin - right;
+    var top = feetY - clip.baselineY * scale;
+    if (top < margin) feetY += margin - top;
+    var bottom = feetY + (clip.frameHeight - clip.baselineY) * scale;
+    if (bottom > sh - margin) feetY -= bottom - (sh - margin);
+    var face = NO_FLIP[pose.id] ? 1 : (pose.flip || 1);
+    return {
+      scale: scale,
+      face: face,
+      feetX: feetX,
+      feetY: feetY,
+      left: left,
+      dispW: clip.frameWidth * scale,
+      dispH: clip.frameHeight * scale,
+      top: feetY - clip.baselineY * scale,
+      headX: feetX + (clip.headCenter.x - span.left) * face * scale,
+      headY: feetY - clip.baselineY * scale + clip.headCenter.y * scale
+    };
+  }
+
+  function placeLines(pose) {
+    var host = document.getElementById("th-lines");
+    var stage = document.getElementById("theater-stage");
+    if (!host || !stage) return;
+    host.innerHTML = "";
+    var caption = document.getElementById("th-caption");
+    if (pose.card !== "scene") {
+      if (caption) {
+        caption.hidden = true;
+        caption.textContent = "";
+      }
+      return;
+    }
+    var sw = stage.clientWidth;
+    var sh = stage.clientHeight;
+    var ox = (pose.camera.ox / 100) * sw;
+    var oy = (pose.camera.oy / 100) * sh;
+    var sc = pose.camera.scale || 1;
+    var stageBox = stage.getBoundingClientRect();
+    var captions = [];
+    var actorIndex = 0;
+    nodes.forEach(function (node) {
+      if (node.kind !== "character" && node.kind !== "secret") return;
+      var actor = pose.actors[actorIndex++];
+      if (!actor || !actor.bubble || !node._head) return;
+      var spriteBox = node.sprite.getBoundingClientRect();
+      var frameLeft = spriteBox.left - stageBox.left;
+      var frameTop = spriteBox.top - stageBox.top;
+      var localHead = node._head.x - frameLeft;
+      var hx = frameLeft + (localHead > 8 && localHead < spriteBox.width - 8 ? localHead : spriteBox.width * 0.5);
+      var hy = frameTop + Math.max(16, Math.min(spriteBox.height * 0.34, (node._head.r || 36) + 8));
+      var div = document.createElement("div");
+      div.className = "th-bubble";
+      div.textContent = actor.bubble;
+      host.appendChild(div);
+      var maxW = Math.min(sw * 0.46, 320);
+      div.style.maxWidth = maxW + "px";
+      var box = div.getBoundingClientRect();
+      var bw = Math.min(box.width, maxW);
+      var bh = box.height || 48;
+      var hr = (node._head.r || 36) * sc;
+      var bodies = [];
+      nodes.forEach(function (other) {
+        if (other.kind !== "character" && other.kind !== "secret") return;
+        var sprite = other.sprite;
+        if (!sprite) return;
+        var r = sprite.getBoundingClientRect();
+        bodies.push({
+          left: r.left - stageBox.left - 6,
+          right: r.right - stageBox.left + 6,
+          top: r.top - stageBox.top - 4,
+          bottom: r.bottom - stageBox.top + 4
+        });
+      });
+      var size = 16;
+      div.style.fontSize = size + "px";
+      div.style.maxWidth = Math.min(sw * 0.34, 240) + "px";
+      div.style.whiteSpace = "normal";
+      var placed = false;
+      var guard = 0;
+      while (!placed && guard < 8) {
+        guard += 1;
+        var box = div.getBoundingClientRect();
+        bw = box.width;
+        bh = box.height || 36;
+        var spots = [
+          { left: hx - bw / 2, top: hy - hr - bh - 16 },
+          { left: hx - bw * 0.2, top: hy - hr - bh - 10 },
+          { left: hx - bw * 0.8, top: hy - hr - bh - 10 },
+          { left: hx + hr + 10, top: hy - bh * 0.4 },
+          { left: hx - bw - hr - 10, top: hy - bh * 0.4 }
+        ];
+        for (var s = 0; s < spots.length; s++) {
+          var left = Math.max(8, Math.min(spots[s].left, sw - bw - 8));
+          var top = Math.max(8, Math.min(spots[s].top, sh - bh - 8));
+          var bubble = { left: left, right: left + bw, top: top, bottom: top + bh };
+          var hit = false;
+          for (var b = 0; b < bodies.length; b++) {
+            var body = bodies[b];
+            if (bubble.left < body.right && bubble.right > body.left && bubble.top < body.bottom && bubble.bottom > body.top) hit = true;
+          }
+          if (!hit) {
+            div.style.left = left + "px";
+            div.style.top = top + "px";
+            var above = top + bh < hy;
+            div.classList.toggle("tail-down", above);
+            div.classList.toggle("tail-up", !above);
+            var tail = Math.max(16, Math.min(84, ((hx - left) / Math.max(bw, 1)) * 100));
+            div.style.setProperty("--tail", tail + "%");
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          size = Math.max(11, size - 1);
+          div.style.fontSize = size + "px";
+          div.style.maxWidth = Math.max(120, (parseFloat(div.style.maxWidth) || 220) - 24) + "px";
+        }
+      }
+      if (placed) {
+        var got = div.getBoundingClientRect();
+        var still = false;
+        nodes.forEach(function (other) {
+          if (other.kind !== "character" && other.kind !== "secret") return;
+          var sprite = other.sprite;
+          if (!sprite) return;
+          var r = sprite.getBoundingClientRect();
+          if (got.left < r.right - 2 && got.right > r.left + 2 && got.top < r.bottom - 2 && got.bottom > r.top + 2) still = true;
+        });
+        if (still) placed = false;
+      }
+      if (!placed) {
+        div.remove();
+        captions.push(actor.bubble);
+      }
+    });
+    if (caption) {
+      caption.hidden = !captions.length;
+      caption.textContent = captions.join(" ");
+    }
   }
 
   function render(time) {
@@ -282,12 +623,15 @@
     world.style.setProperty("--ox", pose.camera.ox + "%");
     world.style.setProperty("--oy", pose.camera.oy + "%");
     world.style.transform = "translate(" + shakeX + "px," + shakeY + "px) scale(" + pose.camera.scale + ")";
+    var stageBox = document.getElementById("theater-stage");
+    if (pose.card === "scene" && stageBox) assignLanes(pose.actors, stageBox.clientWidth || 960, stageBox.clientHeight || 540);
     var ai = 0;
     var pi = 0;
     nodes.forEach(function (node) {
       if (node.kind === "character" || node.kind === "secret") applyNode(node, pose.actors[ai++]);
       else applyNode(node, pose.props[pi++]);
     });
+    placeLines(pose);
     if (pose.line && pose.card === "scene") sayLive(pose.line);
     else if (pose.card === "title") sayLive("A Designed Visuals Short. " + story.title);
     else if (pose.card === "end") sayLive("The End. Make your own at Designed Visuals.");
@@ -300,6 +644,8 @@
     if (snap.rain) sky.classList.add("rain");
     if (snap.snow) sky.classList.add("snow");
     if (snap.stars || snap.land === "night") sky.classList.add("stars");
+    var shell = document.getElementById("theater");
+    if (shell) shell.classList.toggle("is-night", snap.land === "night" || snap.dark);
   }
 
   function openShort(reshuffle) {
@@ -360,7 +706,7 @@
       [7.2, "Setup"],
       [13.2, "Gag"],
       [15.1, "Payoff"],
-      [16.3, "The End"]
+      [17.2, "The End"]
     ];
     frames.forEach(function (frame, index) {
       var button = document.createElement("button");
@@ -391,6 +737,11 @@
   });
 
   document.getElementById("th-replay").addEventListener("click", function () {
+    if (directed) {
+      openPlan(directed);
+      return;
+    }
+    if (!stage) return;
     snap = readSnap();
     story = compile(snap);
     ensureNodes();
@@ -407,8 +758,14 @@
   });
 
   document.getElementById("th-shuffle").addEventListener("click", function () {
+    if (window.DVRemix) {
+      openPlan(window.DVRemix());
+      sayLive("Remix. " + story.title);
+      return;
+    }
     salt += 29;
     if (titleInput) titleInput.value = "";
+    if (!snap) return;
     story = compile(snap);
     t = reduced ? 1.1 : 0;
     render(t);
@@ -556,15 +913,43 @@
     var sprites = pose.props.concat(pose.actors).sort(function (a, b) { return (a.z || 0) - (b.z || 0); });
     sprites.forEach(function (sprite) {
       var img = images[sprite.id];
-      if (!img) return;
-      var dw = sprite.w * w;
-      var dh = sprite.h * h;
+      if (!img) {
+        if (sprite.text) {
+          ctx.save();
+          ctx.fillStyle = "#fff";
+          ctx.strokeStyle = "#000";
+          ctx.lineWidth = 4;
+          ctx.font = "800 " + Math.round(h * 0.06) + "px sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeText(sprite.text, sprite.x * w + sprite.w * w / 2, sprite.y * h);
+          ctx.fillText(sprite.text, sprite.x * w + sprite.w * w / 2, sprite.y * h);
+          ctx.restore();
+        }
+        return;
+      }
+      var clip = sprite.anim ? sheetClip(sprite.id, sprite.anim) : null;
+      var sheet = sheetImage(clip);
+      var face = NO_FLIP[sprite.id] ? 1 : (sprite.flip || 1);
       ctx.save();
-      ctx.translate((sprite.x + sprite.w / 2) * w, (sprite.y + sprite.h / 2) * h);
-      ctx.rotate((sprite.rot || 0) * Math.PI / 180);
-      ctx.scale(sprite.flip || 1, 1);
       ctx.globalAlpha = sprite.opacity == null ? 1 : sprite.opacity;
-      ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      var headX = (sprite.x + sprite.w / 2) * w;
+      var headY = sprite.y * h;
+      if (sheet && clip) {
+        var lay = spriteLayout(clip, sprite, w, h);
+        var frame = Math.floor(time * clip.fps) % clip.frames;
+        ctx.translate(lay.feetX, lay.top);
+        ctx.scale(lay.face, 1);
+        ctx.drawImage(sheet, frame * clip.frameWidth, 0, clip.frameWidth, clip.frameHeight, -lay.dispW / 2, 0, lay.dispW, lay.dispH);
+        headX = lay.headX;
+        headY = lay.headY;
+      } else {
+        var dw = sprite.w * w;
+        var dh = sprite.h * h;
+        ctx.translate((sprite.x + sprite.w / 2) * w, (sprite.y + sprite.h / 2) * h);
+        ctx.rotate((sprite.rot || 0) * Math.PI / 180);
+        ctx.scale(face, 1);
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      }
       ctx.restore();
       if (sprite.bubble) {
         ctx.save();
@@ -572,17 +957,29 @@
         ctx.fillStyle = "#fff";
         ctx.strokeStyle = "#000";
         ctx.lineWidth = 3;
-        var bw = Math.min(w * 0.32, Math.max(160, sprite.bubble.length * 11));
-        var bh = 54;
-        var bx = sprite.x * w;
-        var by = sprite.y * h - bh - 8;
-        roundRect(ctx, bx, by, bw, bh, 22);
+        ctx.font = "700 22px sans-serif";
+        var maxW = Math.min(w * 0.42, 340);
+        var words = sprite.bubble.split(" ");
+        var lines = [];
+        var line = "";
+        words.forEach(function (word) {
+          var test = line ? line + " " + word : word;
+          if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = word; }
+          else line = test;
+        });
+        if (line) lines.push(line);
+        var bh = lines.length * 28 + 18;
+        var bw = 0;
+        lines.forEach(function (row) { bw = Math.max(bw, ctx.measureText(row).width); });
+        bw = Math.min(maxW, bw + 28);
+        var bx = Math.max(8, Math.min(headX - bw / 2, w - bw - 8));
+        var by = Math.max(8, Math.min(headY - bh - 12, h - bh - 8));
+        roundRect(ctx, bx, by, bw, bh, 16);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = "#000";
-        ctx.font = "700 20px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(sprite.bubble.slice(0, 42), bx + 14, by + 34);
+        ctx.textAlign = "center";
+        lines.forEach(function (row, li) { ctx.fillText(row, bx + bw / 2, by + 28 + li * 28); });
         ctx.restore();
       }
     });
@@ -654,9 +1051,57 @@
     });
   }
 
+  var directed = null;
+
+  function openPlan(plan) {
+    directed = plan;
+    snap = {
+      land: plan.land,
+      dark: !!plan.dark,
+      rain: false,
+      snow: false,
+      stars: !!plan.stars,
+      items: []
+    };
+    story = {
+      title: plan.title,
+      lines: plan.lines,
+      cast: plan.cast,
+      props: plan.props,
+      land: plan.land,
+      dark: !!plan.dark,
+      rain: false,
+      snow: false,
+      stars: !!plan.stars
+    };
+    ensureNodes();
+    paintSky();
+    theater.hidden = false;
+    document.body.classList.add("is-screening");
+    t = 0;
+    render(0);
+    if (reduced) {
+      buildBoard();
+      playBtn.hidden = true;
+      document.getElementById("th-video").hidden = true;
+      sayLive("Storyboard. Motion is reduced, so the short is frames.");
+    } else {
+      board.hidden = true;
+      playBtn.hidden = false;
+      document.getElementById("th-video").hidden = false;
+      playing = true;
+      playBtn.textContent = "Pause";
+      last = 0;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(tick);
+    }
+    playBtn.focus();
+  }
+
+  window.dvPlayPlan = openPlan;
+
   window.dvPlayShort = function () {
-    snap = null;
-    openShort(false);
+    if (directed) openPlan(directed);
   };
 
   theater.seekTo = function (time) {

@@ -15,6 +15,11 @@
   var STAGE = 1.5;
   var LOGO_W = 863;
   var LOGO_H = 591;
+  var WORD_TOP = 13 / 591;
+  var SOLE = {
+    rancher: 0.9921, kid: 0.9883, cop: 0.9911, baker: 0.9911, grandma: 0.9911,
+    shopkeeper: 0.9921, banker: 0.9921, lumberjack: 0.9911, inventor: 0.9921, angler: 0.9921
+  };
 
   try {
     if (new URLSearchParams(location.search).get("scene")) root.classList.add("is-gated");
@@ -54,20 +59,16 @@
     if (busy) return;
     busy = true;
     var journey = document.getElementById("journey");
-    if (!zoom || reduced) {
+    function reveal() {
+      scrollToJourney(journey);
+      finishGate();
+    }
+    if (!zoom || reduced || !window.DVIris) {
       if (gate) gate.classList.add("is-reveal");
-      window.setTimeout(function () {
-        scrollToJourney(journey);
-        finishGate();
-      }, reduced ? 280 : 360);
+      window.setTimeout(reveal, reduced ? 180 : 280);
       return;
     }
-    gate.classList.add("is-zoom");
-    window.setTimeout(function () {
-      scrollToJourney(journey);
-      gate.classList.add("is-reveal");
-    }, 1150);
-    window.setTimeout(finishGate, 1600);
+    window.DVIris.play(head, reveal);
   }
 
   var CAST = [
@@ -164,8 +165,17 @@
       elbows: asList(points.elbows),
       leanElbow: asPoint(points.leanElbow),
       grips: grips.length ? grips : hands,
-      footY: footY
+      footY: footY,
+      sole: SOLE[who] || footY
     };
+  }
+
+  function wordTop(logo) {
+    return logo.y + logo.h * WORD_TOP;
+  }
+
+  function plantFeet(fig, pose, logo) {
+    fig.y = wordTop(logo) - (pose.sole || pose.footY) * fig.h;
   }
 
   function findPose(who, kind) {
@@ -335,10 +345,13 @@
         fig.h = imgH;
         fig.w = imgH * pose.aspect;
         fig.x = logo.x + (logo.w - fig.w) / 2;
-        var gripLine = logo.y + (578 / LOGO_H) * logo.h;
-        var peek = logo.h * 0.006;
-        fig.y = gripLine + peek - target * fig.h;
-        var topCut = 17;
+        // Hang below the logo with the whole head clear of the letters.
+        // Only the fists reach up and grip the bottom edge from behind.
+        var crown = Math.max(0, hatTop(pose) - 0.01);
+        var logoBottom = logo.y + logo.h * 0.975;
+        fig.y = logoBottom + logo.h * 0.035 - crown * fig.h;
+        target = (logoBottom - fig.y) / fig.h;
+        var topCut = 18;
         var hip = Math.min(84, Math.max(68, pose.seat.y * 100 - 4));
         function pct(v) { return n(v) + "%"; }
         clips = {
@@ -419,9 +432,8 @@
       fig.w = imgSit * pose.aspect;
       var seats = [0.22, 0.36, 0.5, 0.64, 0.78];
       var seatX = logo.x + logo.w * seats[(combo.seat || 0) % seats.length];
-      var seatY = logo.y;
       fig.x = seatX - pose.seat.x * fig.w;
-      fig.y = seatY - pose.seat.y * fig.h;
+      plantFeet(fig, pose, logo);
       var seatPct = pose.seat.y * 100;
       clips = {
         body: [0, 0, Math.max(0, 100 - (seatPct + 3)), 0],
@@ -433,7 +445,7 @@
       var bench = letterAt(logo, seatX, logo.y + logo.h * 0.18);
       letter = { box: bench, anim: "squash", origin: "50% 0%", z: 4 };
       hintText = "These letters make a good bench.";
-    } else if (sceneKind === "lasso" && combo.spot !== "top") {
+    } else if (sceneKind === "lasso") {
       placeSize(0.9, hatTop(pose), pose.footY);
       fig.y = (logo.y + logo.h) - pose.footY * fig.h;
       var hand = highHand(pose);
@@ -453,40 +465,38 @@
         a1: "-12deg",
         pull: "-3%"
       };
+      var loopRight = fig.x + 0.99 * fig.w;
+      var clear = logo.x - logo.w * 0.02;
+      if (loopRight > clear) fig.x -= loopRight - clear;
+      // The rope runs from the raised hand and its loop catches the D.
       rope = {
         x1: fig.x + hand.x * fig.w,
-        y1: fig.y + Math.max(0.04, hand.y - 0.14) * fig.h,
-        x2: target.x + target.w * 0.58,
+        y1: fig.y + hand.y * fig.h,
+        x2: target.x + target.w * 0.5,
         y2: target.y + target.h * 0.42
       };
       hintText = "Got the letter.";
     } else if (sceneKind === "fish") {
-      placeSize(0.84, hatTop(pose), pose.footY);
-      fig.y = (logo.y + logo.h) - pose.footY * fig.h;
-      var rodX = 0.94;
-      var rodY = 0.28;
-      var fishX = logo.x + logo.w * 0.86;
-      fig.x = fishX - rodX * fig.w;
+      placeSize(0.78, hatTop(pose), pose.footY);
+      fig.y = (logo.y + logo.h * 0.92) - pose.footY * fig.h;
+      fig.x = logo.x - fig.w - logo.w * 0.04;
       motion = "reel";
       entrance = "slide";
-      fromX = "-16%";
+      fromX = "-12%";
       clips = { full: [0, 0, 0, 0] };
-      var tip = { x: fig.x + rodX * fig.w, y: fig.y + rodY * fig.h };
-      var hooked = letterAt(logo, tip.x - logo.w * 0.06, tip.y + logo.h * 0.08);
-      letter = { box: hooked, anim: "lift", origin: "50% 100%", z: 8 };
+      var hooked = uLetter(logo, "D1");
+      letter = { box: hooked, anim: "lift", origin: "50% 100%", z: 5 };
       hintText = "The logo is biting.";
     } else if (sceneKind === "chop") {
-      placeSize(0.86, hatTop(pose), pose.footY);
-      fig.y = (logo.y + logo.h) - pose.footY * fig.h;
-      var axe = { x: 0.9, y: 0.32 };
-      var mark = uLetter(logo, "N");
-      fig.x = (mark.x + mark.w * 0.55) - axe.x * fig.w;
+      placeSize(0.78, hatTop(pose), pose.footY);
+      fig.y = (logo.y + logo.h * 0.94) - pose.footY * fig.h;
+      fig.x = logo.x - fig.w - logo.w * 0.04;
       motion = "chop";
       entrance = "slide";
-      fromX = "-14%";
-      var upper = 46;
-      clips = { wave: [0, 0, 100 - upper, 0], lower: [upper - 3, 0, 0, 0] };
-      letter = { box: mark, anim: "wobble", origin: "50% 80%", z: 4 };
+      fromX = "-10%";
+      clips = { full: [0, 0, 0, 0] };
+      var mark = uLetter(logo, "D1");
+      letter = { box: mark, anim: "wobble", origin: "20% 70%", z: 4 };
       hintText = "This curve has to go.";
     } else {
       var frac = sceneKind === "knit" ? 0.76 : 0.8;
@@ -496,9 +506,8 @@
       if (sceneKind === "lasso") seatFrac = 0.3;
       if (sceneKind === "knit") seatFrac = 0.62;
       var seatX = logo.x + logo.w * seatFrac;
-      var seatY = logo.y + logo.h * 0.012;
       fig.x = seatX - pose.seat.x * fig.w;
-      fig.y = seatY - pose.seat.y * fig.h;
+      plantFeet(fig, pose, logo);
       clips = { full: [0, 0, 0, 0] };
       motion = "sit";
       entrance = "drop";
@@ -507,19 +516,7 @@
       letter = { box: under, anim: "squash", origin: "50% 0%", z: 4 };
       hintText = "These letters make a good bench.";
       if (sceneKind === "knit") {
-        var hand = sideHand(pose, "left");
-        var hx = fig.x + hand.x * fig.w;
-        var hy = fig.y + hand.y * fig.h;
-        var scarf = letterAt(logo, hx, logo.y + logo.h * 0.62);
-        letter = { box: scarf, anim: "drape", origin: "50% 0%", z: 4, a0: "-2deg", a1: "4deg" };
-        yarns.push({ x1: hx, y1: hy, x2: scarf.x + scarf.w * 0.5, y2: scarf.y + scarf.h * 0.22 });
-        yarns.push({
-          x1: scarf.x + scarf.w * 0.5,
-          y1: scarf.y + scarf.h * 0.22,
-          x2: scarf.x + scarf.w * 0.42,
-          y2: scarf.y + scarf.h + logo.h * 0.1
-        });
-        hintText = "A scarf for the letters.";
+        hintText = "Knitting with a view.";
       }
       if (sceneKind === "lasso") {
         var raised = highHand(pose);
@@ -533,12 +530,7 @@
           a1: "-11deg",
           pull: "-2%"
         };
-        rope = {
-          x1: fig.x + raised.x * fig.w,
-          y1: fig.y + Math.max(0.04, raised.y - 0.14) * fig.h,
-          x2: caught.x + caught.w * 0.5,
-          y2: caught.y + caught.h * 0.3
-        };
+        rope = null;
         hintText = "Got the letter.";
       }
     }
@@ -578,16 +570,21 @@
     function mh(u) { return u * pxPerUnit / vh * 100; }
     var contentW = mw(bw);
     var contentH = mh(bh);
+    var fitW = mobile ? 90 : 96;
+    var fitH = mobile ? 86 : 94;
+    if (contentW > fitW || contentH > fitH) {
+      pxPerUnit *= Math.min(fitW / contentW, fitH / contentH);
+      contentW = mw(bw);
+      contentH = mh(bh);
+    }
     var left = (100 - contentW) / 2;
     var top = (100 - contentH) / 2;
-    if (contentW <= 97) {
-      if (left < 1.5) left = 1.5;
-      if (left + contentW > 98.5) left = 98.5 - contentW;
-    }
-    if (contentH <= 96) {
-      if (top < 2) top = 2;
-      if (top + contentH > 98) top = 98 - contentH;
-    }
+    var marginX = mobile ? 4 : 1.5;
+    var marginY = mobile ? 5 : 2;
+    if (left < marginX) left = marginX;
+    if (left + contentW > 100 - marginX) left = 100 - marginX - contentW;
+    if (top < marginY) top = marginY;
+    if (top + contentH > 100 - marginY) top = 100 - marginY - contentH;
     function mx(u) { return left + mw(u - minX); }
     function my(u) { return top + mh(u - minY); }
     function boxOf(b) {
@@ -718,10 +715,16 @@
 
   function ropeHTML(rope, letter) {
     if (!rope) return "";
-    var g = lineGeom(rope.x1, rope.y1, rope.x2, rope.y2);
-    var loop = letter ? Math.max(6, letter.box.h * 0.62) : 8;
+    var loop = letter ? Math.max(6, letter.box.h * 0.72) : 8;
+    var ratio = STAGE;
+    if (stage) {
+      var box = stage.getBoundingClientRect();
+      if (box.height) ratio = box.width / box.height;
+    }
+    // Stop the rope at the near side of the loop so it doesn't cross the letter.
+    var g = lineGeom(rope.x1, rope.y1, rope.x2 - loop / ratio / 2, rope.y2);
     return '<span class="lasso-line tug" style="left:' + n(g.x) + "%;top:" + n(g.y) + "%;width:" + n(g.len) + "%;--ang:" + n(g.ang) + 'deg"></span>' +
-      '<span class="lasso-loop" style="left:' + n(rope.x2) + "%;top:" + n(rope.y2) + "%;height:" + n(loop) + "%;width:" + n(loop / STAGE) + '%"><i></i></span>';
+      '<span class="lasso-loop" style="left:' + n(rope.x2) + "%;top:" + n(rope.y2) + "%;height:" + n(loop) + "%;width:" + n(loop / ratio) + '%"><i></i></span>';
   }
 
   function yarnHTML(yarns) {
@@ -1003,28 +1006,18 @@
     });
   }
 
-  var ink = document.getElementById("ink");
   document.querySelectorAll(".site-header .nav a[href^='#']").forEach(function (link) {
     link.addEventListener("click", function (event) {
-      if (reduced || !ink) return;
       var id = link.getAttribute("href");
       var target = document.querySelector(id);
-      if (!target) return;
+      if (!target || !window.DVIris) return;
       event.preventDefault();
-      ink.hidden = false;
-      ink.classList.remove("is-on");
-      void ink.offsetWidth;
-      ink.classList.add("is-on");
-      window.setTimeout(function () {
+      window.DVIris.play(link, function () {
         var headerH = document.querySelector(".site-header").offsetHeight;
         var top = target.getBoundingClientRect().top + window.scrollY;
         if (id !== "#journey") top -= headerH;
         window.scrollTo(0, top);
-      }, 230);
-      window.setTimeout(function () {
-        ink.classList.remove("is-on");
-        ink.hidden = true;
-      }, 640);
+      });
     });
   });
 

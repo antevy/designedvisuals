@@ -84,8 +84,8 @@
   var announcer = document.getElementById("scene-announcer");
   var bar = document.getElementById("scene-progress");
   var lastAnnounced = "";
-  var lastWipe = "";
-  var wipeEl = null;
+  var nextBtn = null;
+  var stepping = false;
 
   var WIPES = {
     "city>farm": "truck",
@@ -210,14 +210,102 @@
 
     section.querySelectorAll(".dots button").forEach(function (button) {
       button.addEventListener("click", function () {
-        var list = visibleScenes();
-        var index = Number(button.getAttribute("data-i"));
-        if (!list.length || index < 0 || index >= list.length) return;
-        var scrollable = section.offsetHeight - window.innerHeight;
-        var top = section.offsetTop + ((index + 0.02) / list.length) * scrollable;
-        window.scrollTo({ top: top, behavior: reduced ? "auto" : "smooth" });
+        jumpScene(Number(button.getAttribute("data-i")), button);
       });
     });
+
+    var stageEl = section.querySelector(".stage");
+    if (stageEl && !document.getElementById("scene-next")) {
+      nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.id = "scene-next";
+      nextBtn.className = "scene-next";
+      nextBtn.innerHTML = '<span class="sr-only">Next scene</span>';
+      nextBtn.addEventListener("click", function () { stepScene(1, nextBtn); });
+      stageEl.appendChild(nextBtn);
+      stageEl.addEventListener("wheel", function (event) {
+        var rect = stageEl.getBoundingClientRect();
+        if (rect.top > 40 || rect.bottom < window.innerHeight * 0.55) return;
+        if (Math.abs(event.deltaY) < 16) return;
+        event.preventDefault();
+        stepScene(event.deltaY > 0 ? 1 : -1, nextBtn);
+      }, { passive: false });
+      var touchY = 0;
+      stageEl.addEventListener("touchstart", function (event) {
+        touchY = event.changedTouches[0].clientY;
+      }, { passive: true });
+      stageEl.addEventListener("touchend", function (event) {
+        var dy = touchY - event.changedTouches[0].clientY;
+        if (Math.abs(dy) < 48) return;
+        stepScene(dy > 0 ? 1 : -1, nextBtn);
+      }, { passive: true });
+    }
+    document.addEventListener("keydown", function (event) {
+      if (!stageEl) return;
+      var tag = event.target && event.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (event.key !== "ArrowDown" && event.key !== "ArrowRight" && event.key !== "ArrowUp" && event.key !== "ArrowLeft") return;
+      var rect = stageEl.getBoundingClientRect();
+      if (rect.bottom < 80 || rect.top > window.innerHeight * 0.8) return;
+      event.preventDefault();
+      stepScene(event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1, nextBtn);
+    });
+  }
+
+  function currentIndex() {
+    scenes = visibleScenes();
+    if (!scenes.length || !journey) return 0;
+    var scrollable = journey.offsetHeight - window.innerHeight;
+    var scrolled = Math.min(Math.max(-journey.getBoundingClientRect().top, 0), Math.max(scrollable, 0));
+    return Math.min(scenes.length - 1, Math.floor((scrolled / Math.max(scrollable, 1)) * scenes.length));
+  }
+
+  function sceneTop(index) {
+    var scrollable = journey.offsetHeight - window.innerHeight;
+    return journey.offsetTop + ((index + 0.02) / Math.max(scenes.length, 1)) * Math.max(scrollable, 0);
+  }
+
+  function jumpScene(index, origin) {
+    scenes = visibleScenes();
+    if (!scenes.length || index < 0 || index >= scenes.length) return;
+    if (index === currentIndex()) return;
+    if (stepping || (window.DVIris && window.DVIris.busy())) return;
+    function go() {
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, sceneTop(index));
+      update();
+      var scene = scenes[index];
+      return new Promise(function (resolve) {
+        var tries = 0;
+        function ready() {
+          tries += 1;
+          var bg = scene.querySelector(".scene-bg");
+          var actors = scene.querySelectorAll(".actor");
+          var ok = !bg || bg.complete;
+          for (var i = 0; i < actors.length && ok; i++) {
+            var img = actors[i].querySelector(".strip-a");
+            if (!img || !img.complete || !img.naturalWidth) ok = false;
+          }
+          if (ok || tries > 45) requestAnimationFrame(function () { requestAnimationFrame(resolve); });
+          else window.setTimeout(ready, 16);
+        }
+        requestAnimationFrame(ready);
+      });
+    }
+    if (!window.DVIris) {
+      go();
+      return;
+    }
+    stepping = true;
+    window.DVIris.play(origin || nextBtn, go).then(function () { stepping = false; });
+  }
+
+  function stepScene(dir, origin) {
+    var index = currentIndex();
+    var next = index + dir;
+    if (next < 0) return;
+    if (next >= scenes.length) next = 0;
+    jumpScene(next, origin);
   }
 
   function layoutAll() {
@@ -280,16 +368,6 @@
       index = count - 1;
       local = 1;
     }
-    var nextScene = index < count - 1 ? scenes[index + 1] : null;
-    var fromLand = landId(scenes[index]);
-    var toLand = nextScene ? landId(nextScene) : "";
-    var landscapeChange = !reduced && fromLand && toLand && fromLand !== toLand && WIPES[fromLand + ">" + toLand];
-    var fade = landscapeChange ? 0.4 : 0.14;
-    var wipeT = 0;
-    if (landscapeChange) {
-      var started = (local - (1 - fade)) / fade;
-      if (started > 0) wipeT = Math.min(1, started);
-    }
     var dominant = index;
     var best = -1;
 
@@ -298,20 +376,10 @@
     var inView = stageRect.top < window.innerHeight * 0.45 && stageRect.bottom > window.innerHeight * 0.55;
 
     scenes.forEach(function (scene, i) {
-      var opacity = 0;
-      if (reduced) {
-        opacity = i === index ? 1 : 0;
-      } else if (i === index) {
-        opacity = 1;
-        if (i < count - 1) {
-          var out = (local - (1 - fade)) / fade;
-          if (out > 0) opacity = 1 - smooth(out);
-        }
-      } else if (i === index + 1) {
-        var inn = (local - (1 - fade)) / fade;
-        if (inn > 0) opacity = smooth(Math.min(inn, 1));
-      }
+      var opacity = i === index ? 1 : 0;
       scene.style.setProperty("--fade", String(opacity));
+      scene.style.clipPath = "";
+      scene.style.transform = "";
       var active = opacity > 0.42 && inView;
       if (active !== scene.classList.contains("is-active")) {
         scene.classList.toggle("is-active", active);
@@ -355,18 +423,18 @@
       bar.setAttribute("aria-valuenow", String(pct));
     }
 
-    if (announcer && current && inView && !(landscapeChange && wipeT > 0)) {
+    if (announcer && current && inView) {
       var text = current.getAttribute("data-announce") || "";
       if (text && text !== lastAnnounced) {
         lastAnnounced = text;
         announcer.textContent = text;
       }
     }
-
-    if (landscapeChange && wipeT > 0) {
-      applyWipe(scenes[index], nextScene, WIPES[fromLand + ">" + toLand], wipeT);
-    } else {
-      applyWipe(null, null, "", 0);
+    if (nextBtn) {
+      var upcoming = index < count - 1 ? scenes[index + 1] : scenes[0];
+      var label = upcoming ? (upcoming.getAttribute("data-announce") || "Next scene") : "Next scene";
+      nextBtn.querySelector(".sr-only").textContent = index < count - 1 ? "Next scene. " + label : "Back to the first scene. " + label;
+      nextBtn.classList.toggle("is-light", !!(current && current.classList.contains("scene-dark")));
     }
   }
 

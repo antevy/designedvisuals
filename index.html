@@ -79,20 +79,6 @@
       </nav>
     </div>
   </header>
-  <button type="button" class="dangle" id="dangle">
-    <span class="say" id="dangle-line">click me!</span>
-    <span class="peek-crop">
-      <img src="assets/characters/rancher.svg" alt="" width="461" height="800">
-    </span>
-    <span class="sr-only">The Rancher is leaning in from the side. Activate to see what he does.</span>
-  </button>
-  <button type="button" class="buddy" id="buddy">
-    <span class="say" id="buddy-line">scroll down!</span>
-    <span class="peek-crop">
-      <img src="assets/characters/kid.svg" alt="" width="595" height="800">
-    </span>
-    <span class="sr-only">Kite Kid is peeking up from the bottom of the screen.</span>
-  </button>
   <p class="sr-only" id="fun-live" aria-live="polite"></p>
   <main id="content">
     <header class="hero">
@@ -622,74 +608,50 @@
     <section class="band" id="build" aria-labelledby="build-heading">
       <div class="wrap">
         <p class="eyebrow">Playground</p>
-        <h2 id="build-heading">Build your own scene</h2>
-        <p class="lede">Pick a place, drop the cast in, and give them something to say. Feet snap to the ground. The pencil is yours.</p>
-        <div class="play">
-          <div class="play-tools">
-            <p class="play-label" id="land-label">Background</p>
+        <h2 id="build-heading">Make a short</h2>
+        <p class="lede">Pick two or three characters, a place if you want one, and a story. The channel directs the rest.</p>
+        <div class="studio" id="studio">
+          <div>
+            <p class="play-label" id="cast-pick-label">Characters</p>
+            <div class="cast-picks" role="group" aria-labelledby="cast-pick-label">
+              <button type="button" data-cast="rancher" aria-pressed="false"><img src="assets/avatars/rancher.webp" alt="" width="96" height="96"><span>The Rancher</span></button>
+              <button type="button" data-cast="kid" aria-pressed="false"><img src="assets/avatars/kid.webp" alt="" width="96" height="96"><span>Kite Kid</span></button>
+              <button type="button" data-cast="cop" aria-pressed="false"><img src="assets/avatars/cop.webp" alt="" width="96" height="96"><span>Officer Halt</span></button>
+              <button type="button" data-cast="baker" aria-pressed="false"><img src="assets/avatars/baker.webp" alt="" width="96" height="96"><span>The Baker</span></button>
+              <button type="button" data-cast="grandma" aria-pressed="false"><img src="assets/avatars/grandma.webp" alt="" width="96" height="96"><span>Grandma Purl</span></button>
+              <button type="button" data-cast="shopkeeper" aria-pressed="false"><img src="assets/avatars/shopkeeper.webp" alt="" width="96" height="96"><span>The Shopkeeper</span></button>
+              <button type="button" data-cast="banker" aria-pressed="false"><img src="assets/avatars/banker.webp" alt="" width="96" height="96"><span>The Banker</span></button>
+              <button type="button" data-cast="lumberjack" aria-pressed="false"><img src="assets/avatars/lumberjack.webp" alt="" width="96" height="96"><span>The Lumberjack</span></button>
+              <button type="button" data-cast="inventor" aria-pressed="false"><img src="assets/avatars/inventor.webp" alt="" width="96" height="96"><span>The Inventor</span></button>
+              <button type="button" data-cast="angler" aria-pressed="false"><img src="assets/avatars/angler.webp" alt="" width="96" height="96"><span>The Angler</span></button>
+            </div>
+            <p class="play-label" id="land-label">Setting</p>
             <div class="play-lands" role="group" aria-labelledby="land-label">
-              <button type="button" class="land is-on" data-land="city" aria-pressed="true">Main Street</button>
-              <button type="button" class="land" data-land="farm" aria-pressed="false">Farm</button>
-              <button type="button" class="land" data-land="desert" aria-pressed="false">Canyon</button>
-              <button type="button" class="land" data-land="seaside" aria-pressed="false">Pier</button>
-              <button type="button" class="land" data-land="forest" aria-pressed="false">Pines</button>
-              <button type="button" class="land" data-land="night" aria-pressed="false">Night</button>
+              <button type="button" data-land="" class="is-on" aria-pressed="true">Story picks</button>
+              <button type="button" data-land="city" aria-pressed="false">Main Street</button>
+              <button type="button" data-land="farm" aria-pressed="false">Farm</button>
+              <button type="button" data-land="desert" aria-pressed="false">Canyon</button>
+              <button type="button" data-land="seaside" aria-pressed="false">Pier</button>
+              <button type="button" data-land="forest" aria-pressed="false">Pines</button>
+              <button type="button" data-land="night" aria-pressed="false">Night</button>
             </div>
-            <p class="play-label" id="cast-tray-label">Cast</p>
-            <div class="play-tray" role="group" aria-labelledby="cast-tray-label" id="cast-tray"></div>
-            <p class="play-label" id="prop-label">Stickers</p>
-            <div class="play-tray" role="group" aria-labelledby="prop-label">
-              <button type="button" class="token token-prop" data-add="kite"><span class="token-draw kite" aria-hidden="true"></span><span>Kite</span></button>
-              <button type="button" class="token token-prop" data-add="balloon"><span class="token-draw balloon" aria-hidden="true"></span><span>Balloon</span></button>
-              <button type="button" class="token token-prop" data-add="rod"><span class="token-draw rod" aria-hidden="true"></span><span>Rod</span></button>
-              <button type="button" class="token token-prop" data-add="hat"><span class="token-draw hat" aria-hidden="true"></span><span>Hat</span></button>
-              <button type="button" class="token token-prop" data-add="sign"><span class="token-draw sign" aria-hidden="true"></span><span>Sign</span></button>
-              <button type="button" class="token token-prop" data-add="bubble"><span class="token-draw bubble" aria-hidden="true"></span><span>Bubble</span></button>
-              <button type="button" class="token token-prop token-secret" data-add="director" id="director-token" hidden><span class="token-draw director" aria-hidden="true"></span><span>Director</span></button>
-            </div>
-            <p class="play-label" id="sky-label">Weather</p>
-            <div class="play-lands" role="group" aria-labelledby="sky-label">
-              <button type="button" class="sky" data-sky="rain" aria-pressed="false">Rain</button>
-              <button type="button" class="sky" data-sky="snow" aria-pressed="false">Snow</button>
-              <button type="button" class="sky" data-sky="stars" aria-pressed="false">Stars</button>
+            <p class="play-label" id="story-label">Story</p>
+            <div class="play-lands" role="group" aria-labelledby="story-label">
+              <button type="button" data-story="heist" aria-pressed="false">A heist at the bank</button>
+              <button type="button" data-story="fishing" aria-pressed="false">The big fishing contest</button>
+              <button type="button" data-story="bakeoff" aria-pressed="false">Bake-off disaster</button>
+              <button type="button" data-story="kite" aria-pressed="false">Runaway kite</button>
+              <button type="button" data-story="lasso" aria-pressed="false">Lasso rodeo</button>
+              <button type="button" data-story="invention" aria-pressed="false">The invention goes wrong</button>
+              <button type="button" data-story="surprise" class="is-on" aria-pressed="true">Surprise me</button>
             </div>
             <div class="play-actions">
-              <button type="button" id="play-random">Randomize</button>
-              <button type="button" id="play-clear">Clear</button>
-              <button type="button" id="play-talk">Make them talk</button>
-              <button type="button" id="play-run">Play short</button>
-              <button type="button" id="play-save">Download PNG</button>
-              <button type="button" id="play-send">Send as a video idea</button>
-              <button type="button" id="play-snap" aria-pressed="true">Snap feet</button>
+              <button type="button" id="play-make" disabled>Make it</button>
             </div>
-            <div class="play-inspector" id="play-inspector">
-              <p id="play-selected">Tap someone in the scene to nudge them.</p>
-              <div class="play-actions">
-                <button type="button" data-act="flip">Flip</button>
-                <button type="button" data-act="forward">Forward</button>
-                <button type="button" data-act="back">Back</button>
-                <button type="button" data-act="delete">Delete</button>
-              </div>
-              <label class="play-range" for="play-rotate">Rotate
-                <input id="play-rotate" type="range" min="-180" max="180" value="0" aria-valuemin="-180" aria-valuemax="180" aria-label="Rotate the selected piece">
-              </label>
-              <label class="play-line-field" id="play-line-field" hidden>Words
-                <input id="play-line" type="text" maxlength="90" autocomplete="off">
-              </label>
-            </div>
-            <button type="button" class="staple" id="staple">A loose staple</button>
+            <p class="sr-only" id="play-status" aria-live="polite">Pick two or three characters.</p>
           </div>
-          <div class="play-frame">
-            <div class="play-stage" id="play-stage" data-land="city" role="application" aria-label="Scene canvas. Add characters from the tray, then drag them.">
-              <div class="play-sky rain" hidden aria-hidden="true"></div>
-              <div class="play-sky snow" hidden aria-hidden="true"></div>
-              <div class="play-sky stars" hidden aria-hidden="true"></div>
-              <p class="play-empty" id="play-empty">The street is empty. Drop someone in.</p>
-            </div>
-            <label class="play-line-field" for="episode-title">Episode title</label>
-            <input id="episode-title" type="text" maxlength="60" placeholder="Leave blank for a generated title" autocomplete="off">
-            <p class="play-hint">Drag to move. The corner handle resizes and the round handle turns. With a piece selected, arrow keys nudge it, and arrow keys on a handle resize or turn it. Delete removes it. Play short runs a little cartoon of this scene.</p>
-            <p class="sr-only" id="play-status" aria-live="polite"></p>
+          <div class="studio-stage" aria-hidden="true">
+            <p id="play-directing" class="directing" hidden>Directing…</p>
           </div>
         </div>
       </div>
@@ -777,8 +739,8 @@
             <p>Regularly. Follow the channel and the next short shows up in the usual places.</p>
           </details>
           <details>
-            <summary>Can I build a scene?</summary>
-            <p>Yes. The playground on this page drops the cast onto a landscape. Add a line, download the picture, or send it down to the suggestion box.</p>
+            <summary>Can I make a short?</summary>
+            <p>Yes. Pick two or three characters, a story, and press Make it. Replay it, remix it, download a WebM in Chrome, or send the idea down to the suggestion box.</p>
           </details>
           <details>
             <summary>How do I suggest an idea?</summary>
@@ -849,38 +811,45 @@
   }
   </script>
   <div id="theater" class="theater" hidden role="dialog" aria-modal="true" aria-label="Cartoon player">
-    <div class="theater-stage" id="theater-stage">
-      <div class="theater-sky" id="theater-sky"></div>
-      <div class="theater-world" id="theater-world"></div>
-      <div class="th-card th-title" id="th-title-card">
-        <img src="assets/logo.webp" alt="Designed Visuals" width="863" height="591">
-        <p>A Designed Visuals Short</p>
-        <h3 id="th-episode"></h3>
+    <div class="theater-panel">
+      <div class="theater-stage" id="theater-stage">
+        <div class="theater-sky" id="theater-sky"></div>
+        <div class="theater-world" id="theater-world"></div>
+        <div class="th-lines" id="th-lines"></div>
+        <div class="th-card th-title" id="th-title-card">
+          <img src="assets/logo.webp" alt="Designed Visuals" width="863" height="591">
+          <p>A Designed Visuals Short</p>
+          <h3 id="th-episode"></h3>
+        </div>
+        <div class="th-card th-end" id="th-end-card" hidden>
+          <p class="th-end-word">The End</p>
+          <img src="assets/logo.webp" alt="" width="863" height="591">
+          <p>Make your own at Designed Visuals</p>
+        </div>
       </div>
-      <div class="th-card th-end" id="th-end-card" hidden>
-        <p class="th-end-word">The End</p>
-        <img src="assets/logo.webp" alt="" width="863" height="591">
-        <p>Make your own at Designed Visuals</p>
+      <div id="th-caption" class="th-caption" hidden></div>
+      <div class="theater-bar">
+        <button type="button" id="th-play">Pause</button>
+        <button type="button" id="th-replay">Replay</button>
+        <button type="button" id="th-shuffle">Remix</button>
+        <button type="button" id="th-full">Fullscreen</button>
+        <button type="button" id="th-video">Download video</button>
+        <button type="button" id="th-send">Send this as an idea</button>
+        <button type="button" id="th-close">Close</button>
+        <label class="th-seek" for="th-seek">Time
+          <input id="th-seek" type="range" min="0" max="1000" value="0" aria-valuemin="0" aria-valuemax="1000" aria-label="Playback time">
+        </label>
       </div>
+      <div class="storyboard" id="storyboard" hidden></div>
     </div>
-    <div class="theater-bar">
-      <button type="button" id="th-play">Pause</button>
-      <button type="button" id="th-replay">Replay</button>
-      <button type="button" id="th-shuffle">Shuffle story</button>
-      <button type="button" id="th-full">Fullscreen</button>
-      <button type="button" id="th-video">Download video</button>
-      <button type="button" id="th-send">Send this as an idea</button>
-      <button type="button" id="th-close">Close</button>
-      <label class="th-seek" for="th-seek">Time
-        <input id="th-seek" type="range" min="0" max="1000" value="0" aria-valuemin="0" aria-valuemax="1000" aria-label="Playback time">
-      </label>
-    </div>
-    <div class="storyboard" id="storyboard" hidden></div>
     <p class="sr-only" id="th-live" aria-live="polite"></p>
   </div>
+  <script src="iris.js"></script>
+  <script src="director.js"></script>
   <script src="main.js"></script>
   <script src="play.js"></script>
   <script src="short.js"></script>
+  <script src="motion.js"></script>
   <script src="gate.js"></script>
 </body>
 </html>
