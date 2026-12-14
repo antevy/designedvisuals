@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility · Designed Visuals</title>
+  <meta name="description" content="Designed Visuals aims to meet WCAG 2.1 AA. Write to designedvisualsteam@gmail.com if something gets in the way.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://antevy.github.io/designedvisuals/accessibility.html">
+  <meta property="og:title" content="Accessibility · Designed Visuals">
+  <meta property="og:description" content="Designed Visuals aims to meet WCAG 2.1 AA. Write to designedvisualsteam@gmail.com if something gets in the way.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://antevy.github.io/designedvisuals/accessibility.html">
+  <meta property="og:image" content="https://antevy.github.io/designedvisuals/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Designed Visuals">
+  <meta property="og:site_name" content="Designed Visuals">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Accessibility · Designed Visuals">
+  <meta name="twitter:description" content="Designed Visuals aims to meet WCAG 2.1 AA. Write to designedvisualsteam@gmail.com if something gets in the way.">
+  <meta name="twitter:image" content="https://antevy.github.io/designedvisuals/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Designed Visuals">
+  <meta name="application-name" content="Designed Visuals">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="assets/favicon-16.png" sizes="16x16">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    document.documentElement.classList.add("js");
+    document.documentElement.style.setProperty("--vh", window.innerHeight + "px");
+  </script>
+</head>
+<body class="doc">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">
+        <picture>
+        <source srcset="assets/logo.webp" type="image/webp">
+        <img src="assets/logo.png" alt="Designed Visuals" width="863" height="591">
+      </picture>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="nav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="terms.html">Terms</a></li>
+          <li><a href="data-deletion.html">Data deletion</a></li>
+          <li><a href="accessibility.html" aria-current="page">Accessibility</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="content" class="doc-main">
+    <div class="wrap">
+      <h1>Accessibility</h1>
+      <p class="meta">Designed Visuals aims for <abbr title="Web Content Accessibility Guidelines">WCAG</abbr> 2.1 level AA.</p>
+      <p>The site should work with a keyboard, a screen reader, and zoom, and it should stay readable in black and white. Motion follows the reduced-motion setting in the browser. A Pause motion control in the header stops looping animation.</p>
+      <h2>If something is in the way</h2>
+      <p>Write to <a href="mailto:designedvisualsteam@gmail.com">designedvisualsteam@gmail.com</a>. Say which page you were on and what you were trying to do. The channel reads those notes and uses them to fix the page.</p>
+      <h2>What this covers</h2>
+      <ul>
+        <li>Text contrast of at least 4.5 to 1, and 3 to 1 for large text and controls.</li>
+        <li>A skip link, headings, and labels on the form fields.</li>
+        <li>Visible focus, and a way to use the scene builder without a pointer.</li>
+        <li>No flashing faster than three times a second.</li>
+      </ul>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <a class="brand" href="index.html"><picture>
+        <source srcset="assets/logo.webp" type="image/webp">
+        <img src="assets/logo.png" alt="Designed Visuals" width="863" height="591">
+      </picture></a>
+      <nav aria-label="Policies">
+        <ul class="footer-links">
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="terms.html">Terms</a></li>
+          <li><a href="data-deletion.html">Data deletion</a></li>
+          <li><a href="accessibility.html">Accessibility</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap">
+      <p class="copy">© Designed Visuals</p>
+    </div>
+  </footer>
+  <script src="main.js"></script>
+</body>
+</html>

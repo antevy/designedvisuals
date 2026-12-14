@@ -1,0 +1,2262 @@
+[
+ {
+  "id": "rancher",
+  "pose": "sit",
+  "file": "assets/poses/rancher_sit.png",
+  "svg": "assets/poses/rancher_sit.svg",
+  "size": [
+   571,
+   1015
+  ],
+  "px_per_m": 752.4,
+  "points": {
+   "seat": {
+    "x": 0.5152,
+    "y": 0.8421
+   },
+   "head": {
+    "x": 0.5044,
+    "y": 0.2714
+   },
+   "headRadius": 0.336,
+   "hands": [
+    {
+     "x": 0.2418,
+     "y": 0.8272
+    },
+    {
+     "x": 0.7885,
+     "y": 0.8272
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2711,
+     "y": 0.9844
+    },
+    {
+     "x": 0.7994,
+     "y": 0.9836
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2195,
+     "y": 0.6535
+    },
+    {
+     "x": 0.8108,
+     "y": 0.6535
+    }
+   ]
+  },
+  "rigId": "rancher"
+ },
+ {
+  "id": "rancher",
+  "pose": "sit_activity",
+  "file": "assets/poses/rancher_sit_activity.png",
+  "svg": "assets/poses/rancher_sit_activity.svg",
+  "size": [
+   807,
+   1317
+  ],
+  "px_per_m": 752.4,
+  "points": {
+   "seat": {
+    "x": 0.3681,
+    "y": 0.8783
+   },
+   "head": {
+    "x": 0.3586,
+    "y": 0.4384
+   },
+   "headRadius": 0.2378,
+   "hands": [
+    {
+     "x": 0.1957,
+     "y": 0.8766
+    },
+    {
+     "x": 0.6954,
+     "y": 0.4181
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.1955,
+     "y": 0.988
+    },
+    {
+     "x": 0.5692,
+     "y": 0.9874
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2263,
+     "y": 0.7436
+    },
+    {
+     "x": 0.6559,
+     "y": 0.5488
+    }
+   ]
+  },
+  "rigId": "rancher"
+ },
+ {
+  "id": "rancher",
+  "pose": "lean",
+  "file": "assets/poses/rancher_lean.png",
+  "svg": "assets/poses/rancher_lean.svg",
+  "size": [
+   586,
+   1095
+  ],
+  "px_per_m": 752.4,
+  "points": {
+   "seat": {
+    "x": 0.6866,
+    "y": 0.766
+   },
+   "head": {
+    "x": 0.5111,
+    "y": 0.2455
+   },
+   "headRadius": 0.3274,
+   "hands": [
+    {
+     "x": 0.2614,
+     "y": 0.4072
+    },
+    {
+     "x": 0.9026,
+     "y": 0.6915
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.6366,
+     "y": 0.9857
+    },
+    {
+     "x": 0.6326,
+     "y": 0.9789
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1698,
+     "y": 0.5611
+    },
+    {
+     "x": 0.9624,
+     "y": 0.5332
+    }
+   ],
+   "leanElbow": {
+    "x": 0.1698,
+    "y": 0.5611
+   }
+  },
+  "rigId": "rancher"
+ },
+ {
+  "id": "rancher",
+  "pose": "hang",
+  "file": "assets/poses/rancher_hang.png",
+  "svg": "assets/poses/rancher_hang.svg",
+  "size": [
+   741,
+   1112
+  ],
+  "px_per_m": 752.4,
+  "points": {
+   "seat": {
+    "x": 0.5221,
+    "y": 0.7693
+   },
+   "head": {
+    "x": 0.4986,
+    "y": 0.2485
+   },
+   "headRadius": 0.2589,
+   "hands": [
+    {
+     "x": 0.028,
+     "y": 0.2669
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2449
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.4406,
+     "y": 0.9855
+    },
+    {
+     "x": 0.5903,
+     "y": 0.9547
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2043,
+     "y": 0.374
+    },
+    {
+     "x": 0.8007,
+     "y": 0.36
+    }
+   ],
+   "grips": [
+    {
+     "x": 0.028,
+     "y": 0.2669
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2449
+    }
+   ]
+  },
+  "rigId": "rancher"
+ },
+ {
+  "id": "kid",
+  "pose": "sit",
+  "file": "assets/poses/kid_sit.png",
+  "svg": "assets/poses/kid_sit.svg",
+  "size": [
+   500,
+   1023
+  ],
+  "px_per_m": 1162.8,
+  "points": {
+   "seat": {
+    "x": 0.5163,
+    "y": 0.8409
+   },
+   "head": {
+    "x": 0.5026,
+    "y": 0.2632
+   },
+   "headRadius": 0.4251,
+   "hands": [
+    {
+     "x": 0.2075,
+     "y": 0.8263
+    },
+    {
+     "x": 0.8251,
+     "y": 0.8263
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2406,
+     "y": 0.9805
+    },
+    {
+     "x": 0.8374,
+     "y": 0.9797
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1823,
+     "y": 0.6558
+    },
+    {
+     "x": 0.8503,
+     "y": 0.6558
+    }
+   ]
+  },
+  "rigId": "kid"
+ },
+ {
+  "id": "kid",
+  "pose": "sit_activity",
+  "file": "assets/poses/kid_sit_activity.png",
+  "svg": "assets/poses/kid_sit_activity.svg",
+  "size": [
+   1286,
+   1628
+  ],
+  "px_per_m": 1162.8,
+  "points": {
+   "seat": {
+    "x": 0.3363,
+    "y": 0.9
+   },
+   "head": {
+    "x": 0.3297,
+    "y": 0.5369
+   },
+   "headRadius": 0.1653,
+   "hands": [
+    {
+     "x": 0.0297,
+     "y": 0.7841
+    },
+    {
+     "x": 0.645,
+     "y": 0.5991
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2292,
+     "y": 0.9878
+    },
+    {
+     "x": 0.4612,
+     "y": 0.9873
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1608,
+     "y": 0.7554
+    },
+    {
+     "x": 0.5276,
+     "y": 0.6534
+    }
+   ]
+  },
+  "rigId": "kid"
+ },
+ {
+  "id": "kid",
+  "pose": "lean",
+  "file": "assets/poses/kid_lean.png",
+  "svg": "assets/poses/kid_lean.svg",
+  "size": [
+   547,
+   1113
+  ],
+  "px_per_m": 1162.8,
+  "points": {
+   "seat": {
+    "x": 0.6586,
+    "y": 0.7681
+   },
+   "head": {
+    "x": 0.4683,
+    "y": 0.2453
+   },
+   "headRadius": 0.3886,
+   "hands": [
+    {
+     "x": 0.2075,
+     "y": 0.419
+    },
+    {
+     "x": 0.8877,
+     "y": 0.6956
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.6055,
+     "y": 0.9819
+    },
+    {
+     "x": 0.6013,
+     "y": 0.9753
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1103,
+     "y": 0.5688
+    },
+    {
+     "x": 0.9511,
+     "y": 0.5416
+    }
+   ],
+   "leanElbow": {
+    "x": 0.1103,
+    "y": 0.5688
+   }
+  },
+  "rigId": "kid"
+ },
+ {
+  "id": "kid",
+  "pose": "hang",
+  "file": "assets/poses/kid_hang.png",
+  "svg": "assets/poses/kid_hang.svg",
+  "size": [
+   742,
+   1119
+  ],
+  "px_per_m": 1162.8,
+  "points": {
+   "seat": {
+    "x": 0.5211,
+    "y": 0.7692
+   },
+   "head": {
+    "x": 0.4972,
+    "y": 0.2408
+   },
+   "headRadius": 0.2864,
+   "hands": [
+    {
+     "x": 0.0329,
+     "y": 0.2753
+    },
+    {
+     "x": 0.959,
+     "y": 0.2536
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.4406,
+     "y": 0.9818
+    },
+    {
+     "x": 0.5884,
+     "y": 0.9516
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2071,
+     "y": 0.3806
+    },
+    {
+     "x": 0.7963,
+     "y": 0.3668
+    }
+   ],
+   "grips": [
+    {
+     "x": 0.0329,
+     "y": 0.2753
+    },
+    {
+     "x": 0.959,
+     "y": 0.2536
+    }
+   ]
+  },
+  "rigId": "kid"
+ },
+ {
+  "id": "cop",
+  "pose": "sit",
+  "file": "assets/poses/cop_sit.png",
+  "svg": "assets/poses/cop_sit.svg",
+  "size": [
+   487,
+   1016
+  ],
+  "px_per_m": 794.3,
+  "points": {
+   "seat": {
+    "x": 0.5155,
+    "y": 0.8335
+   },
+   "head": {
+    "x": 0.5021,
+    "y": 0.2316
+   },
+   "headRadius": 0.4159,
+   "hands": [
+    {
+     "x": 0.177,
+     "y": 0.8178
+    },
+    {
+     "x": 0.854,
+     "y": 0.8178
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2133,
+     "y": 0.9835
+    },
+    {
+     "x": 0.8675,
+     "y": 0.9827
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1494,
+     "y": 0.6345
+    },
+    {
+     "x": 0.8816,
+     "y": 0.6345
+    }
+   ]
+  },
+  "rigId": "cop"
+ },
+ {
+  "id": "cop",
+  "pose": "sit_activity",
+  "file": "assets/poses/cop_sit_activity.png",
+  "svg": "assets/poses/cop_sit_activity.svg",
+  "size": [
+   1030,
+   1456
+  ],
+  "px_per_m": 794.3,
+  "points": {
+   "seat": {
+    "x": 0.5166,
+    "y": 0.8838
+   },
+   "head": {
+    "x": 0.5087,
+    "y": 0.4639
+   },
+   "headRadius": 0.1966,
+   "hands": [
+    {
+     "x": 0.1533,
+     "y": 0.4868
+    },
+    {
+     "x": 0.966,
+     "y": 0.6615
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.3738,
+     "y": 0.9885
+    },
+    {
+     "x": 0.6829,
+     "y": 0.9879
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2618,
+     "y": 0.5895
+    },
+    {
+     "x": 0.7852,
+     "y": 0.6524
+    }
+   ]
+  },
+  "rigId": "cop"
+ },
+ {
+  "id": "cop",
+  "pose": "lean",
+  "file": "assets/poses/cop_lean.png",
+  "svg": "assets/poses/cop_lean.svg",
+  "size": [
+   554,
+   1108
+  ],
+  "px_per_m": 794.3,
+  "points": {
+   "seat": {
+    "x": 0.6503,
+    "y": 0.7559
+   },
+   "head": {
+    "x": 0.4543,
+    "y": 0.2131
+   },
+   "headRadius": 0.3656,
+   "hands": [
+    {
+     "x": 0.1757,
+     "y": 0.3818
+    },
+    {
+     "x": 0.8913,
+     "y": 0.6783
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.5945,
+     "y": 0.9851
+    },
+    {
+     "x": 0.59,
+     "y": 0.978
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.0735,
+     "y": 0.5423
+    },
+    {
+     "x": 0.958,
+     "y": 0.5131
+    }
+   ],
+   "leanElbow": {
+    "x": 0.0735,
+    "y": 0.5423
+   }
+  },
+  "rigId": "cop"
+ },
+ {
+  "id": "cop",
+  "pose": "hang",
+  "file": "assets/poses/cop_hang.png",
+  "svg": "assets/poses/cop_hang.svg",
+  "size": [
+   782,
+   1117
+  ],
+  "px_per_m": 794.3,
+  "points": {
+   "seat": {
+    "x": 0.5221,
+    "y": 0.7574
+   },
+   "head": {
+    "x": 0.4986,
+    "y": 0.21
+   },
+   "headRadius": 0.259,
+   "hands": [
+    {
+     "x": 0.028,
+     "y": 0.2294
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2062
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.4406,
+     "y": 0.9847
+    },
+    {
+     "x": 0.5903,
+     "y": 0.9524
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2043,
+     "y": 0.342
+    },
+    {
+     "x": 0.8007,
+     "y": 0.3272
+    }
+   ],
+   "grips": [
+    {
+     "x": 0.028,
+     "y": 0.2294
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2062
+    }
+   ]
+  },
+  "rigId": "cop"
+ },
+ {
+  "id": "baker",
+  "pose": "sit",
+  "file": "assets/poses/baker_sit.png",
+  "svg": "assets/poses/baker_sit.svg",
+  "size": [
+   537,
+   1016
+  ],
+  "px_per_m": 797.4,
+  "points": {
+   "seat": {
+    "x": 0.5045,
+    "y": 0.8375
+   },
+   "head": {
+    "x": 0.4923,
+    "y": 0.2333
+   },
+   "headRadius": 0.3787,
+   "hands": [
+    {
+     "x": 0.1966,
+     "y": 0.8217
+    },
+    {
+     "x": 0.8123,
+     "y": 0.8217
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2296,
+     "y": 0.9882
+    },
+    {
+     "x": 0.8246,
+     "y": 0.9874
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1715,
+     "y": 0.6378
+    },
+    {
+     "x": 0.8374,
+     "y": 0.6378
+    }
+   ]
+  },
+  "rigId": "baker"
+ },
+ {
+  "id": "baker",
+  "pose": "sit_activity",
+  "file": "assets/poses/baker_sit_activity.png",
+  "svg": "assets/poses/baker_sit_activity.svg",
+  "size": [
+   849,
+   1016
+  ],
+  "px_per_m": 797.4,
+  "points": {
+   "seat": {
+    "x": 0.4441,
+    "y": 0.8375
+   },
+   "head": {
+    "x": 0.4345,
+    "y": 0.2333
+   },
+   "headRadius": 0.2395,
+   "hands": [
+    {
+     "x": 0.025,
+     "y": 0.515
+    },
+    {
+     "x": 0.8059,
+     "y": 0.7646
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2702,
+     "y": 0.9882
+    },
+    {
+     "x": 0.6467,
+     "y": 0.9874
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2034,
+     "y": 0.6236
+    },
+    {
+     "x": 0.6401,
+     "y": 0.6428
+    }
+   ]
+  },
+  "rigId": "baker"
+ },
+ {
+  "id": "baker",
+  "pose": "lean",
+  "file": "assets/poses/baker_lean.png",
+  "svg": "assets/poses/baker_lean.svg",
+  "size": [
+   561,
+   1108
+  ],
+  "px_per_m": 797.4,
+  "points": {
+   "seat": {
+    "x": 0.6528,
+    "y": 0.7592
+   },
+   "head": {
+    "x": 0.4582,
+    "y": 0.214
+   },
+   "headRadius": 0.3625,
+   "hands": [
+    {
+     "x": 0.1815,
+     "y": 0.3834
+    },
+    {
+     "x": 0.8921,
+     "y": 0.6812
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.5974,
+     "y": 0.9893
+    },
+    {
+     "x": 0.5929,
+     "y": 0.9822
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.08,
+     "y": 0.5446
+    },
+    {
+     "x": 0.9583,
+     "y": 0.5154
+    }
+   ],
+   "leanElbow": {
+    "x": 0.08,
+    "y": 0.5446
+   }
+  },
+  "rigId": "baker"
+ },
+ {
+  "id": "baker",
+  "pose": "hang",
+  "file": "assets/poses/baker_hang.png",
+  "svg": "assets/poses/baker_hang.svg",
+  "size": [
+   785,
+   1117
+  ],
+  "px_per_m": 797.4,
+  "points": {
+   "seat": {
+    "x": 0.5221,
+    "y": 0.7616
+   },
+   "head": {
+    "x": 0.4986,
+    "y": 0.2122
+   },
+   "headRadius": 0.259,
+   "hands": [
+    {
+     "x": 0.028,
+     "y": 0.2316
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2084
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.4406,
+     "y": 0.9897
+    },
+    {
+     "x": 0.5903,
+     "y": 0.9572
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2043,
+     "y": 0.3446
+    },
+    {
+     "x": 0.8007,
+     "y": 0.3298
+    }
+   ],
+   "grips": [
+    {
+     "x": 0.028,
+     "y": 0.2316
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2084
+    }
+   ]
+  },
+  "rigId": "baker"
+ },
+ {
+  "id": "grandma",
+  "pose": "sit",
+  "file": "assets/poses/grandma_sit.png",
+  "svg": "assets/poses/grandma_sit.svg",
+  "size": [
+   439,
+   1016
+  ],
+  "px_per_m": 807.8,
+  "points": {
+   "seat": {
+    "x": 0.5184,
+    "y": 0.8436
+   },
+   "head": {
+    "x": 0.5041,
+    "y": 0.2622
+   },
+   "headRadius": 0.4457,
+   "hands": [
+    {
+     "x": 0.1561,
+     "y": 0.8284
+    },
+    {
+     "x": 0.8807,
+     "y": 0.8284
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.1949,
+     "y": 0.9886
+    },
+    {
+     "x": 0.8952,
+     "y": 0.9878
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1265,
+     "y": 0.6514
+    },
+    {
+     "x": 0.9103,
+     "y": 0.6514
+    }
+   ]
+  },
+  "rigId": "grandma"
+ },
+ {
+  "id": "grandma",
+  "pose": "sit_activity",
+  "file": "assets/poses/grandma_sit_activity.png",
+  "svg": "assets/poses/grandma_sit_activity.svg",
+  "size": [
+   696,
+   1016
+  ],
+  "px_per_m": 807.8,
+  "points": {
+   "seat": {
+    "x": 0.5128,
+    "y": 0.8436
+   },
+   "head": {
+    "x": 0.5015,
+    "y": 0.2623
+   },
+   "headRadius": 0.2811,
+   "hands": [
+    {
+     "x": 0.0585,
+     "y": 0.585
+    },
+    {
+     "x": 0.9671,
+     "y": 0.585
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.3086,
+     "y": 0.9886
+    },
+    {
+     "x": 0.7505,
+     "y": 0.9878
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.294,
+     "y": 0.6589
+    },
+    {
+     "x": 0.7316,
+     "y": 0.6589
+    }
+   ]
+  },
+  "rigId": "grandma"
+ },
+ {
+  "id": "grandma",
+  "pose": "lean",
+  "file": "assets/poses/grandma_lean.png",
+  "svg": "assets/poses/grandma_lean.svg",
+  "size": [
+   524,
+   1103
+  ],
+  "px_per_m": 807.8,
+  "points": {
+   "seat": {
+    "x": 0.6412,
+    "y": 0.7671
+   },
+   "head": {
+    "x": 0.441,
+    "y": 0.2404
+   },
+   "headRadius": 0.3734,
+   "hands": [
+    {
+     "x": 0.1563,
+     "y": 0.4041
+    },
+    {
+     "x": 0.8875,
+     "y": 0.6917
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.5842,
+     "y": 0.9894
+    },
+    {
+     "x": 0.5796,
+     "y": 0.9825
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.0519,
+     "y": 0.5598
+    },
+    {
+     "x": 0.9556,
+     "y": 0.5315
+    }
+   ],
+   "leanElbow": {
+    "x": 0.0519,
+    "y": 0.5598
+   }
+  },
+  "rigId": "grandma"
+ },
+ {
+  "id": "grandma",
+  "pose": "hang",
+  "file": "assets/poses/grandma_hang.png",
+  "svg": "assets/poses/grandma_hang.svg",
+  "size": [
+   757,
+   1114
+  ],
+  "px_per_m": 807.8,
+  "points": {
+   "seat": {
+    "x": 0.522,
+    "y": 0.7696
+   },
+   "head": {
+    "x": 0.4986,
+    "y": 0.2393
+   },
+   "headRadius": 0.2585,
+   "hands": [
+    {
+     "x": 0.0286,
+     "y": 0.2581
+    },
+    {
+     "x": 0.9647,
+     "y": 0.2356
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.4407,
+     "y": 0.9897
+    },
+    {
+     "x": 0.5901,
+     "y": 0.9584
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2047,
+     "y": 0.3672
+    },
+    {
+     "x": 0.8002,
+     "y": 0.3528
+    }
+   ],
+   "grips": [
+    {
+     "x": 0.0286,
+     "y": 0.2581
+    },
+    {
+     "x": 0.9647,
+     "y": 0.2356
+    }
+   ]
+  },
+  "rigId": "grandma"
+ },
+ {
+  "id": "shopkeeper",
+  "pose": "sit",
+  "file": "assets/poses/shopkeeper_sit.png",
+  "svg": "assets/poses/shopkeeper_sit.svg",
+  "size": [
+   577,
+   1015
+  ],
+  "px_per_m": 755.9,
+  "points": {
+   "seat": {
+    "x": 0.5164,
+    "y": 0.8414
+   },
+   "head": {
+    "x": 0.5056,
+    "y": 0.2682
+   },
+   "headRadius": 0.334,
+   "hands": [
+    {
+     "x": 0.2445,
+     "y": 0.8264
+    },
+    {
+     "x": 0.7883,
+     "y": 0.8264
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2736,
+     "y": 0.9843
+    },
+    {
+     "x": 0.7992,
+     "y": 0.9835
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2222,
+     "y": 0.6519
+    },
+    {
+     "x": 0.8105,
+     "y": 0.6519
+    }
+   ]
+  },
+  "rigId": "goldman"
+ },
+ {
+  "id": "shopkeeper",
+  "pose": "sit_activity",
+  "file": "assets/poses/shopkeeper_sit_activity.png",
+  "svg": "assets/poses/shopkeeper_sit_activity.svg",
+  "size": [
+   907,
+   1014
+  ],
+  "px_per_m": 755.9,
+  "points": {
+   "seat": {
+    "x": 0.4992,
+    "y": 0.8413
+   },
+   "head": {
+    "x": 0.4906,
+    "y": 0.2677
+   },
+   "headRadius": 0.2125,
+   "hands": [
+    {
+     "x": 0.0359,
+     "y": 0.5841
+    },
+    {
+     "x": 0.9624,
+     "y": 0.5841
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.3448,
+     "y": 0.9843
+    },
+    {
+     "x": 0.679,
+     "y": 0.9835
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2313,
+     "y": 0.5857
+    },
+    {
+     "x": 0.7671,
+     "y": 0.5857
+    }
+   ]
+  },
+  "rigId": "goldman"
+ },
+ {
+  "id": "shopkeeper",
+  "pose": "lean",
+  "file": "assets/poses/shopkeeper_lean.png",
+  "svg": "assets/poses/shopkeeper_lean.svg",
+  "size": [
+   590,
+   1101
+  ],
+  "px_per_m": 755.9,
+  "points": {
+   "seat": {
+    "x": 0.6875,
+    "y": 0.7663
+   },
+   "head": {
+    "x": 0.5123,
+    "y": 0.2466
+   },
+   "headRadius": 0.3267,
+   "hands": [
+    {
+     "x": 0.2633,
+     "y": 0.4081
+    },
+    {
+     "x": 0.9028,
+     "y": 0.6919
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.6376,
+     "y": 0.9857
+    },
+    {
+     "x": 0.6335,
+     "y": 0.9789
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1719,
+     "y": 0.5617
+    },
+    {
+     "x": 0.9625,
+     "y": 0.5339
+    }
+   ],
+   "leanElbow": {
+    "x": 0.1719,
+    "y": 0.5617
+   }
+  },
+  "rigId": "goldman"
+ },
+ {
+  "id": "shopkeeper",
+  "pose": "hang",
+  "file": "assets/poses/shopkeeper_hang.png",
+  "svg": "assets/poses/shopkeeper_hang.svg",
+  "size": [
+   745,
+   1113
+  ],
+  "px_per_m": 755.9,
+  "points": {
+   "seat": {
+    "x": 0.5221,
+    "y": 0.7683
+   },
+   "head": {
+    "x": 0.4986,
+    "y": 0.2455
+   },
+   "headRadius": 0.2587,
+   "hands": [
+    {
+     "x": 0.028,
+     "y": 0.2639
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2418
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.4406,
+     "y": 0.9854
+    },
+    {
+     "x": 0.5903,
+     "y": 0.9546
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2043,
+     "y": 0.3715
+    },
+    {
+     "x": 0.8007,
+     "y": 0.3574
+    }
+   ],
+   "grips": [
+    {
+     "x": 0.028,
+     "y": 0.2639
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2418
+    }
+   ]
+  },
+  "rigId": "goldman"
+ },
+ {
+  "id": "banker",
+  "pose": "sit",
+  "file": "assets/poses/banker_sit.png",
+  "svg": "assets/poses/banker_sit.svg",
+  "size": [
+   578,
+   1015
+  ],
+  "px_per_m": 757.0,
+  "points": {
+   "seat": {
+    "x": 0.5183,
+    "y": 0.8412
+   },
+   "head": {
+    "x": 0.5076,
+    "y": 0.2671
+   },
+   "headRadius": 0.334,
+   "hands": [
+    {
+     "x": 0.2468,
+     "y": 0.8262
+    },
+    {
+     "x": 0.7899,
+     "y": 0.8262
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2759,
+     "y": 0.9843
+    },
+    {
+     "x": 0.8007,
+     "y": 0.9835
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2246,
+     "y": 0.6514
+    },
+    {
+     "x": 0.8121,
+     "y": 0.6514
+    }
+   ]
+  },
+  "rigId": "banker"
+ },
+ {
+  "id": "banker",
+  "pose": "sit_activity",
+  "file": "assets/poses/banker_sit_activity.png",
+  "svg": "assets/poses/banker_sit_activity.svg",
+  "size": [
+   980,
+   1015
+  ],
+  "px_per_m": 757.0,
+  "points": {
+   "seat": {
+    "x": 0.5,
+    "y": 0.8412
+   },
+   "head": {
+    "x": 0.4921,
+    "y": 0.2672
+   },
+   "headRadius": 0.197,
+   "hands": [
+    {
+     "x": 0.2047,
+     "y": 0.4401
+    },
+    {
+     "x": 0.7953,
+     "y": 0.4401
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.3569,
+     "y": 0.9843
+    },
+    {
+     "x": 0.6667,
+     "y": 0.9835
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2655,
+     "y": 0.6053
+    },
+    {
+     "x": 0.7345,
+     "y": 0.6053
+    }
+   ]
+  },
+  "rigId": "banker"
+ },
+ {
+  "id": "banker",
+  "pose": "lean",
+  "file": "assets/poses/banker_lean.png",
+  "svg": "assets/poses/banker_lean.svg",
+  "size": [
+   591,
+   1106
+  ],
+  "px_per_m": 757.0,
+  "points": {
+   "seat": {
+    "x": 0.6875,
+    "y": 0.7669
+   },
+   "head": {
+    "x": 0.5123,
+    "y": 0.2486
+   },
+   "headRadius": 0.3266,
+   "hands": [
+    {
+     "x": 0.2633,
+     "y": 0.4097
+    },
+    {
+     "x": 0.9028,
+     "y": 0.6928
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.6376,
+     "y": 0.9858
+    },
+    {
+     "x": 0.6335,
+     "y": 0.979
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1719,
+     "y": 0.5629
+    },
+    {
+     "x": 0.9625,
+     "y": 0.5351
+    }
+   ],
+   "leanElbow": {
+    "x": 0.1719,
+    "y": 0.5629
+   }
+  },
+  "rigId": "banker"
+ },
+ {
+  "id": "banker",
+  "pose": "hang",
+  "file": "assets/poses/banker_hang.png",
+  "svg": "assets/poses/banker_hang.svg",
+  "size": [
+   746,
+   1111
+  ],
+  "px_per_m": 757.0,
+  "points": {
+   "seat": {
+    "x": 0.5221,
+    "y": 0.7677
+   },
+   "head": {
+    "x": 0.4986,
+    "y": 0.2434
+   },
+   "headRadius": 0.2588,
+   "hands": [
+    {
+     "x": 0.028,
+     "y": 0.2619
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2398
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.4406,
+     "y": 0.9854
+    },
+    {
+     "x": 0.5903,
+     "y": 0.9544
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2043,
+     "y": 0.3698
+    },
+    {
+     "x": 0.8007,
+     "y": 0.3556
+    }
+   ],
+   "grips": [
+    {
+     "x": 0.028,
+     "y": 0.2619
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2398
+    }
+   ]
+  },
+  "rigId": "banker"
+ },
+ {
+  "id": "lumberjack",
+  "pose": "sit",
+  "file": "assets/poses/lumberjack_sit.png",
+  "svg": "assets/poses/lumberjack_sit.svg",
+  "size": [
+   480,
+   1016
+  ],
+  "px_per_m": 790.5,
+  "points": {
+   "seat": {
+    "x": 0.5157,
+    "y": 0.8342
+   },
+   "head": {
+    "x": 0.5021,
+    "y": 0.2351
+   },
+   "headRadius": 0.42,
+   "hands": [
+    {
+     "x": 0.1738,
+     "y": 0.8186
+    },
+    {
+     "x": 0.8575,
+     "y": 0.8186
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2105,
+     "y": 0.9836
+    },
+    {
+     "x": 0.8711,
+     "y": 0.9828
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1459,
+     "y": 0.6362
+    },
+    {
+     "x": 0.8854,
+     "y": 0.6362
+    }
+   ]
+  },
+  "rigId": "man"
+ },
+ {
+  "id": "lumberjack",
+  "pose": "sit_activity",
+  "file": "assets/poses/lumberjack_sit_activity.png",
+  "svg": "assets/poses/lumberjack_sit_activity.svg",
+  "size": [
+   945,
+   1017
+  ],
+  "px_per_m": 790.5,
+  "points": {
+   "seat": {
+    "x": 0.3244,
+    "y": 0.8344
+   },
+   "head": {
+    "x": 0.3158,
+    "y": 0.2358
+   },
+   "headRadius": 0.2133,
+   "hands": [
+    {
+     "x": 0.0475,
+     "y": 0.795
+    },
+    {
+     "x": 0.509,
+     "y": 0.6433
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.1696,
+     "y": 0.9836
+    },
+    {
+     "x": 0.5048,
+     "y": 0.9828
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1584,
+     "y": 0.6442
+    },
+    {
+     "x": 0.6169,
+     "y": 0.4906
+    }
+   ]
+  },
+  "rigId": "man"
+ },
+ {
+  "id": "lumberjack",
+  "pose": "lean",
+  "file": "assets/poses/lumberjack_lean.png",
+  "svg": "assets/poses/lumberjack_lean.svg",
+  "size": [
+   584,
+   1112
+  ],
+  "px_per_m": 790.5,
+  "points": {
+   "seat": {
+    "x": 0.6304,
+    "y": 0.758
+   },
+   "head": {
+    "x": 0.4453,
+    "y": 0.2198
+   },
+   "headRadius": 0.3452,
+   "hands": [
+    {
+     "x": 0.1821,
+     "y": 0.387
+    },
+    {
+     "x": 0.8581,
+     "y": 0.681
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.5777,
+     "y": 0.9852
+    },
+    {
+     "x": 0.5735,
+     "y": 0.9782
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.0856,
+     "y": 0.5462
+    },
+    {
+     "x": 0.9211,
+     "y": 0.5173
+    }
+   ],
+   "leanElbow": {
+    "x": 0.0856,
+    "y": 0.5462
+   }
+  },
+  "rigId": "man"
+ },
+ {
+  "id": "lumberjack",
+  "pose": "hang",
+  "file": "assets/poses/lumberjack_hang.png",
+  "svg": "assets/poses/lumberjack_hang.svg",
+  "size": [
+   809,
+   1116
+  ],
+  "px_per_m": 790.5,
+  "points": {
+   "seat": {
+    "x": 0.5213,
+    "y": 0.7585
+   },
+   "head": {
+    "x": 0.4987,
+    "y": 0.2134
+   },
+   "headRadius": 0.2492,
+   "hands": [
+    {
+     "x": 0.0455,
+     "y": 0.2327
+    },
+    {
+     "x": 0.948,
+     "y": 0.2096
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.4428,
+     "y": 0.9848
+    },
+    {
+     "x": 0.5869,
+     "y": 0.9526
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2153,
+     "y": 0.3448
+    },
+    {
+     "x": 0.7895,
+     "y": 0.3301
+    }
+   ],
+   "grips": [
+    {
+     "x": 0.0455,
+     "y": 0.2327
+    },
+    {
+     "x": 0.948,
+     "y": 0.2096
+    }
+   ]
+  },
+  "rigId": "man"
+ },
+ {
+  "id": "inventor",
+  "pose": "sit",
+  "file": "assets/poses/inventor_sit.png",
+  "svg": "assets/poses/inventor_sit.svg",
+  "size": [
+   569,
+   1015
+  ],
+  "px_per_m": 751.3,
+  "points": {
+   "seat": {
+    "x": 0.5231,
+    "y": 0.8423
+   },
+   "head": {
+    "x": 0.5123,
+    "y": 0.2725
+   },
+   "headRadius": 0.3367,
+   "hands": [
+    {
+     "x": 0.249,
+     "y": 0.8275
+    },
+    {
+     "x": 0.7972,
+     "y": 0.8275
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2784,
+     "y": 0.9844
+    },
+    {
+     "x": 0.8081,
+     "y": 0.9836
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2267,
+     "y": 0.654
+    },
+    {
+     "x": 0.8196,
+     "y": 0.654
+    }
+   ]
+  },
+  "rigId": "magee"
+ },
+ {
+  "id": "inventor",
+  "pose": "sit_activity",
+  "file": "assets/poses/inventor_sit_activity.png",
+  "svg": "assets/poses/inventor_sit_activity.svg",
+  "size": [
+   969,
+   1521
+  ],
+  "px_per_m": 751.3,
+  "points": {
+   "seat": {
+    "x": 0.3093,
+    "y": 0.8948
+   },
+   "head": {
+    "x": 0.3014,
+    "y": 0.5145
+   },
+   "headRadius": 0.1977,
+   "hands": [
+    {
+     "x": 0.1659,
+     "y": 0.8933
+    },
+    {
+     "x": 0.5747,
+     "y": 0.4779
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.1657,
+     "y": 0.9896
+    },
+    {
+     "x": 0.4766,
+     "y": 0.9891
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1913,
+     "y": 0.7783
+    },
+    {
+     "x": 0.5137,
+     "y": 0.5873
+    }
+   ]
+  },
+  "rigId": "magee"
+ },
+ {
+  "id": "inventor",
+  "pose": "lean",
+  "file": "assets/poses/inventor_lean.png",
+  "svg": "assets/poses/inventor_lean.svg",
+  "size": [
+   584,
+   1105
+  ],
+  "px_per_m": 751.3,
+  "points": {
+   "seat": {
+    "x": 0.6858,
+    "y": 0.7685
+   },
+   "head": {
+    "x": 0.5098,
+    "y": 0.2537
+   },
+   "headRadius": 0.3281,
+   "hands": [
+    {
+     "x": 0.2595,
+     "y": 0.4137
+    },
+    {
+     "x": 0.9023,
+     "y": 0.6949
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.6357,
+     "y": 0.9859
+    },
+    {
+     "x": 0.6317,
+     "y": 0.9791
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1677,
+     "y": 0.5659
+    },
+    {
+     "x": 0.9623,
+     "y": 0.5383
+    }
+   ],
+   "leanElbow": {
+    "x": 0.1677,
+    "y": 0.5659
+   }
+  },
+  "rigId": "magee"
+ },
+ {
+  "id": "inventor",
+  "pose": "hang",
+  "file": "assets/poses/inventor_hang.png",
+  "svg": "assets/poses/inventor_hang.svg",
+  "size": [
+   740,
+   1110
+  ],
+  "px_per_m": 751.3,
+  "points": {
+   "seat": {
+    "x": 0.5221,
+    "y": 0.7693
+   },
+   "head": {
+    "x": 0.4986,
+    "y": 0.2485
+   },
+   "headRadius": 0.2589,
+   "hands": [
+    {
+     "x": 0.028,
+     "y": 0.2669
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2449
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.4406,
+     "y": 0.9855
+    },
+    {
+     "x": 0.5903,
+     "y": 0.9547
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2043,
+     "y": 0.374
+    },
+    {
+     "x": 0.8007,
+     "y": 0.36
+    }
+   ],
+   "grips": [
+    {
+     "x": 0.028,
+     "y": 0.2669
+    },
+    {
+     "x": 0.9653,
+     "y": 0.2449
+    }
+   ]
+  },
+  "rigId": "magee"
+ },
+ {
+  "id": "angler",
+  "pose": "sit",
+  "file": "assets/poses/angler_sit.png",
+  "svg": "assets/poses/angler_sit.svg",
+  "size": [
+   541,
+   1015
+  ],
+  "px_per_m": 773.4,
+  "points": {
+   "seat": {
+    "x": 0.5236,
+    "y": 0.8378
+   },
+   "head": {
+    "x": 0.5119,
+    "y": 0.2515
+   },
+   "headRadius": 0.3645,
+   "hands": [
+    {
+     "x": 0.2268,
+     "y": 0.8225
+    },
+    {
+     "x": 0.8204,
+     "y": 0.8225
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.2586,
+     "y": 0.984
+    },
+    {
+     "x": 0.8323,
+     "y": 0.9832
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2025,
+     "y": 0.644
+    },
+    {
+     "x": 0.8447,
+     "y": 0.644
+    }
+   ]
+  },
+  "rigId": "youngman"
+ },
+ {
+  "id": "angler",
+  "pose": "sit_activity",
+  "file": "assets/poses/angler_sit_activity.png",
+  "svg": "assets/poses/angler_sit_activity.svg",
+  "size": [
+   1364,
+   1016
+  ],
+  "px_per_m": 773.4,
+  "points": {
+   "seat": {
+    "x": 0.2937,
+    "y": 0.8379
+   },
+   "head": {
+    "x": 0.2878,
+    "y": 0.2521
+   },
+   "headRadius": 0.1446,
+   "hands": [
+    {
+     "x": 0.0147,
+     "y": 0.5191
+    },
+    {
+     "x": 0.5988,
+     "y": 0.4644
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.1887,
+     "y": 0.984
+    },
+    {
+     "x": 0.416,
+     "y": 0.9832
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1297,
+     "y": 0.6094
+    },
+    {
+     "x": 0.4838,
+     "y": 0.5547
+    }
+   ]
+  },
+  "rigId": "youngman"
+ },
+ {
+  "id": "angler",
+  "pose": "lean",
+  "file": "assets/poses/angler_lean.png",
+  "svg": "assets/poses/angler_lean.svg",
+  "size": [
+   575,
+   1111
+  ],
+  "px_per_m": 773.4,
+  "points": {
+   "seat": {
+    "x": 0.6719,
+    "y": 0.7629
+   },
+   "head": {
+    "x": 0.4881,
+    "y": 0.2355
+   },
+   "headRadius": 0.343,
+   "hands": [
+    {
+     "x": 0.2266,
+     "y": 0.3994
+    },
+    {
+     "x": 0.898,
+     "y": 0.6874
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.6195,
+     "y": 0.9855
+    },
+    {
+     "x": 0.6153,
+     "y": 0.9786
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.1307,
+     "y": 0.5553
+    },
+    {
+     "x": 0.9606,
+     "y": 0.527
+    }
+   ],
+   "leanElbow": {
+    "x": 0.1307,
+    "y": 0.5553
+   }
+  },
+  "rigId": "youngman"
+ },
+ {
+  "id": "angler",
+  "pose": "hang",
+  "file": "assets/poses/angler_hang.png",
+  "svg": "assets/poses/angler_hang.svg",
+  "size": [
+   762,
+   1114
+  ],
+  "px_per_m": 773.4,
+  "points": {
+   "seat": {
+    "x": 0.5221,
+    "y": 0.7632
+   },
+   "head": {
+    "x": 0.4986,
+    "y": 0.2287
+   },
+   "headRadius": 0.2588,
+   "hands": [
+    {
+     "x": 0.028,
+     "y": 0.2476
+    },
+    {
+     "x": 0.9653,
+     "y": 0.225
+    }
+   ],
+   "feet": [
+    {
+     "x": 0.4406,
+     "y": 0.9851
+    },
+    {
+     "x": 0.5903,
+     "y": 0.9535
+    }
+   ],
+   "elbows": [
+    {
+     "x": 0.2043,
+     "y": 0.3575
+    },
+    {
+     "x": 0.8007,
+     "y": 0.3431
+    }
+   ],
+   "grips": [
+    {
+     "x": 0.028,
+     "y": 0.2476
+    },
+    {
+     "x": 0.9653,
+     "y": 0.225
+    }
+   ]
+  },
+  "rigId": "youngman"
+ }
+]

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://antevy.github.io/designedvisuals/sitemap.xml

@@ -3,149 +3,884 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Noah Video Publisher</title>
-  <meta name="description" content="Noah Video Publisher is Noah's personal app for publishing his own AI-assisted short videos to his YouTube channel, Instagram account, and Facebook Page.">
-  <meta name="theme-color" content="#16362d">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Designed Visuals</title>
+  <meta name="description" content="Short animated cartoon videos from Designed Visuals. Meet the characters, watch the channel, and suggest the next idea.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://antevy.github.io/designedvisuals/">
+  <meta property="og:title" content="Designed Visuals">
+  <meta property="og:description" content="Short animated cartoon videos from Designed Visuals. Meet the characters, watch the channel, and suggest the next idea.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://antevy.github.io/designedvisuals/">
+  <meta property="og:image" content="https://antevy.github.io/designedvisuals/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Designed Visuals">
+  <meta property="og:site_name" content="Designed Visuals">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Designed Visuals">
+  <meta name="twitter:description" content="Short animated cartoon videos from Designed Visuals. Meet the characters, watch the channel, and suggest the next idea.">
+  <meta name="twitter:image" content="https://antevy.github.io/designedvisuals/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Designed Visuals">
+  <meta name="application-name" content="Designed Visuals">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="assets/favicon-16.png" sizes="16x16">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" as="image" href="assets/logo.webp" type="image/webp">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    document.documentElement.classList.add("js");
+    document.documentElement.style.setProperty("--vh", window.innerHeight + "px");
+    (function () {
+      var seen = false;
+      try { seen = sessionStorage.getItem("dv-gate") === "1"; } catch (err) { seen = true; }
+      if (!location.hash && !seen) document.documentElement.classList.add("is-gated");
+    })();
+  </script>
 </head>
 <body class="home">
+  <div class="gate" id="gate" role="region" aria-label="Intro">
+    <a class="gate-enter" href="#journey">Enter</a>
+    <div class="gate-cluster" id="gate-cluster">
+      <div class="gate-stage" id="gate-stage">
+        <div class="gate-scene" id="gate-scene"></div>
+        <span class="hmm" id="gate-hmm" aria-hidden="true"><i></i><i></i><i></i></span>
+        <button type="button" class="gate-head" id="gate-head" aria-describedby="gate-hint">
+          <span class="sr-only" id="gate-name">Click the head</span>
+        </button>
+        <span class="gate-hint" id="gate-hint">...what am I thinking?</span>
+        <span class="gate-cloud" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+  <div class="ink" id="ink" hidden></div>
+  <canvas class="pencil" id="pencil" aria-hidden="true"></canvas>
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header">
-    <div class="wrap">
-      <a class="wordmark" href="index.html">
-        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect x="3" y="7" width="26" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
-          <circle cx="16" cy="16" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
-          <circle cx="16" cy="16" r="1.5" fill="#c4622d"/>
-        </svg>
-        <span>Noah Video Publisher</span>
+    <div class="bar">
+      <a class="brand" href="index.html">
+        <picture>
+        <source srcset="assets/logo.webp" type="image/webp">
+        <img src="assets/logo.png" alt="Designed Visuals" width="863" height="591">
+      </picture>
       </a>
-      <nav class="nav" aria-label="Primary">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="nav" aria-label="Primary">
         <ul>
-          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="#journey">Journey</a></li>
+          <li><a href="#characters">Cast</a></li>
+          <li><a href="#build">Build</a></li>
+          <li><a href="#watch">Watch</a></li>
+          <li><a href="#suggest">Suggest</a></li>
+          <li><a href="#faq">FAQ</a></li>
           <li><a href="privacy.html">Privacy</a></li>
-          <li><a href="terms.html">Terms</a></li>
-          <li><a href="data-deletion.html">Data deletion</a></li>
         </ul>
       </nav>
     </div>
   </header>
-
+  <button type="button" class="dangle" id="dangle">
+    <span class="say" id="dangle-line">click me!</span>
+    <span class="peek-crop">
+      <img src="assets/characters/rancher.svg" alt="" width="461" height="800">
+    </span>
+    <span class="sr-only">The Rancher is leaning in from the side. Activate to see what he does.</span>
+  </button>
+  <button type="button" class="buddy" id="buddy">
+    <span class="say" id="buddy-line">scroll down!</span>
+    <span class="peek-crop">
+      <img src="assets/characters/kid.svg" alt="" width="595" height="800">
+    </span>
+    <span class="sr-only">Kite Kid is peeking up from the bottom of the screen.</span>
+  </button>
+  <p class="sr-only" id="fun-live" aria-live="polite"></p>
   <main id="content">
-    <div class="wrap">
-      <header class="hero">
-        <p class="eyebrow">Personal automation</p>
-        <h1>Noah Video Publisher</h1>
-        <p class="lede">A single-user app Noah uses to publish his own AI-assisted short videos to his own YouTube channel, Instagram account, and Facebook Page.</p>
-        <p class="hero-contact">Contact <a href="mailto:noahnba@icloud.com">noahnba@icloud.com</a></p>
-      </header>
-
-      <section aria-labelledby="about-heading">
-        <h2 id="about-heading">What this app is</h2>
-        <p class="intro">Noah picks a video, the app helps him finish it, and three publishing agents send it to accounts he owns. Publishing goes through the official YouTube Data API and the Meta Graph API. The app does not post for anyone else, and it does not connect to accounts Noah does not own.</p>
-        <p>This website is the public home for that app. It gives Google's OAuth consent screen and Meta's developer app a home page, a privacy policy, terms of service, and data deletion instructions. The pages are static. They do not collect information.</p>
-      </section>
-
-      <section aria-labelledby="pipeline-heading">
-        <h2 id="pipeline-heading">How a video gets published</h2>
-        <p class="section-lead">Every video follows the same path. Noah decides what gets made, and he decides when it goes out.</p>
-        <ol class="steps">
-          <li>
-            <h3>Ideas</h3>
-            <p>Noah picks the video ideas.</p>
-          </li>
-          <li>
-            <h3>Scripts</h3>
-            <p>Claude, from Anthropic, writes the script and the production instructions from those ideas.</p>
-          </li>
-          <li>
-            <h3>Render</h3>
-            <p>The video is rendered from those instructions.</p>
-          </li>
-          <li>
-            <h3>Publish</h3>
-            <p>Three publishing agents post the finished video on a schedule Noah controls.</p>
-          </li>
-        </ol>
-      </section>
-
-      <section aria-labelledby="publishers-heading">
-        <h2 id="publishers-heading">The three publishers</h2>
-        <p class="section-lead">Each agent talks only to the official API for its platform, and only to Noah's own destination. They post when his schedule says to post.</p>
-        <ul class="publishers">
-          <li>
-            <p class="kicker">YouTube Data API v3</p>
-            <h3>YouTube Publisher</h3>
-            <p>Uploads the video to Noah's own channel with the <code>youtube.upload</code> scope.</p>
-          </li>
-          <li>
-            <p class="kicker">Instagram Graph API</p>
-            <h3>Instagram Publisher</h3>
-            <p>Uses Instagram content publishing to post the video as a Reel on Noah's Instagram account.</p>
-          </li>
-          <li>
-            <p class="kicker">Facebook Pages API</p>
-            <h3>Facebook Publisher</h3>
-            <p>Posts the video as a Reel or a video on Noah's Facebook Page.</p>
-          </li>
-        </ul>
-        <aside class="aside">
-          <h2>AI disclosure</h2>
-          <p>AI-generated content is labeled per each platform's AI disclosure rules. That includes YouTube's rules for altered or synthetic content and Meta's labels for AI content on Instagram and Facebook.</p>
-        </aside>
-      </section>
-
-      <section aria-labelledby="policies-heading">
-        <h2 id="policies-heading">Policies</h2>
-        <p class="section-lead">The legal pages for the OAuth consent screen and the Meta app settings.</p>
-        <ul class="doc-links">
-          <li>
-            <a href="privacy.html">
-              <strong>Privacy Policy</strong>
-              <span>What the app accesses, how it is used, and how access is revoked.</span>
-            </a>
-          </li>
-          <li>
-            <a href="terms.html">
-              <strong>Terms of Service</strong>
-              <span>The rules for this personal app, including the YouTube Terms of Service.</span>
-            </a>
-          </li>
-          <li>
-            <a href="data-deletion.html">
-              <strong>Data deletion</strong>
-              <span>How to ask for deletion and how to remove the app's access.</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="footer-grid">
-        <div>
-          <p class="footer-name">Noah Video Publisher</p>
-          <p class="footer-note">A personal tool for publishing Noah's own short videos. Contact <a href="mailto:noahnba@icloud.com">noahnba@icloud.com</a>.</p>
+    <header class="hero">
+      <h1>
+        <picture>
+        <source srcset="assets/logo.webp" type="image/webp">
+        <img src="assets/logo.png" alt="Designed Visuals" width="863" height="591" fetchpriority="high">
+      </picture>
+      </h1>
+      <p class="tagline">Short animated cartoon videos.</p>
+      <p class="tagline-sub">Poke the cast. Build a scene. Send the next idea.</p>
+      <a class="scroll-cue" href="#journey"><span>Scroll</span><i></i></a>
+    </header>
+    <section class="journey" id="journey" aria-label="A scroll through the channel">
+      <div class="stage">
+        <article class="scene scene-desk is-first is-caption" data-ground="0.8" data-wide="false" data-announce="Main Street. Officer Halt has the crosswalk. The Baker has the bread." style="--ground: 80%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/city.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/city.png" alt="" width="2400" height="1350" loading="eager" decoding="async" fetchpriority="high">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">01 · Main Street</p>
+        <h2>Officer Halt has the crosswalk. The Baker has the bread.</h2>
+      </div>
+      <div class="actor" style="--x: 44%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner sway">
+            <picture>
+              <source srcset="assets/characters/cop.svg" type="image/svg+xml">
+              <img src="assets/characters/cop.webp" alt="Officer Halt directing traffic with a stop sign" width="515" height="800" decoding="async">
+            </picture>
+          </div>
         </div>
-        <nav aria-label="Footer">
-          <ul class="footer-nav">
-            <li><a href="index.html" aria-current="page">Home</a></li>
-            <li><a href="privacy.html">Privacy Policy</a></li>
-            <li><a href="terms.html">Terms of Service</a></li>
-            <li><a href="data-deletion.html">Data deletion</a></li>
-          </ul>
-        </nav>
+      </div><div class="actor" style="--x: 68%; --delay: 0.14s">
+        <div class="actor-pop">
+          <div class="actor-inner bob">
+            <picture>
+              <source srcset="assets/characters/baker.svg" type="image/svg+xml">
+              <img src="assets/characters/baker.webp" alt="The Baker carrying a basket of baguettes" width="606" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
       </div>
-      <div class="legal-links">
-        <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>
-        <a href="https://policies.google.com/privacy">Google Privacy Policy</a>
-        <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>
+    </article>
+        <article class="scene scene-desk is-wide" data-ground="0.86" data-wide="true" data-announce="Rolling Farmland. A high kite, a long scarf, and all afternoon." style="--ground: 86%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/farm_wide_tile.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/farm_wide_tile.png" alt="" width="4800" height="1350" loading="lazy" decoding="async">
+        </picture>
       </div>
-      <p class="footer-copy">© 2026 Noah</p>
+      <div class="caption">
+        <p class="kicker">02 · Rolling Farmland</p>
+        <h2>A high kite, a long scarf, and all afternoon.</h2>
+      </div>
+      <div class="actor" style="--x: 32%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner bob">
+            <picture>
+              <source srcset="assets/characters/kid.svg" type="image/svg+xml">
+              <img src="assets/characters/kid.webp" alt="Kite Kid flying a kite from the top of a hill" width="595" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div><div class="actor" style="--x: 68%; --delay: 0.14s">
+        <div class="actor-pop">
+          <div class="actor-inner rock">
+            <picture>
+              <source srcset="assets/characters/grandma.svg" type="image/svg+xml">
+              <img src="assets/characters/grandma.webp" alt="Grandma Purl knitting in a rocking chair" width="726" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-desk is-solo" data-ground="0.82" data-wide="false" data-announce="Canyon Country. The rope stays up. The canyon stays put." style="--ground: 82%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/desert.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/desert.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">03 · Canyon Country</p>
+        <h2>The rope stays up. The canyon stays put.</h2>
+      </div>
+      <div class="actor" style="--x: 46%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner sway">
+            <picture>
+              <source srcset="assets/characters/rancher.svg" type="image/svg+xml">
+              <img src="assets/characters/rancher.webp" alt="The Rancher spinning a lasso overhead" width="461" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-desk" data-ground="0.9" data-wide="false" data-announce="The Pier. One cart, one rod, and a pier in no hurry." style="--ground: 90%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/seaside.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/seaside.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">04 · The Pier</p>
+        <h2>One cart, one rod, and a pier in no hurry.</h2>
+      </div>
+      <div class="actor" style="--x: 28%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner bob">
+            <picture>
+              <source srcset="assets/characters/shopkeeper.svg" type="image/svg+xml">
+              <img src="assets/characters/shopkeeper.webp" alt="The Shopkeeper pushing a shopping cart along the boardwalk" width="817" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div><div class="actor" style="--x: 72%; --delay: 0.14s">
+        <div class="actor-pop">
+          <div class="actor-inner sway">
+            <picture>
+              <source srcset="assets/characters/angler.svg" type="image/svg+xml">
+              <img src="assets/characters/angler.webp" alt="The Angler reeling in a catch with a long fishing rod" width="966" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-desk is-solo" data-ground="0.9" data-wide="false" data-announce="Pine Peaks. The pines are quiet. The axe is not." style="--ground: 90%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/forest.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/forest.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">05 · Pine Peaks</p>
+        <h2>The pines are quiet. The axe is not.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner bob">
+            <picture>
+              <source srcset="assets/characters/lumberjack.svg" type="image/svg+xml">
+              <img src="assets/characters/lumberjack.webp" alt="The Lumberjack shouldering a big axe in a pine clearing" width="523" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-desk scene-dark" data-ground="0.92" data-wide="false" data-announce="Rooftop Night. The bills fan out. The bulb comes on." style="--ground: 92%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/night.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/night.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">06 · Rooftop Night</p>
+        <h2>The bills fan out. The bulb comes on.</h2>
+      </div>
+      <div class="actor" style="--x: 34%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner wiggle">
+            <picture>
+              <source srcset="assets/characters/banker.svg" type="image/svg+xml">
+              <img src="assets/characters/banker.webp" alt="The Banker fanning out handfuls of cash" width="733" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div><div class="actor" style="--x: 70%; --delay: 0.14s">
+        <div class="actor-pop">
+          <div class="actor-inner bob">
+            <picture>
+              <source srcset="assets/characters/inventor.svg" type="image/svg+xml">
+              <img src="assets/characters/inventor.webp" alt="The Inventor holding up a glowing lightbulb" width="481" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-mob is-solo is-first is-caption" data-ground="0.8" data-wide="false" data-announce="Main Street. The crosswalk is under new management." style="--ground: 80%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/city.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/city.png" alt="" width="2400" height="1350" loading="eager" decoding="async" fetchpriority="high">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">01 · Main Street</p>
+        <h2>The crosswalk is under new management.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner sway">
+            <picture>
+              <source srcset="assets/characters/cop.svg" type="image/svg+xml">
+              <img src="assets/characters/cop.webp" alt="Officer Halt directing traffic with a stop sign" width="515" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-mob is-solo" data-ground="0.8" data-wide="false" data-announce="Main Street. The street smells like bread again." style="--ground: 80%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/city.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/city.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">01 · Main Street</p>
+        <h2>The street smells like bread again.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner bob">
+            <picture>
+              <source srcset="assets/characters/baker.svg" type="image/svg+xml">
+              <img src="assets/characters/baker.webp" alt="The Baker carrying a basket of baguettes" width="606" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-mob is-solo is-wide" data-ground="0.86" data-wide="true" data-announce="Rolling Farmland. String goes up. Ambition goes further." style="--ground: 86%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/farm_wide_tile.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/farm_wide_tile.png" alt="" width="4800" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">02 · Rolling Farmland</p>
+        <h2>String goes up. Ambition goes further.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner bob">
+            <picture>
+              <source srcset="assets/characters/kid.svg" type="image/svg+xml">
+              <img src="assets/characters/kid.webp" alt="Kite Kid flying a kite from the top of a hill" width="595" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-mob is-solo is-wide" data-ground="0.86" data-wide="true" data-announce="Rolling Farmland. The scarf is not finished. It may never be." style="--ground: 86%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/farm_wide_tile.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/farm_wide_tile.png" alt="" width="4800" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">02 · Rolling Farmland</p>
+        <h2>The scarf is not finished. It may never be.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner rock">
+            <picture>
+              <source srcset="assets/characters/grandma.svg" type="image/svg+xml">
+              <img src="assets/characters/grandma.webp" alt="Grandma Purl knitting in a rocking chair" width="726" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-mob is-solo" data-ground="0.82" data-wide="false" data-announce="Canyon Country. The rope stays up. The canyon stays put." style="--ground: 82%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/desert.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/desert.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">03 · Canyon Country</p>
+        <h2>The rope stays up. The canyon stays put.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner sway">
+            <picture>
+              <source srcset="assets/characters/rancher.svg" type="image/svg+xml">
+              <img src="assets/characters/rancher.webp" alt="The Rancher spinning a lasso overhead" width="461" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-mob is-solo" data-ground="0.9" data-wide="false" data-announce="The Pier. The shop has wheels and a sea view." style="--ground: 90%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/seaside.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/seaside.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">04 · The Pier</p>
+        <h2>The shop has wheels and a sea view.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner bob">
+            <picture>
+              <source srcset="assets/characters/shopkeeper.svg" type="image/svg+xml">
+              <img src="assets/characters/shopkeeper.webp" alt="The Shopkeeper pushing a shopping cart along the boardwalk" width="817" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-mob is-solo" data-ground="0.9" data-wide="false" data-announce="The Pier. Casting for fish. Open to compliments." style="--ground: 90%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/seaside.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/seaside.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">04 · The Pier</p>
+        <h2>Casting for fish. Open to compliments.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner sway">
+            <picture>
+              <source srcset="assets/characters/angler.svg" type="image/svg+xml">
+              <img src="assets/characters/angler.webp" alt="The Angler reeling in a catch with a long fishing rod" width="966" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-mob is-solo" data-ground="0.9" data-wide="false" data-announce="Pine Peaks. The pines are quiet. The axe is not." style="--ground: 90%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/forest.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/forest.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">05 · Pine Peaks</p>
+        <h2>The pines are quiet. The axe is not.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner bob">
+            <picture>
+              <source srcset="assets/characters/lumberjack.svg" type="image/svg+xml">
+              <img src="assets/characters/lumberjack.webp" alt="The Lumberjack shouldering a big axe in a pine clearing" width="523" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-mob scene-dark is-solo" data-ground="0.92" data-wide="false" data-announce="Rooftop Night. Counted twice. Smirk included." style="--ground: 92%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/night.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/night.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">06 · Rooftop Night</p>
+        <h2>Counted twice. Smirk included.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner wiggle">
+            <picture>
+              <source srcset="assets/characters/banker.svg" type="image/svg+xml">
+              <img src="assets/characters/banker.webp" alt="The Banker fanning out handfuls of cash" width="733" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <article class="scene scene-mob scene-dark is-solo" data-ground="0.92" data-wide="false" data-announce="Rooftop Night. One bulb away from a very bright idea." style="--ground: 92%">
+      <div class="bg-clip" aria-hidden="true">
+        <picture>
+          <source srcset="assets/landscapes/night.webp" type="image/webp">
+          <img class="scene-bg" src="assets/landscapes/night.png" alt="" width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+      </div>
+      <div class="caption">
+        <p class="kicker">06 · Rooftop Night</p>
+        <h2>One bulb away from a very bright idea.</h2>
+      </div>
+      <div class="actor" style="--x: 50%; --delay: 0s">
+        <div class="actor-pop">
+          <div class="actor-inner bob">
+            <picture>
+              <source srcset="assets/characters/inventor.svg" type="image/svg+xml">
+              <img src="assets/characters/inventor.webp" alt="The Inventor holding up a glowing lightbulb" width="481" height="800" decoding="async">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </article>
+        <nav class="dots dots-desk" aria-label="Scenes">
+        <button type="button" data-i="0" aria-label="Main Street" aria-current="true"></button>
+        <button type="button" data-i="1" aria-label="Rolling Farmland"></button>
+        <button type="button" data-i="2" aria-label="Canyon Country"></button>
+        <button type="button" data-i="3" aria-label="The Pier"></button>
+        <button type="button" data-i="4" aria-label="Pine Peaks"></button>
+        <button type="button" data-i="5" aria-label="Rooftop Night"></button>
+      </nav>
+        <nav class="dots dots-mob" aria-label="Scenes">
+        <button type="button" data-i="0" aria-label="Officer Halt, Main Street" aria-current="true"></button>
+        <button type="button" data-i="1" aria-label="The Baker, Main Street"></button>
+        <button type="button" data-i="2" aria-label="Kite Kid, Rolling Farmland"></button>
+        <button type="button" data-i="3" aria-label="Grandma Purl, Rolling Farmland"></button>
+        <button type="button" data-i="4" aria-label="The Rancher, Canyon Country"></button>
+        <button type="button" data-i="5" aria-label="The Shopkeeper, The Pier"></button>
+        <button type="button" data-i="6" aria-label="The Angler, The Pier"></button>
+        <button type="button" data-i="7" aria-label="The Lumberjack, Pine Peaks"></button>
+        <button type="button" data-i="8" aria-label="The Banker, Rooftop Night"></button>
+        <button type="button" data-i="9" aria-label="The Inventor, Rooftop Night"></button>
+      </nav>
+        <div id="scene-progress" class="scene-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Journey progress"></div>
+      </div>
+      <p id="scene-announcer" class="sr-only" aria-live="polite"></p>
+    </section>
+    <section class="band" id="characters" aria-labelledby="cast-heading">
+      <div class="wrap">
+        <p class="eyebrow">The cast</p>
+        <h2 id="cast-heading">Meet the characters</h2>
+        <p class="lede">Ten ink people, each with a job and a landscape. Open one to see the full figure.</p>
+        <ul class="cast">
+        <li>
+          <button type="button" data-name="The Rancher" data-bio="Never met a rope he couldn&#x27;t twirl or a canyon he couldn&#x27;t squint at." data-action="Spinning a lasso overhead" data-place="Canyon Country" data-full="assets/characters/rancher.svg" data-alt="The Rancher spinning a lasso overhead">
+            <picture>
+              <source srcset="assets/avatars/rancher.webp" type="image/webp">
+              <img src="assets/avatars/rancher.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            </picture>
+            <span>The Rancher</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-name="Kite Kid" data-bio="Small human, huge ambitions, one very tall string." data-action="Flying a kite from the top of a hill" data-place="Rolling Farmland" data-full="assets/characters/kid.svg" data-alt="Kite Kid flying a kite from the top of a hill">
+            <picture>
+              <source srcset="assets/avatars/kid.webp" type="image/webp">
+              <img src="assets/avatars/kid.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            </picture>
+            <span>Kite Kid</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-name="Officer Halt" data-bio="Runs the busiest crosswalk in town with one raised paddle and zero chill." data-action="Directing traffic with a STOP sign" data-place="Main Street" data-full="assets/characters/cop.svg" data-alt="Officer Halt directing traffic with a stop sign">
+            <picture>
+              <source srcset="assets/avatars/cop.webp" type="image/webp">
+              <img src="assets/avatars/cop.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            </picture>
+            <span>Officer Halt</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-name="The Baker" data-bio="Wakes up before the sun so the whole street smells like fresh bread." data-action="Carrying a basket of baguettes" data-place="Main Street" data-full="assets/characters/baker.svg" data-alt="The Baker carrying a basket of baguettes">
+            <picture>
+              <source srcset="assets/avatars/baker.webp" type="image/webp">
+              <img src="assets/avatars/baker.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            </picture>
+            <span>The Baker</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-name="Grandma Purl" data-bio="Has been knitting the same scarf since forever, and it&#x27;s still growing." data-action="Knitting in a rocking chair on the porch" data-place="Rolling Farmland" data-full="assets/characters/grandma.svg" data-alt="Grandma Purl knitting in a rocking chair">
+            <picture>
+              <source srcset="assets/avatars/grandma.webp" type="image/webp">
+              <img src="assets/avatars/grandma.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            </picture>
+            <span>Grandma Purl</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-name="The Shopkeeper" data-bio="Owner of a one-man shop on wheels, and he delivers." data-action="Pushing a shopping cart along the boardwalk" data-place="The Pier" data-full="assets/characters/shopkeeper.svg" data-alt="The Shopkeeper pushing a shopping cart along the boardwalk">
+            <picture>
+              <source srcset="assets/avatars/shopkeeper.webp" type="image/webp">
+              <img src="assets/avatars/shopkeeper.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            </picture>
+            <span>The Shopkeeper</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-name="The Banker" data-bio="Counts it twice, smirks, then counts it again." data-action="Fanning out two handfuls of cash while bills float around" data-place="Rooftop Night" data-full="assets/characters/banker.svg" data-alt="The Banker fanning out handfuls of cash">
+            <picture>
+              <source srcset="assets/avatars/banker.webp" type="image/webp">
+              <img src="assets/avatars/banker.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            </picture>
+            <span>The Banker</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-name="The Lumberjack" data-bio="Built like a barn door, gentle as a kitten, loud about both." data-action="Shouldering a big axe in the pine clearing" data-place="Pine Peaks" data-full="assets/characters/lumberjack.svg" data-alt="The Lumberjack shouldering a big axe in a pine clearing">
+            <picture>
+              <source srcset="assets/avatars/lumberjack.webp" type="image/webp">
+              <img src="assets/avatars/lumberjack.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            </picture>
+            <span>The Lumberjack</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-name="The Inventor" data-bio="Always one lightbulb away from a world-changing (or room-clearing) idea." data-action="Holding up a glowing lightbulb under the stars" data-place="Rooftop Night" data-full="assets/characters/inventor.svg" data-alt="The Inventor holding up a glowing lightbulb">
+            <picture>
+              <source srcset="assets/avatars/inventor.webp" type="image/webp">
+              <img src="assets/avatars/inventor.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            </picture>
+            <span>The Inventor</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-name="The Angler" data-bio="Fishes for compliments, and sometimes a fish." data-action="Reeling in a catch with a long fishing rod" data-place="The Pier" data-full="assets/characters/angler.svg" data-alt="The Angler reeling in a catch with a long fishing rod">
+            <picture>
+              <source srcset="assets/avatars/angler.webp" type="image/webp">
+              <img src="assets/avatars/angler.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+            </picture>
+            <span>The Angler</span>
+          </button>
+        </li>
+        </ul>
+      </div>
+    </section>
+    <section class="band" id="build" aria-labelledby="build-heading">
+      <div class="wrap">
+        <p class="eyebrow">Playground</p>
+        <h2 id="build-heading">Build your own scene</h2>
+        <p class="lede">Pick a place, drop the cast in, and give them something to say. Feet snap to the ground. The pencil is yours.</p>
+        <div class="play">
+          <div class="play-tools">
+            <p class="play-label" id="land-label">Background</p>
+            <div class="play-lands" role="group" aria-labelledby="land-label">
+              <button type="button" class="land is-on" data-land="city" aria-pressed="true">Main Street</button>
+              <button type="button" class="land" data-land="farm" aria-pressed="false">Farm</button>
+              <button type="button" class="land" data-land="desert" aria-pressed="false">Canyon</button>
+              <button type="button" class="land" data-land="seaside" aria-pressed="false">Pier</button>
+              <button type="button" class="land" data-land="forest" aria-pressed="false">Pines</button>
+              <button type="button" class="land" data-land="night" aria-pressed="false">Night</button>
+            </div>
+            <p class="play-label" id="cast-tray-label">Cast</p>
+            <div class="play-tray" role="group" aria-labelledby="cast-tray-label" id="cast-tray"></div>
+            <p class="play-label" id="prop-label">Stickers</p>
+            <div class="play-tray" role="group" aria-labelledby="prop-label">
+              <button type="button" class="token token-prop" data-add="kite"><span class="token-draw kite" aria-hidden="true"></span><span>Kite</span></button>
+              <button type="button" class="token token-prop" data-add="balloon"><span class="token-draw balloon" aria-hidden="true"></span><span>Balloon</span></button>
+              <button type="button" class="token token-prop" data-add="rod"><span class="token-draw rod" aria-hidden="true"></span><span>Rod</span></button>
+              <button type="button" class="token token-prop" data-add="hat"><span class="token-draw hat" aria-hidden="true"></span><span>Hat</span></button>
+              <button type="button" class="token token-prop" data-add="sign"><span class="token-draw sign" aria-hidden="true"></span><span>Sign</span></button>
+              <button type="button" class="token token-prop" data-add="bubble"><span class="token-draw bubble" aria-hidden="true"></span><span>Bubble</span></button>
+              <button type="button" class="token token-prop token-secret" data-add="director" id="director-token" hidden><span class="token-draw director" aria-hidden="true"></span><span>Director</span></button>
+            </div>
+            <p class="play-label" id="sky-label">Weather</p>
+            <div class="play-lands" role="group" aria-labelledby="sky-label">
+              <button type="button" class="sky" data-sky="rain" aria-pressed="false">Rain</button>
+              <button type="button" class="sky" data-sky="snow" aria-pressed="false">Snow</button>
+              <button type="button" class="sky" data-sky="stars" aria-pressed="false">Stars</button>
+            </div>
+            <div class="play-actions">
+              <button type="button" id="play-random">Randomize</button>
+              <button type="button" id="play-clear">Clear</button>
+              <button type="button" id="play-talk">Make them talk</button>
+              <button type="button" id="play-run">Play short</button>
+              <button type="button" id="play-save">Download PNG</button>
+              <button type="button" id="play-send">Send as a video idea</button>
+              <button type="button" id="play-snap" aria-pressed="true">Snap feet</button>
+            </div>
+            <div class="play-inspector" id="play-inspector">
+              <p id="play-selected">Tap someone in the scene to nudge them.</p>
+              <div class="play-actions">
+                <button type="button" data-act="flip">Flip</button>
+                <button type="button" data-act="forward">Forward</button>
+                <button type="button" data-act="back">Back</button>
+                <button type="button" data-act="delete">Delete</button>
+              </div>
+              <label class="play-range" for="play-rotate">Rotate
+                <input id="play-rotate" type="range" min="-180" max="180" value="0" aria-valuemin="-180" aria-valuemax="180" aria-label="Rotate the selected piece">
+              </label>
+              <label class="play-line-field" id="play-line-field" hidden>Words
+                <input id="play-line" type="text" maxlength="90" autocomplete="off">
+              </label>
+            </div>
+            <button type="button" class="staple" id="staple">A loose staple</button>
+          </div>
+          <div class="play-frame">
+            <div class="play-stage" id="play-stage" data-land="city" role="application" aria-label="Scene canvas. Add characters from the tray, then drag them.">
+              <div class="play-sky rain" hidden aria-hidden="true"></div>
+              <div class="play-sky snow" hidden aria-hidden="true"></div>
+              <div class="play-sky stars" hidden aria-hidden="true"></div>
+              <p class="play-empty" id="play-empty">The street is empty. Drop someone in.</p>
+            </div>
+            <label class="play-line-field" for="episode-title">Episode title</label>
+            <input id="episode-title" type="text" maxlength="60" placeholder="Leave blank for a generated title" autocomplete="off">
+            <p class="play-hint">Drag to move. The corner handle resizes and the round handle turns. With a piece selected, arrow keys nudge it, and arrow keys on a handle resize or turn it. Delete removes it. Play short runs a little cartoon of this scene.</p>
+            <p class="sr-only" id="play-status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="watch" aria-labelledby="watch-heading">
+      <div class="wrap">
+        <p class="eyebrow">Watch</p>
+        <h2 id="watch-heading">Follow the channel</h2>
+        <p class="lede">New shorts show up regularly. Pick a place and stay with the cast.</p>
+        <ul class="watch-list">
+        <li>
+          <a href="https://www.youtube.com/@DesignedVisuals" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M23 12.2s0-3.2-.4-4.6c-.2-.9-.9-1.6-1.8-1.8C19.2 5.4 12 5.4 12 5.4s-7.2 0-8.8.4c-.9.2-1.6.9-1.8 1.8C1 9 1 12.2 1 12.2s0 3.2.4 4.6c.2.9.9 1.6 1.8 1.8 1.6.4 8.8.4 8.8.4s7.2 0 8.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.4.4-4.6.4-4.6zM9.8 15.5v-6.6l6.2 3.3-6.2 3.3z"/></svg>
+            <span><strong>YouTube</strong><small>@DesignedVisuals<span class="sr-only"> (opens in a new tab)</span></small></span>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.instagram.com/designedvisualsig/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="0.9" fill="currentColor" stroke="none"/></svg>
+            <span><strong>Instagram</strong><small>@designedvisualsig<span class="sr-only"> (opens in a new tab)</span></small></span>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.facebook.com/profile.php?id=61597507914465" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M14.2 8.6h2.6V5.5h-2.6c-2.3 0-3.8 1.6-3.8 4.1v1.8H8.2v3.1h2.2V21h3.2v-6.5h2.5l.4-3.1h-2.9V9.8c0-.7.3-1.2 1.6-1.2z"/></svg>
+            <span><strong>Facebook</strong><small>Designed Visuals<span class="sr-only"> (opens in a new tab)</span></small></span>
+          </a>
+        </li>
+        </ul>
+      </div>
+    </section>
+    <section class="band" id="suggest" aria-labelledby="suggest-heading">
+      <div class="wrap suggest-grid">
+        <div>
+          <p class="eyebrow">Suggest</p>
+          <h2 id="suggest-heading">Suggest a video</h2>
+          <p class="lede">A scene, a character, or a terrible pun. Name and email are optional. The idea is the part that matters.</p>
+        </div>
+        <div>
+          <form id="idea-form" action="https://formsubmit.co/designedvisualsteam@gmail.com" method="POST">
+            <input type="hidden" name="_subject" value="Video idea for Designed Visuals">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_captcha" value="false">
+            <div class="hp" aria-hidden="true">
+              <label for="company">Company</label>
+              <input id="company" type="text" name="_honey" tabindex="-1" autocomplete="off">
+            </div>
+            <label class="field">
+              <span>Name <span class="optional">optional</span></span>
+              <input id="name" name="name" type="text" maxlength="80" autocomplete="name">
+            </label>
+            <label class="field">
+              <span>Email <span class="optional">optional</span></span>
+              <input id="email" name="email" type="email" maxlength="120" autocomplete="email" inputmode="email">
+            </label>
+            <label class="field">
+              <span>Idea</span>
+              <textarea id="idea" name="idea" maxlength="2000" required aria-required="true" aria-describedby="form-error"></textarea>
+            </label>
+            <p class="form-note">This sends the idea to <a href="mailto:designedvisualsteam@gmail.com">designedvisualsteam@gmail.com</a>.</p>
+            <p class="form-error" id="form-error" hidden role="alert" aria-live="assertive"></p>
+            <button type="submit">Send the idea</button>
+          </form>
+          <svg class="plane" id="paper-plane" viewBox="0 0 80 48" aria-hidden="true" hidden><path d="M2 24 L78 4 L48 44 L36 26 Z" fill="#fff" stroke="#000" stroke-width="3"/><path d="M36 26 L78 4 L44 24" fill="none" stroke="#000" stroke-width="2"/></svg>
+          <p class="thanks" id="thanks" hidden tabindex="-1">Thanks. The idea is on its way.</p>
+        </div>
+      </div>
+    </section>
+    <section class="band" id="faq" aria-labelledby="faq-heading">
+      <div class="wrap">
+        <p class="eyebrow">About</p>
+        <h2 id="faq-heading">Questions</h2>
+        <div class="faq">
+          <details>
+            <summary>What does Designed Visuals make?</summary>
+            <p>Short animated cartoon videos. Bold ink outlines, a small cast, and a new place for them to stand.</p>
+          </details>
+          <details>
+            <summary>Where can I watch?</summary>
+            <p>On <a href="https://www.youtube.com/@DesignedVisuals">YouTube</a>, <a href="https://www.instagram.com/designedvisualsig/">Instagram</a>, and <a href="https://www.facebook.com/profile.php?id=61597507914465">Facebook</a>. The same links are in the Watch section.</p>
+          </details>
+          <details>
+            <summary>How often do new videos drop?</summary>
+            <p>Regularly. Follow the channel and the next short shows up in the usual places.</p>
+          </details>
+          <details>
+            <summary>Can I build a scene?</summary>
+            <p>Yes. The playground on this page drops the cast onto a landscape. Add a line, download the picture, or send it down to the suggestion box.</p>
+          </details>
+          <details>
+            <summary>How do I suggest an idea?</summary>
+            <p>Use the suggestion box on this page. A name and an email are optional. The idea is the part that matters, and the channel reads what comes in.</p>
+          </details>
+          <details>
+            <summary>How do I reach you about business?</summary>
+            <p>Email <a href="mailto:designedvisualsteam@gmail.com">designedvisualsteam@gmail.com</a>.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <a class="brand" href="index.html"><picture>
+        <source srcset="assets/logo.webp" type="image/webp">
+        <img src="assets/logo.png" alt="Designed Visuals" width="863" height="591">
+      </picture></a>
+      <ul class="social">
+        <li><a href="https://www.youtube.com/@DesignedVisuals"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M23 12.2s0-3.2-.4-4.6c-.2-.9-.9-1.6-1.8-1.8C19.2 5.4 12 5.4 12 5.4s-7.2 0-8.8.4c-.9.2-1.6.9-1.8 1.8C1 9 1 12.2 1 12.2s0 3.2.4 4.6c.2.9.9 1.6 1.8 1.8 1.6.4 8.8.4 8.8.4s7.2 0 8.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.4.4-4.6.4-4.6zM9.8 15.5v-6.6l6.2 3.3-6.2 3.3z"/></svg><span>YouTube</span></a></li>
+        <li><a href="https://www.instagram.com/designedvisualsig/"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="0.9" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a></li>
+        <li><a href="https://www.facebook.com/profile.php?id=61597507914465"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M14.2 8.6h2.6V5.5h-2.6c-2.3 0-3.8 1.6-3.8 4.1v1.8H8.2v3.1h2.2V21h3.2v-6.5h2.5l.4-3.1h-2.9V9.8c0-.7.3-1.2 1.6-1.2z"/></svg><span>Facebook</span></a></li>
+      </ul>
+      <nav aria-label="Policies">
+        <ul class="footer-links">
+          <li><a href="privacy.html">Privacy</a></li>
+          <li><a href="terms.html">Terms</a></li>
+          <li><a href="data-deletion.html">Data deletion</a></li>
+          <li><a href="accessibility.html">Accessibility</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap">
+      <ul class="legal-links">
+        <li><a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a></li>
+        <li><a href="https://policies.google.com/privacy">Google Privacy Policy</a></li>
+        <li><a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a></li>
+      </ul>
+      <p class="copy">© Designed Visuals</p>
     </div>
   </footer>
+  <dialog id="character-dialog" aria-labelledby="dialog-name">
+    <div class="dialog-bar">
+      <button type="button" class="dialog-close">Close</button>
+    </div>
+    <div class="dialog-body">
+      <figure class="dialog-figure">
+        <img id="dialog-figure" alt="" width="600" height="800">
+      </figure>
+      <div class="dialog-copy">
+        <p class="kicker" id="dialog-place"></p>
+        <h2 id="dialog-name"></h2>
+        <p class="action" id="dialog-action"></p>
+        <p class="bio" id="dialog-bio"></p>
+      </div>
+    </div>
+  </dialog>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Designed Visuals",
+    "url": "https://antevy.github.io/designedvisuals/",
+    "logo": "https://antevy.github.io/designedvisuals/assets/apple-touch-icon.png",
+    "email": "designedvisualsteam@gmail.com",
+    "sameAs": ["https://www.youtube.com/@DesignedVisuals", "https://www.instagram.com/designedvisualsig/", "https://www.facebook.com/profile.php?id=61597507914465"]
+  }
+  </script>
+  <div id="theater" class="theater" hidden role="dialog" aria-modal="true" aria-label="Cartoon player">
+    <div class="theater-stage" id="theater-stage">
+      <div class="theater-sky" id="theater-sky"></div>
+      <div class="theater-world" id="theater-world"></div>
+      <div class="th-card th-title" id="th-title-card">
+        <img src="assets/logo.webp" alt="Designed Visuals" width="863" height="591">
+        <p>A Designed Visuals Short</p>
+        <h3 id="th-episode"></h3>
+      </div>
+      <div class="th-card th-end" id="th-end-card" hidden>
+        <p class="th-end-word">The End</p>
+        <img src="assets/logo.webp" alt="" width="863" height="591">
+        <p>Make your own at Designed Visuals</p>
+      </div>
+    </div>
+    <div class="theater-bar">
+      <button type="button" id="th-play">Pause</button>
+      <button type="button" id="th-replay">Replay</button>
+      <button type="button" id="th-shuffle">Shuffle story</button>
+      <button type="button" id="th-full">Fullscreen</button>
+      <button type="button" id="th-video">Download video</button>
+      <button type="button" id="th-send">Send this as an idea</button>
+      <button type="button" id="th-close">Close</button>
+      <label class="th-seek" for="th-seek">Time
+        <input id="th-seek" type="range" min="0" max="1000" value="0" aria-valuemin="0" aria-valuemax="1000" aria-label="Playback time">
+      </label>
+    </div>
+    <div class="storyboard" id="storyboard" hidden></div>
+    <p class="sr-only" id="th-live" aria-live="polite"></p>
+  </div>
+  <script src="main.js"></script>
+  <script src="play.js"></script>
+  <script src="short.js"></script>
+  <script src="gate.js"></script>
 </body>
 </html>
