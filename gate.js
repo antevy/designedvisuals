@@ -84,23 +84,27 @@
     ["angler", "The Angler"]
   ];
 
+  // Each letter is cut out on its own (assets/letters), so a letter can move
+  // without dragging pieces of its neighbours along.
   var LETTERS = [
-    { id: "D1", x: 14, y: 14, w: 136, h: 270 },
-    { id: "E1", x: 146, y: 14, w: 104, h: 270 },
-    { id: "S1", x: 246, y: 14, w: 104, h: 270 },
-    { id: "I1", x: 346, y: 14, w: 56, h: 270 },
-    { id: "G", x: 398, y: 14, w: 116, h: 270 },
-    { id: "N", x: 510, y: 14, w: 128, h: 270 },
-    { id: "E2", x: 634, y: 14, w: 98, h: 270 },
-    { id: "D2", x: 728, y: 14, w: 128, h: 270 },
-    { id: "V", x: 16, y: 288, w: 158, h: 292 },
-    { id: "I2", x: 170, y: 288, w: 68, h: 292 },
-    { id: "S2", x: 234, y: 288, w: 122, h: 292 },
-    { id: "U", x: 352, y: 288, w: 74, h: 292 },
-    { id: "A", x: 422, y: 288, w: 188, h: 292 },
-    { id: "L", x: 606, y: 288, w: 78, h: 292 },
-    { id: "S3", x: 680, y: 288, w: 168, h: 292 }
+    { id: "D1", x: 12, y: 8, w: 149, h: 286 },
+    { id: "E1", x: 146, y: 10, w: 111, h: 275 },
+    { id: "S1", x: 240, y: 8, w: 121, h: 277 },
+    { id: "I1", x: 347, y: 8, w: 69, h: 277 },
+    { id: "G", x: 400, y: 9, w: 126, h: 274 },
+    { id: "N", x: 513, y: 8, w: 133, h: 277 },
+    { id: "E2", x: 636, y: 13, w: 108, h: 272 },
+    { id: "D2", x: 729, y: 10, w: 128, h: 277 },
+    { id: "V", x: 14, y: 280, w: 169, h: 303 },
+    { id: "I2", x: 170, y: 281, w: 78, h: 299 },
+    { id: "S2", x: 236, y: 280, w: 136, h: 299 },
+    { id: "U", x: 356, y: 280, w: 144, h: 298 },
+    { id: "A", x: 476, y: 280, w: 159, h: 299 },
+    { id: "L", x: 611, y: 280, w: 126, h: 297 },
+    { id: "S3", x: 707, y: 280, w: 142, h: 300 }
   ];
+  // The padding around each cut-out (outline halo plus a few pixels).
+  var LETTER_PAD = 11;
 
   var POSE_BOOK = null;
   var shown = null;
@@ -270,6 +274,27 @@
     return best;
   }
 
+  // Top-row letters whose inked part sits under any of these x positions.
+  function lettersUnder(logo, xs) {
+    var hits = [];
+    var pad = (LETTER_PAD / LOGO_W) * logo.w;
+    LETTERS.forEach(function (L) {
+      if (L.y > LOGO_H * 0.3) return;
+      var b = uLetter(logo, L.id);
+      for (var i = 0; i < xs.length; i++) {
+        if (xs[i] >= b.x + pad && xs[i] <= b.x + b.w - pad) { hits.push(b); return; }
+      }
+    });
+    return hits;
+  }
+
+  // The letter on the near edge of the logo at height y (left or right side).
+  function edgeLetter(logo, side, y) {
+    var top = (y - logo.y) / logo.h < 0.49;
+    var id = side === "right" ? (top ? "D2" : "S3") : (top ? "D1" : "V");
+    return uLetter(logo, id);
+  }
+
   function sizeSpan(pose, logoH, frac, y0, y1) {
     var span = Math.max(0.25, y1 - y0);
     var imgH = (frac * logoH) / span;
@@ -289,6 +314,8 @@
     var letter = null;
     var rope = null;
     var yarns = [];
+    var extraLetters = [];
+    var pin = null;
     var hintText = "These letters make a good bench.";
     var extras = [];
 
@@ -307,7 +334,6 @@
       var edgeX = combo.side === "right" ? logo.x + logo.w : logo.x;
       fig.y = (logo.y + logo.h) - pose.footY * fig.h;
       fig.x = edgeX - ex * fig.w;
-      fig.x += (combo.side === "right" ? -1 : 1) * logo.w * 0.05;
       var cut = Math.min(70, Math.max(54, elbow.y * 100 + 8));
       clips = { wave: [0, 0, 100 - cut, 0], lower: [cut - 5, 0, 0, 0] };
       origin = { x: elbow.x * 100, y: elbow.y * 100 };
@@ -315,18 +341,22 @@
       entrance = "slide";
       fromX = combo.side === "right" ? "22%" : "-22%";
       var elbowY = fig.y + elbow.y * fig.h;
-      var rel = (elbowY - logo.y) / logo.h;
-      var lid = combo.side === "right" ? (rel < 0.52 ? "D2" : "S3") : (rel < 0.52 ? "D1" : "V");
-      var box = uLetter(logo, lid);
+      var box = edgeLetter(logo, combo.side, elbowY);
+      var inset = (LETTER_PAD / LOGO_W) * logo.w + logo.w * 0.012;
+      // Put the elbow right on the letter's outer edge.
+      var edgeAt = combo.side === "right" ? box.x + box.w - inset : box.x + inset;
+      fig.x = edgeAt - ex * fig.w;
       var pull = combo.side === "right" ? 1 : -1;
       letter = {
         box: box,
         anim: "press",
-        origin: combo.side === "right" ? "0% 50%" : "100% 50%",
+        // Tip from the bottom corner under the elbow; the letter then follows the elbow.
+        origin: combo.side === "right" ? "100% 100%" : "0% 100%",
         z: 5,
-        a0: (-3 * pull) + "deg",
-        a1: (-8 * pull) + "deg"
+        a0: (1 * pull) + "deg",
+        a1: (4 * pull) + "deg"
       };
+      pin = { follow: "letter", x: elbow.x, y: elbow.y };
       hintText = "Mind if I lean here?";
     } else if (sceneKind === "hang") {
       var grip = gripCenter(pose);
@@ -442,8 +472,14 @@
       motion = "sit";
       entrance = "drop";
       origin = { x: pose.seat.x * 100, y: pose.seat.y * 100 };
-      var bench = letterAt(logo, seatX, logo.y + logo.h * 0.18);
-      letter = { box: bench, anim: "squash", origin: "50% 0%", z: 4 };
+      var feetXs = pose.feet.map(function (f) { return fig.x + f.x * fig.w; });
+      var benches = lettersUnder(logo, feetXs.concat([seatX]));
+      if (!benches.length) benches = [letterAt(logo, seatX, logo.y + logo.h * 0.18)];
+      letter = { box: benches[0], anim: "squash", origin: "50% 100%", z: 4 };
+      extraLetters = benches.slice(1).map(function (b) {
+        return { box: b, anim: "squash", origin: "50% 100%", z: 4 };
+      });
+      pin = { follow: "fig", x: pose.seat.x, y: pose.sole || pose.footY };
       hintText = "These letters make a good bench.";
     } else if (sceneKind === "lasso") {
       placeSize(0.9, hatTop(pose), pose.footY);
@@ -469,34 +505,45 @@
       var clear = logo.x - logo.w * 0.02;
       if (loopRight > clear) fig.x -= loopRight - clear;
       // The rope runs from the raised hand and its loop catches the D.
+      // Both ends are tracked live, so the rope stays on the hand and the letter.
       rope = {
         x1: fig.x + hand.x * fig.w,
         y1: fig.y + hand.y * fig.h,
         x2: target.x + target.w * 0.5,
-        y2: target.y + target.h * 0.42
+        y2: target.y + target.h * 0.42,
+        hand: { x: hand.x, y: hand.y }
       };
       hintText = "Got the letter.";
     } else if (sceneKind === "fish") {
       placeSize(0.78, hatTop(pose), pose.footY);
       fig.y = (logo.y + logo.h * 0.92) - pose.footY * fig.h;
-      fig.x = logo.x - fig.w - logo.w * 0.04;
+      // The fish on the line bites the nearest letter, which then hangs off the hook.
+      var bite = { x: 0.975, y: 0.515 };
+      var biteY = fig.y + bite.y * fig.h;
+      var hooked = edgeLetter(logo, "left", biteY);
+      var biteX = hooked.x + (LETTER_PAD / LOGO_W) * logo.w + logo.w * 0.012;
+      fig.x = biteX - bite.x * fig.w;
       motion = "reel";
       entrance = "slide";
       fromX = "-12%";
       clips = { full: [0, 0, 0, 0] };
-      var hooked = uLetter(logo, "D1");
-      letter = { box: hooked, anim: "lift", origin: "50% 100%", z: 5 };
+      letter = { box: hooked, anim: "lift", origin: "0% 50%", z: 5 };
+      pin = { follow: "letter", x: bite.x, y: bite.y, inSlice: true };
       hintText = "The logo is biting.";
     } else if (sceneKind === "chop") {
       placeSize(0.78, hatTop(pose), pose.footY);
       fig.y = (logo.y + logo.h * 0.94) - pose.footY * fig.h;
-      fig.x = logo.x - fig.w - logo.w * 0.04;
+      // The axe blade rests on the letter's edge, so each swing lands on it.
+      var blade = { x: 0.945, y: 0.3 };
+      var bladeY = fig.y + blade.y * fig.h;
+      var mark = edgeLetter(logo, "left", bladeY);
+      var bladeX = mark.x + (LETTER_PAD / LOGO_W) * logo.w + logo.w * 0.006;
+      fig.x = bladeX - blade.x * fig.w;
       motion = "chop";
       entrance = "slide";
       fromX = "-10%";
       clips = { full: [0, 0, 0, 0] };
-      var mark = uLetter(logo, "D1");
-      letter = { box: mark, anim: "wobble", origin: "20% 70%", z: 4 };
+      letter = { box: mark, anim: "wobble", origin: "100% 100%", z: 4 };
       hintText = "This curve has to go.";
     } else {
       var frac = sceneKind === "knit" ? 0.76 : 0.8;
@@ -512,8 +559,14 @@
       motion = "sit";
       entrance = "drop";
       origin = { x: pose.seat.x * 100, y: pose.seat.y * 100 };
-      var under = letterAt(logo, seatX, logo.y + logo.h * 0.16);
-      letter = { box: under, anim: "squash", origin: "50% 0%", z: 4 };
+      var footXs = pose.feet.map(function (f) { return fig.x + f.x * fig.w; });
+      var unders = lettersUnder(logo, footXs.concat([seatX]));
+      if (!unders.length) unders = [letterAt(logo, seatX, logo.y + logo.h * 0.16)];
+      letter = { box: unders[0], anim: "squash", origin: "50% 100%", z: 4 };
+      extraLetters = unders.slice(1).map(function (b) {
+        return { box: b, anim: "squash", origin: "50% 100%", z: 4 };
+      });
+      pin = { follow: "fig", x: pose.seat.x, y: pose.sole || pose.footY };
       hintText = "These letters make a good bench.";
       if (sceneKind === "knit") {
         hintText = "Knitting with a view.";
@@ -609,7 +662,12 @@
         a1: letter.a1 || "-8deg",
         pull: letter.pull || "0%"
       } : null,
-      rope: rope ? { x1: mx(rope.x1), y1: my(rope.y1), x2: mx(rope.x2), y2: my(rope.y2) } : null,
+      extraLetters: extraLetters.map(function (bit) {
+        return { box: boxOf(bit.box), anim: bit.anim, origin: bit.origin, z: bit.z, a0: "0deg", a1: "0deg", pull: "0%" };
+      }),
+      pin: pin,
+      restFig: { x: mx(fig.x), y: my(fig.y), w: mw(fig.w), h: mh(fig.h) },
+      rope: rope ? { x1: mx(rope.x1), y1: my(rope.y1), x2: mx(rope.x2), y2: my(rope.y2), hand: rope.hand } : null,
       yarns: yarns.map(function (seg) {
         return { x1: mx(seg.x1), y1: my(seg.y1), x2: mx(seg.x2), y2: my(seg.y2) };
       }),
@@ -679,13 +737,13 @@
         slices.push('<div class="gate-slice motion-' + layout.motion + '" style="--ox:' + n(layout.origin.x) + '%;--oy:' + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
       }
       if (clips.body) {
-        slices.push('<div class="gate-slice motion-bob" style="' + clipStyle(clips.body) + '"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+        slices.push('<div class="gate-slice motion-bob" style="' + clipStyle(clips.body) + ";--ox:" + n(pose.seat.x * 100) + "%;--oy:" + n(pose.seat.y * 100) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
       }
       if (clips.wave) {
         slices.push('<div class="gate-slice motion-' + layout.motion + '" style="' + clipStyle(clips.wave) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
       }
       if (clips.legs) {
-        slices.push('<div class="gate-slice motion-kick" style="' + clipStyle(clips.legs) + ';--ox:' + n(pose.seat.x * 100) + '%;--oy:' + n(pose.seat.y * 100) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+        slices.push('<div class="gate-slice" style="' + clipStyle(clips.legs) + ';--ox:' + n(pose.seat.x * 100) + '%;--oy:' + n(pose.seat.y * 100) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
       }
       if (clips.lower && layout.motion !== "chop") {
         slices.push('<div class="gate-slice" style="' + clipStyle(clips.lower) + '"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
@@ -695,36 +753,71 @@
       }
     }
     if (!slices.length) return "";
+    if (layer === "front" && layout.pin && layout.pin.follow) {
+      var dot = '<i class="pin-dot" data-pin="fig" style="left:' + n(layout.pin.x * 100) + "%;top:" + n(layout.pin.y * 100) + '%"></i>';
+      if (layout.pin.inSlice && clips.full) {
+        slices[slices.length - 1] = slices[slices.length - 1].replace(/<\/div>$/, dot + "</div>");
+      } else {
+        slices.push(dot);
+      }
+    }
+    if (layer === "front" && layout.rope && layout.rope.hand && clips.full) {
+      var handDot = '<i class="pin-dot" data-rope="hand" style="left:' + n(layout.rope.hand.x * 100) + "%;top:" + n(layout.rope.hand.y * 100) + '%"></i>';
+      slices[slices.length - 1] = slices[slices.length - 1].replace(/<\/div>$/, handDot + "</div>");
+    }
     var hx = layout.fig.flip < 0 ? (1 - pose.head.x) : pose.head.x;
-    return '<div class="gate-fig gate-fig-' + layer + " " + enter + '" data-hx="' + hx + '" data-hy="' + pose.head.y + '" data-hr="' + pose.headRadius + '" data-fallback="' + pose.fallback + '" style="left:' + n(fig.x) + "%;top:" + n(fig.y) + "%;width:" + n(fig.w) + "%;height:" + n(fig.h) + "%;--from:" + layout.fromX + '"><div class="gate-motion' + pendulum + '" style="--flip:' + layout.fig.flip + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%">' + slices.join("") + "</div></div>";
+    return '<div class="gate-fig gate-fig-' + layer + " " + enter + '" data-hx="' + hx + '" data-hy="' + pose.head.y + '" data-hr="' + pose.headRadius + '" data-fallback="' + pose.fallback + '" style="left:' + n(fig.x) + "%;top:" + n(fig.y) + "%;width:" + n(fig.w) + "%;height:" + n(fig.h) + "%;--from:" + layout.fromX + '"><div class="gate-pin"><div class="gate-motion' + pendulum + '" style="--flip:' + layout.fig.flip + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%">' + slices.join("") + "</div></div></div>";
+  }
+
+  function letterPart(layout, bit, i) {
+    var b = bit.box;
+    var logo = layout.logo;
+    var vars = "--a0:" + bit.a0 + ";--a1:" + bit.a1 + ";--pull:" + bit.pull + ";";
+    var place = "left:" + n(b.x) + "%;top:" + n(b.y) + "%;width:" + n(b.w) + "%;height:" + n(b.h) + "%;";
+    var inner = "";
+    var hole = "";
+    var cut = b.id && b.id !== "band";
+    if (cut) {
+      var src = "assets/letters/" + b.id + ".png";
+      // A black copy of the letter hides the original, so nothing else is covered.
+      hole = '<img class="letter-hole" alt="" src="' + src + '" style="' + place + "z-index:" + (bit.z - 1) + '">';
+      inner = '<img class="letter-cut" alt="" src="' + src + '">';
+    } else {
+      var imgLeft = (logo.x - b.x) / b.w * 100;
+      var imgTop = (logo.y - b.y) / b.h * 100;
+      var imgW = logo.w / b.w * 100;
+      var imgH = logo.h / b.h * 100;
+      hole = '<div class="letter-mask" style="' + place + "z-index:" + (bit.z - 1) + '"></div>';
+      inner = '<div class="letter-clip"><img alt="" src="assets/logo.webp" style="left:' + n(imgLeft) + "%;top:" + n(imgTop) + "%;width:" + n(imgW) + "%;height:" + n(imgH) + '%"></div>';
+    }
+    var extra = "";
+    if (i === 0 && layout.pin && layout.pin.follow) {
+      var f = layout.fig;
+      var px = layout.fig.flip < 0 ? 1 - layout.pin.x : layout.pin.x;
+      var ax = (f.x + px * f.w - b.x) / b.w * 100;
+      var ay = (f.y + layout.pin.y * f.h - b.y) / b.h * 100;
+      extra += '<i class="pin-dot" data-pin="letter" style="left:' + n(ax) + "%;top:" + n(ay) + '%"></i>';
+    }
+    if (i === 0 && layout.rope) {
+      var lx = (layout.rope.x2 - b.x) / b.w * 100;
+      var ly = (layout.rope.y2 - b.y) / b.h * 100;
+      var loopH = Math.max(6, b.h * 0.72) / b.h * 100;
+      extra += '<span class="lasso-loop" style="left:' + n(lx) + "%;top:" + n(ly) + "%;height:" + n(loopH) + '%;aspect-ratio:1"><i></i></span>' +
+        '<i class="pin-dot" data-rope="loop" style="left:' + n(lx) + "%;top:" + n(ly) + '%"></i>';
+    }
+    return hole + '<div class="letter-spin react-' + bit.anim + (i === 0 ? " is-lead" : "") + '" style="' + place + "z-index:" + bit.z + ";transform-origin:" + bit.origin + ";" + vars + '">' + inner + extra + "</div>";
   }
 
   function letterHTML(layout) {
-    var bit = layout.letter;
-    if (!bit) return "";
-    var b = bit.box;
-    var logo = layout.logo;
-    var imgLeft = (logo.x - b.x) / b.w * 100;
-    var imgTop = (logo.y - b.y) / b.h * 100;
-    var imgW = logo.w / b.w * 100;
-    var imgH = logo.h / b.h * 100;
-    var vars = "--a0:" + bit.a0 + ";--a1:" + bit.a1 + ";--pull:" + bit.pull + ";";
-    return '<div class="letter-mask" style="left:' + n(b.x) + "%;top:" + n(b.y) + "%;width:" + n(b.w) + "%;height:" + n(b.h) + "%;z-index:" + (bit.z - 1) + '"></div>' +
-      '<div class="letter-spin react-' + bit.anim + '" style="left:' + n(b.x) + "%;top:" + n(b.y) + "%;width:" + n(b.w) + "%;height:" + n(b.h) + "%;z-index:" + bit.z + ";transform-origin:" + bit.origin + ";" + vars + '"><div class="letter-clip"><img alt="" src="assets/logo.webp" style="left:' + n(imgLeft) + "%;top:" + n(imgTop) + "%;width:" + n(imgW) + "%;height:" + n(imgH) + '%"></div></div>';
+    if (!layout.letter) return "";
+    var parts = [letterPart(layout, layout.letter, 0)];
+    (layout.extraLetters || []).forEach(function (bit, i) { parts.push(letterPart(layout, bit, i + 1)); });
+    return parts.join("");
   }
 
-  function ropeHTML(rope, letter) {
+  function ropeHTML(rope) {
     if (!rope) return "";
-    var loop = letter ? Math.max(6, letter.box.h * 0.72) : 8;
-    var ratio = STAGE;
-    if (stage) {
-      var box = stage.getBoundingClientRect();
-      if (box.height) ratio = box.width / box.height;
-    }
-    // Stop the rope at the near side of the loop so it doesn't cross the letter.
-    var g = lineGeom(rope.x1, rope.y1, rope.x2 - loop / ratio / 2, rope.y2);
-    return '<span class="lasso-line tug" style="left:' + n(g.x) + "%;top:" + n(g.y) + "%;width:" + n(g.len) + "%;--ang:" + n(g.ang) + 'deg"></span>' +
-      '<span class="lasso-loop" style="left:' + n(rope.x2) + "%;top:" + n(rope.y2) + "%;height:" + n(loop) + "%;width:" + n(loop / ratio) + '%"><i></i></span>';
+    return '<span class="lasso-line" data-rope="line"></span>';
   }
 
   function yarnHTML(yarns) {
@@ -744,7 +837,7 @@
     html.push('<img class="logo-lock" src="assets/logo.webp" alt="" style="left:' + n(layout.logo.x) + "%;top:" + n(layout.logo.y) + "%;width:" + n(layout.logo.w) + "%;height:" + n(layout.logo.h) + '%">');
     html.push(letterHTML(layout));
     html.push(actorHTML(pose, layout, "front"));
-    html.push(ropeHTML(layout.rope, layout.letter));
+    html.push(ropeHTML(layout.rope));
     html.push(yarnHTML(layout.yarns));
     scene.innerHTML = html.join("");
     var front = scene.querySelector(".gate-fig-front .gate-photo");
@@ -766,6 +859,73 @@
     if (nameEl) nameEl.textContent = combo.person.name + ". " + layout.hint + " Activate to enter.";
     if (gate) gate.classList.add("is-ready");
     window.requestAnimationFrame(placeHead);
+    startPin(layout);
+  }
+
+  // Keep the character and the letter touching while both animate.
+  // One of them follows: each frame it is nudged so its contact point
+  // sits exactly on the other's. The rope is redrawn between its two ends.
+  var pinRun = 0;
+  function startPin(layout) {
+    var run = ++pinRun;
+    var figDot = scene.querySelector('[data-pin="fig"]');
+    var letDot = scene.querySelector('[data-pin="letter"]');
+    var hand = scene.querySelector('[data-rope="hand"]');
+    var loop = scene.querySelector('[data-rope="loop"]');
+    var line = scene.querySelector('[data-rope="line"]');
+    var follow = layout.pin && layout.pin.follow;
+    var movers = follow === "fig" ? Array.prototype.slice.call(scene.querySelectorAll(".gate-pin")) :
+      (follow === "letter" ? [scene.querySelector(".letter-spin.is-lead")] : []);
+    var hasPin = figDot && letDot && movers.length && movers[0];
+    if (!hasPin && !(hand && loop && line)) return;
+    var off = { x: 0, y: 0 };
+    var settle = 0;
+    function centre(el) {
+      var r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    function tick() {
+      if (run !== pinRun || !scene.isConnected) return;
+      if (!root.classList.contains("is-gated")) return;
+      if (hasPin) {
+        var a = centre(figDot);
+        var b = centre(letDot);
+        var dx = follow === "fig" ? b.x - a.x : a.x - b.x;
+        var dy = follow === "fig" ? b.y - a.y : a.y - b.y;
+        // Ease in over the first frames so nothing jumps after the entrance.
+        var k = settle < 1 ? (settle += 0.12) : 1;
+        off.x += dx * Math.min(1, k);
+        off.y += dy * Math.min(1, k);
+        movers.forEach(function (el) { el.style.translate = off.x.toFixed(2) + "px " + off.y.toFixed(2) + "px"; });
+      }
+      if (hand && loop && line) {
+        var s0 = stage.getBoundingClientRect();
+        var h = centre(hand);
+        var l = centre(loop);
+        var ring = loop.parentNode.querySelector(".lasso-loop");
+        var rr = ring ? ring.getBoundingClientRect().width / 2 : 0;
+        var ddx = l.x - h.x;
+        var ddy = l.y - h.y;
+        var len = Math.max(0, Math.hypot(ddx, ddy) - rr);
+        line.style.left = (h.x - s0.left) + "px";
+        line.style.top = (h.y - s0.top) + "px";
+        line.style.width = len + "px";
+        line.style.rotate = Math.atan2(ddy, ddx) + "rad";
+      }
+      window.requestAnimationFrame(tick);
+    }
+    // Start once the character has finished arriving.
+    window.setTimeout(function () { window.requestAnimationFrame(tick); }, reduced ? 0 : 760);
+    if (hand && loop && line) window.requestAnimationFrame(function () {
+      if (run !== pinRun) return;
+      var s0 = stage.getBoundingClientRect();
+      var h = centre(hand);
+      var l = centre(loop);
+      line.style.left = (h.x - s0.left) + "px";
+      line.style.top = (h.y - s0.top) + "px";
+      line.style.width = Math.hypot(l.x - h.x, l.y - h.y) + "px";
+      line.style.rotate = Math.atan2(l.y - h.y, l.x - h.x) + "rad";
+    });
   }
 
   function placeHead() {
