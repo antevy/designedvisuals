@@ -43,6 +43,7 @@
         <ul>
           <li><a href="#journey">Journey</a></li>
           <li><a href="#characters">Cast</a></li>
+          <li><a href="#build">Build</a></li>
           <li><a href="#watch">Watch</a></li>
           <li><a href="#suggest">Suggest</a></li>
           <li><a href="#faq">FAQ</a></li>
@@ -51,6 +52,18 @@
       </nav>
     </div>
   </header>
+  <button type="button" class="dangle" id="dangle">
+    <span class="rope" aria-hidden="true"></span>
+    <span class="say" id="dangle-line">click me!</span>
+    <img src="assets/characters/rancher.svg" alt="" width="461" height="800">
+    <span class="sr-only">The Rancher is hanging on a rope. Activate to see what he does.</span>
+  </button>
+  <button type="button" class="buddy" id="buddy">
+    <span class="say" id="buddy-line">scroll down!</span>
+    <img src="assets/characters/kid.svg" alt="" width="595" height="800">
+    <span class="sr-only">Kite Kid is at the bottom of the screen, pointing the way down.</span>
+  </button>
+  <p class="sr-only" id="fun-live" aria-live="polite"></p>
   <main id="content">
     <header class="hero">
       <h1>
@@ -60,7 +73,7 @@
       </picture>
       </h1>
       <p class="tagline">Short animated cartoon videos.</p>
-      <p class="tagline-sub">Meet the cast. Watch the channel. Send the next idea.</p>
+      <p class="tagline-sub">Poke the cast. Build a scene. Send the next idea.</p>
       <a class="scroll-cue" href="#journey"><span>Scroll</span><i></i></a>
     </header>
     <section class="journey" id="journey" aria-label="A scroll through the channel">
@@ -576,6 +589,80 @@
         </ul>
       </div>
     </section>
+    <section class="band" id="build" aria-labelledby="build-heading">
+      <div class="wrap">
+        <p class="eyebrow">Playground</p>
+        <h2 id="build-heading">Build your own scene</h2>
+        <p class="lede">Pick a place, drop the cast in, and give them something to say. Feet snap to the ground. The pencil is yours.</p>
+        <div class="play">
+          <div class="play-tools">
+            <p class="play-label" id="land-label">Background</p>
+            <div class="play-lands" role="group" aria-labelledby="land-label">
+              <button type="button" class="land is-on" data-land="city" aria-pressed="true">Main Street</button>
+              <button type="button" class="land" data-land="farm" aria-pressed="false">Farm</button>
+              <button type="button" class="land" data-land="desert" aria-pressed="false">Canyon</button>
+              <button type="button" class="land" data-land="seaside" aria-pressed="false">Pier</button>
+              <button type="button" class="land" data-land="forest" aria-pressed="false">Pines</button>
+              <button type="button" class="land" data-land="night" aria-pressed="false">Night</button>
+            </div>
+            <p class="play-label" id="cast-tray-label">Cast</p>
+            <div class="play-tray" role="group" aria-labelledby="cast-tray-label" id="cast-tray"></div>
+            <p class="play-label" id="prop-label">Stickers</p>
+            <div class="play-tray" role="group" aria-labelledby="prop-label">
+              <button type="button" class="token token-prop" data-add="kite"><span class="token-draw kite" aria-hidden="true"></span><span>Kite</span></button>
+              <button type="button" class="token token-prop" data-add="balloon"><span class="token-draw balloon" aria-hidden="true"></span><span>Balloon</span></button>
+              <button type="button" class="token token-prop" data-add="rod"><span class="token-draw rod" aria-hidden="true"></span><span>Rod</span></button>
+              <button type="button" class="token token-prop" data-add="hat"><span class="token-draw hat" aria-hidden="true"></span><span>Hat</span></button>
+              <button type="button" class="token token-prop" data-add="sign"><span class="token-draw sign" aria-hidden="true"></span><span>Sign</span></button>
+              <button type="button" class="token token-prop" data-add="bubble"><span class="token-draw bubble" aria-hidden="true"></span><span>Bubble</span></button>
+              <button type="button" class="token token-prop token-secret" data-add="director" id="director-token" hidden><span class="token-draw director" aria-hidden="true"></span><span>Director</span></button>
+            </div>
+            <p class="play-label" id="sky-label">Weather</p>
+            <div class="play-lands" role="group" aria-labelledby="sky-label">
+              <button type="button" class="sky" data-sky="rain" aria-pressed="false">Rain</button>
+              <button type="button" class="sky" data-sky="snow" aria-pressed="false">Snow</button>
+              <button type="button" class="sky" data-sky="stars" aria-pressed="false">Stars</button>
+            </div>
+            <div class="play-actions">
+              <button type="button" id="play-random">Randomize</button>
+              <button type="button" id="play-clear">Clear</button>
+              <button type="button" id="play-talk">Make them talk</button>
+              <button type="button" id="play-run">Play scene</button>
+              <button type="button" id="play-save">Download PNG</button>
+              <button type="button" id="play-send">Send as a video idea</button>
+              <button type="button" id="play-snap" aria-pressed="true">Snap feet</button>
+            </div>
+            <div class="play-inspector" id="play-inspector">
+              <p id="play-selected">Tap someone in the scene to nudge them.</p>
+              <div class="play-actions">
+                <button type="button" data-act="flip">Flip</button>
+                <button type="button" data-act="forward">Forward</button>
+                <button type="button" data-act="back">Back</button>
+                <button type="button" data-act="delete">Delete</button>
+              </div>
+              <label class="play-range">Rotate
+                <input id="play-rotate" type="range" min="-180" max="180" value="0">
+              </label>
+              <label class="play-line-field" id="play-line-field" hidden>Words
+                <input id="play-line" type="text" maxlength="90" autocomplete="off">
+              </label>
+            </div>
+            <button type="button" class="staple" id="staple">A loose staple</button>
+          </div>
+          <div class="play-frame">
+            <div class="play-stage" id="play-stage" data-land="city" role="application" aria-label="Scene canvas. Add characters from the tray, then drag them.">
+              <div class="play-sky rain" hidden aria-hidden="true"></div>
+              <div class="play-sky snow" hidden aria-hidden="true"></div>
+              <div class="play-sky stars" hidden aria-hidden="true"></div>
+              <p class="play-empty" id="play-empty">The street is empty. Drop someone in.</p>
+            </div>
+            <p class="play-hint">Drag to move. The corner handle resizes, the round one turns. Arrows nudge a selected piece. Delete removes it.</p>
+            <p class="sr-only" id="play-status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="band" id="watch" aria-labelledby="watch-heading">
       <div class="wrap">
         <p class="eyebrow">Watch</p>
@@ -657,6 +744,10 @@
             <p>Regularly. Follow the channel and the next short shows up in the usual places.</p>
           </details>
           <details>
+            <summary>Can I build a scene?</summary>
+            <p>Yes. The playground on this page drops the cast onto a landscape. Add a line, download the picture, or send it down to the suggestion box.</p>
+          </details>
+          <details>
             <summary>How do I suggest an idea?</summary>
             <p>Use the suggestion box on this page. A name and an email are optional. The idea is the part that matters, and the channel reads what comes in.</p>
           </details>
@@ -724,5 +815,6 @@
   }
   </script>
   <script src="main.js"></script>
+  <script src="play.js"></script>
 </body>
 </html>
