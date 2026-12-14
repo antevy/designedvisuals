@@ -26,9 +26,29 @@
   <script>
     document.documentElement.classList.add("js");
     document.documentElement.style.setProperty("--vh", window.innerHeight + "px");
+    (function () {
+      var seen = false;
+      try { seen = sessionStorage.getItem("dv-gate") === "1"; } catch (err) { seen = true; }
+      if (!location.hash && !seen) document.documentElement.classList.add("is-gated");
+    })();
   </script>
 </head>
 <body class="home">
+  <div class="gate" id="gate">
+    <a class="gate-enter" href="#journey">Enter</a>
+    <div class="gate-cluster" id="gate-cluster">
+      <img class="gate-logo" src="assets/logo.webp" alt="" width="863" height="591">
+      <button type="button" class="gate-kid" id="gate-kid" aria-describedby="gate-hint">
+        <img src="assets/characters/kid.svg" alt="Kite Kid" width="595" height="800">
+        <span class="blink" aria-hidden="true"></span>
+        <span class="hmm" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="gate-hint" id="gate-hint">...what am I thinking?</span>
+      </button>
+      <span class="gate-cloud" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="ink" id="ink" hidden></div>
+  <canvas class="pencil" id="pencil" aria-hidden="true"></canvas>
   <a class="skip" href="#content">Skip to content</a>
   <header class="site-header">
     <div class="bar">
@@ -53,15 +73,18 @@
     </div>
   </header>
   <button type="button" class="dangle" id="dangle">
-    <span class="rope" aria-hidden="true"></span>
     <span class="say" id="dangle-line">click me!</span>
-    <img src="assets/characters/rancher.svg" alt="" width="461" height="800">
-    <span class="sr-only">The Rancher is hanging on a rope. Activate to see what he does.</span>
+    <span class="peek-crop">
+      <img src="assets/characters/rancher.svg" alt="" width="461" height="800">
+    </span>
+    <span class="sr-only">The Rancher is leaning in from the side. Activate to see what he does.</span>
   </button>
   <button type="button" class="buddy" id="buddy">
     <span class="say" id="buddy-line">scroll down!</span>
-    <img src="assets/characters/kid.svg" alt="" width="595" height="800">
-    <span class="sr-only">Kite Kid is at the bottom of the screen, pointing the way down.</span>
+    <span class="peek-crop">
+      <img src="assets/characters/kid.svg" alt="" width="595" height="800">
+    </span>
+    <span class="sr-only">Kite Kid is peeking up from the bottom of the screen.</span>
   </button>
   <p class="sr-only" id="fun-live" aria-live="polite"></p>
   <main id="content">
@@ -627,7 +650,7 @@
               <button type="button" id="play-random">Randomize</button>
               <button type="button" id="play-clear">Clear</button>
               <button type="button" id="play-talk">Make them talk</button>
-              <button type="button" id="play-run">Play scene</button>
+              <button type="button" id="play-run">Play short</button>
               <button type="button" id="play-save">Download PNG</button>
               <button type="button" id="play-send">Send as a video idea</button>
               <button type="button" id="play-snap" aria-pressed="true">Snap feet</button>
@@ -656,7 +679,9 @@
               <div class="play-sky stars" hidden aria-hidden="true"></div>
               <p class="play-empty" id="play-empty">The street is empty. Drop someone in.</p>
             </div>
-            <p class="play-hint">Drag to move. The corner handle resizes, the round one turns. Arrows nudge a selected piece. Delete removes it.</p>
+            <label class="play-line-field" for="episode-title">Episode title</label>
+            <input id="episode-title" type="text" maxlength="60" placeholder="Leave blank for a generated title" autocomplete="off">
+            <p class="play-hint">Drag to move. The corner handle resizes, the round one turns. Arrows nudge a selected piece. Delete removes it. Play short runs a little cartoon of this scene.</p>
             <p class="sr-only" id="play-status" aria-live="polite"></p>
           </div>
         </div>
@@ -722,6 +747,7 @@
             <p class="form-error" id="form-error" hidden role="alert"></p>
             <button type="submit">Send the idea</button>
           </form>
+          <svg class="plane" id="paper-plane" viewBox="0 0 80 48" aria-hidden="true" hidden><path d="M2 24 L78 4 L48 44 L36 26 Z" fill="#fff" stroke="#000" stroke-width="3"/><path d="M36 26 L78 4 L44 24" fill="none" stroke="#000" stroke-width="2"/></svg>
           <p class="thanks" id="thanks" hidden tabindex="-1">Thanks. The idea is on its way.</p>
         </div>
       </div>
@@ -814,7 +840,39 @@
     "sameAs": ["https://www.youtube.com/@DesignedVisuals", "https://www.instagram.com/designedvisualsig/", "https://www.facebook.com/profile.php?id=61597507914465"]
   }
   </script>
+  <div id="theater" class="theater" hidden>
+    <div class="theater-stage" id="theater-stage">
+      <div class="theater-sky" id="theater-sky"></div>
+      <div class="theater-world" id="theater-world"></div>
+      <div class="th-card th-title" id="th-title-card">
+        <img src="assets/logo.webp" alt="Designed Visuals" width="863" height="591">
+        <p>A Designed Visuals Short</p>
+        <h3 id="th-episode"></h3>
+      </div>
+      <div class="th-card th-end" id="th-end-card" hidden>
+        <p class="th-end-word">The End</p>
+        <img src="assets/logo.webp" alt="" width="863" height="591">
+        <p>Make your own at Designed Visuals</p>
+      </div>
+    </div>
+    <div class="theater-bar">
+      <button type="button" id="th-play">Pause</button>
+      <button type="button" id="th-replay">Replay</button>
+      <button type="button" id="th-shuffle">Shuffle story</button>
+      <button type="button" id="th-full">Fullscreen</button>
+      <button type="button" id="th-video">Download video</button>
+      <button type="button" id="th-send">Send this as an idea</button>
+      <button type="button" id="th-close">Close</button>
+      <label class="th-seek">Time
+        <input id="th-seek" type="range" min="0" max="1000" value="0">
+      </label>
+    </div>
+    <div class="storyboard" id="storyboard" hidden></div>
+    <p class="sr-only" id="th-live" aria-live="polite"></p>
+  </div>
   <script src="main.js"></script>
   <script src="play.js"></script>
+  <script src="short.js"></script>
+  <script src="gate.js"></script>
 </body>
 </html>

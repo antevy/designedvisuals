@@ -34,7 +34,6 @@
   }
 
   var journey = document.getElementById("journey");
-  if (journey) initJourney(journey);
   initDialog();
   initForm();
 
@@ -60,6 +59,102 @@
   var announcer = document.getElementById("scene-announcer");
   var bar = document.getElementById("scene-progress");
   var lastAnnounced = "";
+  var lastWipe = "";
+  var wipeEl = null;
+
+  var WIPES = {
+    "city>farm": "truck",
+    "farm>desert": "kite",
+    "desert>seaside": "lasso",
+    "seaside>forest": "reel",
+    "forest>night": "chop"
+  };
+  var WIPE_LABEL = {
+    truck: "A truck drives across and wipes into the next scene.",
+    kite: "Kite Kid is pulled across, and Grandma Purl floats up on a balloon.",
+    lasso: "The Rancher's rope yanks the next scene in.",
+    reel: "The Angler reels the next scene in like a fish.",
+    chop: "The Lumberjack fells a tree, and the moon is hung for night."
+  };
+  var WIPE_HTML = {
+    truck: '<svg class="truck" viewBox="0 0 170 80" aria-hidden="true"><rect x="8" y="22" width="92" height="34" fill="#fff" stroke="#000" stroke-width="3"/><path d="M100 30 H132 L156 46 V56 H100 Z" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="38" cy="60" r="11" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="126" cy="60" r="11" fill="#fff" stroke="#000" stroke-width="3"/></svg>',
+    kite: '<svg class="kite-fly" viewBox="0 0 90 120" aria-hidden="true"><path d="M45 6 L84 48 L45 78 L6 48 Z" fill="#fff" stroke="#000" stroke-width="3"/><path d="M45 78 C34 96 58 108 36 118" fill="none" stroke="#000" stroke-width="3"/><circle cx="28" cy="108" r="7" fill="#fff" stroke="#000" stroke-width="3"/></svg><svg class="gram-float" viewBox="0 0 80 170" aria-hidden="true"><circle cx="40" cy="26" r="22" fill="#fff" stroke="#000" stroke-width="3"/><path d="M40 48 V86" stroke="#000" stroke-width="2"/><circle cx="40" cy="100" r="16" fill="#fff" stroke="#000" stroke-width="3"/><path d="M40 116 V150 M24 132 H56 M28 150 L40 128 L52 150" fill="none" stroke="#000" stroke-width="3"/></svg>',
+    lasso: '<svg class="lasso" viewBox="0 0 200 80" aria-hidden="true"><path d="M8 40 H70" fill="none" stroke="#000" stroke-width="3"/><ellipse cx="130" cy="40" rx="58" ry="28" fill="none" stroke="#000" stroke-width="3"/></svg>',
+    reel: '<span class="reel-line"></span><svg class="reel-fish" viewBox="0 0 90 40" aria-hidden="true"><ellipse cx="40" cy="20" rx="28" ry="14" fill="#fff" stroke="#000" stroke-width="3"/><path d="M68 20 L86 8 V32 Z" fill="#fff" stroke="#000" stroke-width="3"/></svg>',
+    chop: '<svg class="tree" viewBox="0 0 90 150" aria-hidden="true"><path d="M45 6 L82 78 H8 Z" fill="#fff" stroke="#000" stroke-width="3"/><rect x="38" y="78" width="14" height="62" fill="#fff" stroke="#000" stroke-width="3"/></svg><span class="moon"></span>'
+  };
+
+  if (journey) initJourney(journey);
+
+  function landId(scene) {
+    var bg = scene && scene.querySelector(".scene-bg");
+    var src = bg ? (bg.getAttribute("src") || "") : "";
+    if (src.indexOf("farm") !== -1) return "farm";
+    if (src.indexOf("city") !== -1) return "city";
+    if (src.indexOf("desert") !== -1) return "desert";
+    if (src.indexOf("seaside") !== -1) return "seaside";
+    if (src.indexOf("forest") !== -1) return "forest";
+    if (src.indexOf("night") !== -1) return "night";
+    return "";
+  }
+
+  function ensureWipe() {
+    if (wipeEl || !journey) return;
+    var stage = journey.querySelector(".stage");
+    if (!stage) return;
+    wipeEl = document.createElement("div");
+    wipeEl.className = "wipe";
+    wipeEl.id = "scene-wipe";
+    wipeEl.hidden = true;
+    wipeEl.setAttribute("aria-hidden", "true");
+    stage.appendChild(wipeEl);
+  }
+
+  function applyWipe(outScene, inScene, type, t) {
+    ensureWipe();
+    scenes.forEach(function (scene) {
+      scene.style.clipPath = "";
+      scene.style.transform = "";
+    });
+    if (!wipeEl) return;
+    if (!type || reduced) {
+      wipeEl.hidden = true;
+      if (!type) lastWipe = "";
+      return;
+    }
+    if (wipeEl.dataset.type !== type) {
+      wipeEl.dataset.type = type;
+      wipeEl.innerHTML = WIPE_HTML[type] || "";
+    }
+    wipeEl.hidden = false;
+    wipeEl.style.setProperty("--t", String(t));
+    if (type === "truck" && inScene) {
+      inScene.style.clipPath = "inset(0 " + ((1 - t) * 100).toFixed(2) + "% 0 0)";
+      if (outScene) outScene.style.setProperty("--fade", "1");
+      inScene.style.setProperty("--fade", "1");
+    } else if (type === "kite" && inScene) {
+      inScene.style.transform = "translateY(" + ((1 - t) * 28).toFixed(2) + "%)";
+      if (outScene) outScene.style.setProperty("--fade", "1");
+      inScene.style.setProperty("--fade", String(Math.min(1, 0.35 + t)));
+    } else if (type === "lasso" && inScene) {
+      inScene.style.transform = "translateX(" + ((1 - t) * 72).toFixed(2) + "%)";
+      if (outScene) outScene.style.setProperty("--fade", "1");
+      inScene.style.setProperty("--fade", "1");
+    } else if (type === "reel" && inScene) {
+      var scale = 0.28 + t * 0.72;
+      inScene.style.transform = "translate(" + ((1 - t) * 46).toFixed(2) + "%, " + ((1 - t) * -8).toFixed(2) + "%) scale(" + scale.toFixed(3) + ")";
+      inScene.style.transformOrigin = "80% 70%";
+      if (outScene) outScene.style.setProperty("--fade", "1");
+      inScene.style.setProperty("--fade", "1");
+    } else if (type === "chop") {
+      if (outScene) outScene.style.setProperty("--fade", String(1 - t * 0.85));
+      if (inScene) inScene.style.setProperty("--fade", String(Math.min(1, t + 0.05)));
+    }
+    if (type !== lastWipe && announcer) {
+      lastWipe = type;
+      announcer.textContent = WIPE_LABEL[type] || "";
+    }
+  }
 
   function initJourney(section) {
     scenes = visibleScenes();
@@ -160,7 +255,16 @@
       index = count - 1;
       local = 1;
     }
-    var fade = 0.14;
+    var nextScene = index < count - 1 ? scenes[index + 1] : null;
+    var fromLand = landId(scenes[index]);
+    var toLand = nextScene ? landId(nextScene) : "";
+    var landscapeChange = !reduced && fromLand && toLand && fromLand !== toLand && WIPES[fromLand + ">" + toLand];
+    var fade = landscapeChange ? 0.4 : 0.14;
+    var wipeT = 0;
+    if (landscapeChange) {
+      var started = (local - (1 - fade)) / fade;
+      if (started > 0) wipeT = Math.min(1, started);
+    }
     var dominant = index;
     var best = -1;
 
@@ -226,12 +330,18 @@
       bar.setAttribute("aria-valuenow", String(pct));
     }
 
-    if (announcer && current && inView) {
+    if (announcer && current && inView && !(landscapeChange && wipeT > 0)) {
       var text = current.getAttribute("data-announce") || "";
       if (text && text !== lastAnnounced) {
         lastAnnounced = text;
         announcer.textContent = text;
       }
+    }
+
+    if (landscapeChange && wipeT > 0) {
+      applyWipe(scenes[index], nextScene, WIPES[fromLand + ">" + toLand], wipeT);
+    } else {
+      applyWipe(null, null, "", 0);
     }
   }
 
@@ -327,9 +437,26 @@
         var success = result.body && (result.body.success === true || result.body.success === "true");
         var pending = /activat/i.test(message);
         if ((success && result.ok) || pending) {
-          form.hidden = true;
-          thanks.hidden = false;
-          thanks.focus();
+          var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var plane = document.getElementById("paper-plane");
+          function showThanks() {
+            form.classList.remove("is-folding");
+            form.hidden = true;
+            thanks.hidden = false;
+            thanks.focus();
+          }
+          if (reducedMotion || !plane) {
+            showThanks();
+            return;
+          }
+          form.classList.add("is-folding");
+          plane.hidden = false;
+          plane.classList.add("is-flying");
+          window.setTimeout(function () {
+            plane.classList.remove("is-flying");
+            plane.hidden = true;
+            showThanks();
+          }, 900);
           return;
         }
         throw new Error(message || "send failed");

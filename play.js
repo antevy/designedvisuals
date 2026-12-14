@@ -622,26 +622,13 @@
     window.setTimeout(function () { say(b, quip(b.dataset.id)); }, 700);
   });
 
-  var running = false;
   document.getElementById("play-run").addEventListener("click", function () {
-    if (running) return;
     if (!pieces().length) {
       announce("Add someone before the scene can play.");
       return;
     }
-    running = true;
-    stage.classList.add("is-playing");
-    var cast = pieces().filter(function (piece) {
-      return piece.dataset.kind === "character" || piece.dataset.kind === "secret";
-    });
-    cast.forEach(function (piece, index) {
-      window.setTimeout(function () { say(piece, quip(piece.dataset.id)); }, index * 600);
-    });
-    window.setTimeout(function () {
-      stage.classList.remove("is-playing");
-      running = false;
-    }, 3200);
-    announce("Action.");
+    if (window.dvPlayShort) window.dvPlayShort();
+    else announce("The short player is still loading.");
   });
 
   document.getElementById("play-send").addEventListener("click", function () {
