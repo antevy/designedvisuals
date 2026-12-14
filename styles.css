@@ -2147,6 +2147,152 @@ html.is-gated .gate {
   pointer-events: none;
 }
 
+.gate-fig {
+  position: absolute;
+  pointer-events: none;
+  animation-duration: 0.72s;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.2, 1.15, 0.32, 1);
+}
+
+.gate-fig-back { z-index: 2; }
+.gate-fig-front { z-index: 7; rotate: var(--glance, 0deg); transform-origin: 50% 28%; }
+
+.gate-motion {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--flip, 1));
+  transform-origin: var(--ox, 50%) var(--oy, 40%);
+}
+
+.gate-slice { position: absolute; inset: 0; }
+
+.gate-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  filter:
+    drop-shadow(1.5px 0 0 #fff)
+    drop-shadow(-1.5px 0 0 #fff)
+    drop-shadow(0 1.5px 0 #fff)
+    drop-shadow(0 -1.5px 0 #fff)
+    drop-shadow(1px 1px 0 #fff)
+    drop-shadow(-1px -1px 0 #fff)
+    drop-shadow(1px -1px 0 #fff)
+    drop-shadow(-1px 1px 0 #fff);
+}
+
+.enter-drop { animation-name: gate-drop; }
+.enter-slide { animation-name: gate-slide; }
+.enter-rise { animation-name: gate-rise; }
+
+.letter-mask {
+  position: absolute;
+  background: #000;
+  pointer-events: none;
+}
+
+.letter-spin {
+  position: absolute;
+  pointer-events: none;
+}
+
+.letter-clip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.letter-clip img {
+  position: absolute;
+  max-width: none;
+  display: block;
+}
+
+.lasso-line,
+.yarn-line {
+  position: absolute;
+  height: 4px;
+  margin-top: -2px;
+  background: #fff;
+  box-shadow: 0 0 0 2px #000;
+  border-radius: 99px;
+  transform-origin: 0 50%;
+  rotate: var(--ang);
+  pointer-events: none;
+}
+
+.lasso-line { z-index: 11; }
+.lasso-loop {
+  position: absolute;
+  z-index: 12;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px #000;
+  pointer-events: none;
+  animation: gate-spin 0.9s linear infinite;
+}
+
+.lasso-loop i {
+  position: absolute;
+  width: 22%;
+  height: 22%;
+  left: 39%;
+  top: -8%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px #000;
+}
+
+.yarn-pivot {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.gate-stage:not(.is-still) .motion-bob,
+.gate-stage:not(.is-still) .motion-sit { animation: gate-bob 2.7s ease-in-out infinite; }
+.gate-stage:not(.is-still) .motion-kick {
+  transform-origin: var(--ox) var(--oy);
+  animation: gate-kick 1.15s ease-in-out infinite;
+}
+.gate-stage:not(.is-still) .motion-lean {
+  transform-origin: var(--ox, 12%) var(--oy, 55%);
+  animation: gate-wave 1.7s ease-in-out infinite;
+}
+.gate-stage:not(.is-still) .motion-chop {
+  transform-origin: 30% 72%;
+  animation: gate-chop 0.86s ease-in-out infinite;
+}
+.gate-stage:not(.is-still) .motion-hang {
+  transform-origin: var(--ox) var(--oy);
+  animation: gate-swing 2.15s ease-in-out 0.62s infinite;
+}
+.gate-stage:not(.is-still) .motion-reel {
+  transform-origin: 28% 84%;
+  animation: gate-reel 2.2s ease-in-out infinite;
+}
+.gate-stage:not(.is-still) .react-squash { animation: gate-squash 2.4s ease-in-out 0.4s infinite both; }
+.gate-stage:not(.is-still) .react-press { animation: gate-press 2.3s ease-in-out 0.35s infinite both; }
+.gate-stage:not(.is-still) .react-yank { animation: gate-yank 1.45s ease-in-out 0.4s infinite both; }
+.gate-stage:not(.is-still) .react-lift { animation: gate-lift 2.2s ease-in-out 0.35s infinite both; }
+.gate-stage:not(.is-still) .react-wobble { animation: gate-wobble 0.86s ease-in-out infinite; }
+.gate-stage:not(.is-still) .react-drape { animation: gate-drape 2.6s ease-in-out infinite both; }
+.gate-stage:not(.is-still) .tug { animation: gate-tug 1.45s ease-in-out infinite; }
+.gate-stage:not(.is-still) .yarn-sway { animation: gate-yarn 2.5s ease-in-out infinite; }
+
+.gate-stage.is-still .react-squash { transform: scaleY(0.96); }
+.gate-stage.is-still .react-press,
+.gate-stage.is-still .react-yank,
+.gate-stage.is-still .react-drape { transform: rotate(var(--a0, -3deg)); }
+
 .slot {
   position: absolute;
   transform-origin: 50% 60%;
@@ -2624,10 +2770,100 @@ html.is-gated .gate {
 .gate-stage.is-still .line,
 .gate-stage.is-still .ticket,
 .gate-stage.is-still .coin,
-.gate-stage.is-still .needle { animation: none !important; }
+.gate-stage.is-still .needle,
+.gate-stage.is-still .gate-fig,
+.gate-stage.is-still .gate-slice,
+.gate-stage.is-still .letter-spin,
+.gate-stage.is-still .lasso-loop,
+.gate-stage.is-still .lasso-line,
+.gate-stage.is-still .yarn-pivot { animation: none !important; }
+
+@keyframes gate-drop {
+  0% { translate: 0 -34%; }
+  68% { translate: 0 2.5%; }
+  100% { translate: 0 0; }
+}
+@keyframes gate-slide {
+  0% { translate: var(--from, -20%) 0; }
+  100% { translate: 0 0; }
+}
+@keyframes gate-rise {
+  0% { translate: 0 28%; }
+  100% { translate: 0 0; }
+}
+@keyframes gate-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -1.7%; }
+}
+@keyframes gate-kick {
+  0%, 100% { transform: rotate(5deg); }
+  50% { transform: rotate(-6deg); }
+}
+@keyframes gate-wave {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(7deg); }
+  48% { transform: rotate(1deg); }
+  70% { transform: rotate(5deg); }
+}
+@keyframes gate-chop {
+  0%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(-11deg); }
+  42% { transform: rotate(6deg); }
+}
+@keyframes gate-swing {
+  0%, 100% { transform: rotate(-4.5deg); }
+  50% { transform: rotate(4.5deg); }
+}
+@keyframes gate-reel {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  40% { translate: 0 1%; rotate: -1.5deg; }
+  72% { translate: -0.5% -0.8%; rotate: 1deg; }
+}
+@keyframes gate-squash {
+  0%, 100% { transform: scaleY(0.97); }
+  40% { transform: scaleY(0.9) translateY(1.4%); }
+}
+@keyframes gate-press {
+  0%, 100% { transform: rotate(var(--a0, -3deg)); }
+  45% { transform: rotate(var(--a1, -8deg)); }
+}
+@keyframes gate-yank {
+  0%, 100% { transform: rotate(var(--a0, -3deg)) translateX(0); }
+  38% { transform: rotate(var(--a1, -12deg)) translateX(var(--pull, -2%)); }
+}
+@keyframes gate-lift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  48% { transform: translateY(-9%) rotate(-4deg); }
+}
+@keyframes gate-wobble {
+  0%, 100% { transform: rotate(-2deg); }
+  28% { transform: rotate(8deg); }
+  52% { transform: rotate(-7deg); }
+  74% { transform: rotate(4deg); }
+}
+@keyframes gate-drape {
+  0%, 100% { transform: rotate(var(--a0, -2deg)); }
+  50% { transform: rotate(var(--a1, 4deg)); }
+}
+@keyframes gate-tug {
+  0%, 100% { scale: 1 1; }
+  38% { scale: 0.78 1; }
+}
+@keyframes gate-spin { to { rotate: 1turn; } }
+@keyframes gate-yarn {
+  0%, 100% { rotate: -5deg; }
+  50% { rotate: 7deg; }
+}
 
 @media (max-width: 760px) {
   .gate-cluster { width: min(94vw, calc(70vh * 1.5)); }
+  .gate-photo {
+    filter:
+      drop-shadow(1px 0 0 #fff)
+      drop-shadow(-1px 0 0 #fff)
+      drop-shadow(0 1px 0 #fff)
+      drop-shadow(0 -1px 0 #fff);
+  }
   .fig {
     filter:
       drop-shadow(3px 0 0 #000)

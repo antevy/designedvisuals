@@ -12,6 +12,13 @@
   var header = document.querySelector(".site-header");
   var main = document.getElementById("content");
   var busy = false;
+  var STAGE = 1.5;
+  var LOGO_W = 863;
+  var LOGO_H = 591;
+
+  try {
+    if (new URLSearchParams(location.search).get("scene")) root.classList.add("is-gated");
+  } catch (err) { /* old browsers */ }
 
   function remember() {
     try { sessionStorage.setItem("dv-gate", "1"); } catch (err) { /* private mode */ }
@@ -24,10 +31,19 @@
 
   function finishGate() {
     root.classList.remove("is-gated");
+    root.style.overflow = "";
+    root.style.scrollBehavior = "";
     if (gate) gate.classList.remove("is-zoom", "is-reveal");
     setInert(false);
     remember();
     busy = false;
+  }
+
+  function scrollToJourney(journey) {
+    if (!journey) return;
+    root.style.overflow = "auto";
+    root.style.scrollBehavior = "auto";
+    document.scrollingElement.scrollTop = journey.offsetTop;
   }
 
   function enterSite(zoom) {
@@ -37,14 +53,14 @@
     if (!zoom || reduced) {
       if (gate) gate.classList.add("is-reveal");
       window.setTimeout(function () {
-        if (journey) window.scrollTo(0, journey.offsetTop);
+        scrollToJourney(journey);
         finishGate();
       }, reduced ? 280 : 360);
       return;
     }
     gate.classList.add("is-zoom");
     window.setTimeout(function () {
-      if (journey) window.scrollTo(0, journey.offsetTop);
+      scrollToJourney(journey);
       gate.classList.add("is-reveal");
     }, 1150);
     window.setTimeout(finishGate, 1600);
@@ -80,69 +96,32 @@
     { id: "L", x: 606, y: 288, w: 78, h: 292 },
     { id: "S3", x: 680, y: 288, w: 168, h: 292 }
   ];
-  var WORD = { x: 18, y: 40, w: 64, h: 50 };
-  var TOP = { D1: 1, E1: 1, S1: 1, I1: 1, G: 1, N: 1, E2: 1, D2: 1 };
-  var BOX = {};
-  LETTERS.forEach(function (L) {
-    var left = WORD.x + (L.x / 863) * WORD.w;
-    var top = WORD.y + (L.y / 591) * WORD.h;
-    var width = (L.w / 863) * WORD.w;
-    var height = (L.h / 591) * WORD.h;
-    BOX[L.id] = { left: left, top: top, w: width, h: height, cx: left + width / 2, cy: top + height / 2, right: left + width, bottom: top + height };
-  });
 
-  function n(v) { return Math.round(v * 10) / 10; }
-
-  var ASPECT = {
-    angler: 1.208, baker: 0.758, banker: 0.916, cop: 0.644, grandma: 0.907,
-    inventor: 0.601, kid: 0.744, lumberjack: 0.654, rancher: 0.576, shopkeeper: 1.021
-  };
-  var STAGE = 1.5;
-  var POSE_KIND = {
-    sit: "sit", coins: "sit",
-    hang: "hang", climb: "hang",
-    coffee: "lean", paint: "lean", ticket: "lean", wrench: "lean", sweep: "lean", frost: "lean",
-    lasso: "sit_activity", fish: "sit_activity", saw: "sit_activity", knit: "sit_activity", kite: "sit_activity"
-  };
   var POSE_BOOK = null;
+  var shown = null;
 
-  var ACTS = {
-    sit: { hint: "These letters make a good bench.", letter: "G", mode: "perch", pose: { G: "scaleY(0.97)" }, origin: { G: "50% 0" } },
-    hang: { hint: "Don't look down.", letter: "N", mode: "perch" },
-    coffee: { hint: "The D owes me a cup.", letter: "D1", mode: "beside-left", pose: { D1: "rotate(-3deg)" }, origin: { D1: "80% 100%" } },
-    climb: { hint: "Almost at the S.", letter: "D2", mode: "beside-right" },
-    paint: { hint: "This curve needs another coat.", letter: "S1", mode: "beside-left" },
-    lasso: { hint: "Got the letter.", letter: "D1", mode: "beside-left", pose: { D1: "rotate(-3deg)" }, origin: { D1: "30% 20%" } },
-    fish: { hint: "The logo is biting.", letter: "D2", mode: "perch-right" },
-    saw: { hint: "This curve has to go.", letter: "N", mode: "perch" },
-    frost: { hint: "A little icing on the V.", letter: "V", mode: "perch" },
-    ticket: { hint: "The logo is double parked.", letter: "E1", mode: "beside-left" },
-    coins: { hint: "One, two, three letters.", letter: "N", mode: "perch", pose: { N: "scaleY(0.97)" }, origin: { N: "50% 0" } },
-    wrench: { hint: "The G is loose.", letter: "G", mode: "beside-right", pose: { G: "rotate(2deg)" }, origin: { G: "50% 80%" } },
-    knit: { hint: "A scarf for the E.", letter: "D1", mode: "perch-right" },
-    kite: { hint: "Tied on. Now we wait.", letter: "I1", mode: "beside-right", pose: { I1: "rotate(2deg)" }, origin: { I1: "50% 0" } },
-    sweep: { hint: "Dust on the baseline.", letter: "V", mode: "beside-left" }
-  };
-
-  function logoSpan() {
-    var top = WORD.y + (14 / 591) * WORD.h;
-    var bot = WORD.y + (580 / 591) * WORD.h;
-    return { top: top, bottom: bot, h: bot - top };
+  function personById(id) {
+    for (var i = 0; i < CAST.length; i++) {
+      if (CAST[i][0] === id) return { id: CAST[i][0], name: CAST[i][1] };
+    }
+    return null;
   }
+
+  function n(v) { return Math.round(v * 100) / 100; }
 
   function asPoint(value) {
     if (!value) return null;
-    if (Array.isArray(value)) {
-      if (typeof value[0] === "number") return { x: +value[0], y: +value[1], r: value[2] };
-      return null;
-    }
-    if (typeof value.x === "number") return { x: value.x, y: value.y, r: value.r || value.radius };
+    if (typeof value.x === "number") return { x: +value.x, y: +value.y };
+    if (Array.isArray(value) && typeof value[0] === "number") return { x: +value[0], y: +value[1] };
     return null;
   }
 
   function asList(value) {
     if (!value) return [];
-    if (Array.isArray(value) && typeof value[0] === "number") return [asPoint(value)];
+    if (Array.isArray(value) && typeof value[0] === "number") {
+      var one = asPoint(value);
+      return one ? [one] : [];
+    }
     if (!Array.isArray(value)) return [];
     var out = [];
     value.forEach(function (item) {
@@ -152,191 +131,514 @@
     return out;
   }
 
-  function poseSrc(raw) {
-    var file = raw.file || raw.src || raw.image;
+  function poseSrc(file) {
     if (!file) return "";
-    if (file.indexOf("assets/") === 0) return file;
+    if (file.indexOf("assets/") === 0 || file.indexOf("/") === 0) return file;
     return "assets/poses/" + file.replace(/^\/+/, "");
   }
 
-  function readPose(raw) {
+  function readPose(raw, who) {
     var points = raw.points || raw;
-    var head = asPoint(points.head || points.headCenter);
-    var seat = asPoint(points.seat);
+    var size = raw.size || [800, 1000];
+    var headPt = asPoint(points.head) || { x: 0.5, y: 0.25 };
     var feet = asList(points.feet);
-    var footY = feet.length ? Math.max.apply(null, feet.map(function (p) { return p.y; })) : 0.96;
+    var hands = asList(points.hands);
+    var grips = asList(points.grips);
+    var footY = feet.length ? Math.max.apply(null, feet.map(function (p) { return p.y; })) : 0.98;
+    var file = poseSrc(raw.file || raw.src || "");
     return {
-      file: poseSrc(raw),
-      aspect: raw.aspect || (raw.width && raw.height ? raw.width / raw.height : null),
-      seat: seat || { x: 0.5, y: 0.62 },
-      head: head || { x: 0.5, y: 0.18 },
-      headRadius: +(points.headRadius || (head && head.r) || 0.12),
+      file: file || ("assets/characters/" + who + ".svg"),
+      fallback: poseSrc(raw.svg) || ("assets/characters/" + who + ".svg"),
+      w: size[0],
+      h: size[1],
+      aspect: size[0] / size[1],
+      seat: asPoint(points.seat) || { x: 0.5, y: 0.84 },
+      head: headPt,
+      headRadius: +(points.headRadius || 0.22),
+      hands: hands,
+      feet: feet,
+      elbows: asList(points.elbows),
+      leanElbow: asPoint(points.leanElbow),
+      grips: grips.length ? grips : hands,
       footY: footY
     };
   }
 
-  function findPose(character, actId) {
-    if (!POSE_BOOK) return null;
-    var kind = POSE_KIND[actId] || actId;
-    var list = POSE_BOOK.poses || (Array.isArray(POSE_BOOK) ? POSE_BOOK : null);
-    var loose = null;
+  function findPose(who, kind) {
+    var list = POSE_BOOK && (POSE_BOOK.poses || (Array.isArray(POSE_BOOK) ? POSE_BOOK : null));
+    var found = null;
     if (list) {
       for (var i = 0; i < list.length; i++) {
         var item = list[i];
-        if (item.character !== character) continue;
-        var name = item.pose || item.activity || item.kind;
-        if (name === actId) return readPose(item);
-        if (name === kind) loose = loose || item;
+        var id = item.id || item.character || item.rigId;
+        if (id !== who) continue;
+        if ((item.pose || item.kind) === kind) return readPose(item, who);
       }
     }
-    var owned = POSE_BOOK.characters && POSE_BOOK.characters[character];
-    if (owned) {
-      if (owned[actId]) return readPose(owned[actId]);
-      if (owned[kind]) return readPose(owned[kind]);
-    }
-    return loose ? readPose(loose) : null;
+    if (kind !== "sit") found = findPose(who, "sit");
+    if (found) return found;
+    return readPose({
+      file: "assets/characters/" + who + ".svg",
+      size: [560, 800],
+      points: {
+        seat: { x: 0.5, y: 0.84 },
+        head: { x: 0.5, y: 0.27 },
+        headRadius: 0.28,
+        hands: [{ x: 0.2, y: 0.5 }, { x: 0.8, y: 0.5 }],
+        feet: [{ x: 0.32, y: 0.98 }, { x: 0.68, y: 0.98 }],
+        elbows: [{ x: 0.12, y: 0.55 }, { x: 0.88, y: 0.55 }],
+        leanElbow: { x: 0.12, y: 0.55 },
+        grips: [{ x: 0.06, y: 0.26 }, { x: 0.94, y: 0.25 }]
+      }
+    }, who);
   }
 
-  function fxFor(id, act) {
-    var front = "";
-    if (act === "paint" && id === "S1") {
-      front = '<svg class="fx" viewBox="0 0 100 100"><path d="M40 8 C 55 22 30 36 48 52" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/></svg>';
-    }
-    if (act === "frost" && id === "V") {
-      front = '<svg class="fx" viewBox="0 0 100 40"><path d="M48 2 C 46 14 60 18 50 36" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg>';
-    }
-    if (act === "knit" && id === "E1") {
-      front = '<svg class="fx" viewBox="0 0 100 36"><path d="M4 8 H96" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M88 8 C 104 18 80 28 96 36" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/></svg>';
-    }
-    if (act === "ticket" && id === "E1") {
-      front = '<svg class="fx" viewBox="0 0 40 28" style="left:18%;top:22%;width:46%;height:22%"><rect x="2" y="3" width="36" height="22" rx="2" fill="#fff" stroke="#000" stroke-width="2"/><path d="M8 11 H32 M8 17 H20" stroke="#000" stroke-width="2"/></svg>';
-    }
-    if (act === "coffee" && id === "D1") {
-      front = '<svg class="fx" viewBox="0 0 32 26" style="left:58%;top:6%;width:34%;height:18%"><path d="M4 6 H22 V16 A7 7 0 0 1 4 16 Z" fill="#fff" stroke="#000" stroke-width="2"/><path d="M22 9 H27 A4 4 0 0 1 22 16" fill="none" stroke="#000" stroke-width="2"/></svg>';
-    }
-    if (act === "saw" && id === "D2") {
-      front = "";
-    }
-    return front;
+  function hatTop(pose) {
+    return Math.max(0.02, pose.head.y - pose.headRadius * pose.aspect);
   }
 
-  function layoutFigure(who, act, pose) {
-    var aspect = (pose && pose.aspect) || ASPECT[who] || 0.7;
-    var logo = logoSpan();
-    var letter = BOX[act.letter];
-    var seat = pose ? pose.seat : { x: 0.5, y: 0.9 };
-    var head = pose ? pose.head : { x: aspect > 0.85 ? 0.42 : 0.5, y: 0.16 };
-    var footY = pose ? pose.footY : 0.96;
-    var span = Math.max(0.5, footY - head.y);
-    var imgH = (0.9 * logo.h) / span;
-    var imgW = imgH * aspect / STAGE;
-    if (imgW > 70) {
-      var fit = 70 / imgW;
-      imgW *= fit;
-      imgH *= fit;
-    }
-    var left;
-    var top;
-    if (act.mode === "beside-left") {
-      left = letter.left - imgW * 0.8;
-      top = logo.top + (logo.h - imgH) * 0.42;
-    } else if (act.mode === "beside-right") {
-      left = letter.right - imgW * 0.22;
-      top = logo.top + (logo.h - imgH) * 0.42;
-    } else if (act.mode === "perch-right") {
-      var sx = letter.right - letter.w * 0.2;
-      var sy = letter.top + 0.8;
-      left = sx - seat.x * imgW;
-      top = sy - seat.y * imgH;
-    } else {
-      var py = letter.top + 0.8;
-      left = letter.cx - seat.x * imgW;
-      top = py - seat.y * imgH;
-    }
-    if (imgH > 78) {
-      var down = 78 / imgH;
-      imgW *= down;
-      imgH = 78;
-    }
-    if (top < 1) top = 1;
-    if (top + imgH > 97) top = Math.max(1, 97 - imgH);
-    if (left < 0) left = 0;
-    if (left + imgW > 99) left = Math.max(0, 99 - imgW);
+  function highHand(pose) {
+    var best = pose.hands[0] || { x: 0.7, y: 0.4 };
+    pose.hands.forEach(function (h) { if (h.y < best.y) best = h; });
+    return best;
+  }
+
+  function sideHand(pose, side) {
+    var best = pose.hands[0] || { x: 0.2, y: 0.6 };
+    pose.hands.forEach(function (h) {
+      if (side === "left" ? h.x < best.x : h.x > best.x) best = h;
+    });
+    return best;
+  }
+
+  function outerElbow(pose) {
+    if (pose.leanElbow) return pose.leanElbow;
+    var best = pose.elbows[0] || { x: 0.12, y: 0.55 };
+    pose.elbows.forEach(function (e) { if (e.x < best.x) best = e; });
+    return best;
+  }
+
+  function gripCenter(pose) {
+    var g = pose.grips.length ? pose.grips : [{ x: 0.5, y: 0.25 }];
+    var x = 0;
+    var y = 0;
+    g.forEach(function (p) { x += p.x; y += p.y; });
+    return { x: x / g.length, y: y / g.length };
+  }
+
+  function logoBox() {
+    return { x: 0, y: 0, w: 100 * (LOGO_W / LOGO_H), h: 100 };
+  }
+
+  function uLetter(logo, id) {
+    var L = LETTERS[0];
+    for (var i = 0; i < LETTERS.length; i++) if (LETTERS[i].id === id) L = LETTERS[i];
     return {
-      x: left, y: top, h: imgH,
-      hx: head.x, hy: head.y, hr: pose ? pose.headRadius : 0.14,
-      src: (pose && pose.file) || ("assets/characters/" + who + ".svg"),
-      fallback: "assets/characters/" + who + ".svg"
+      id: L.id,
+      x: logo.x + (L.x / LOGO_W) * logo.w,
+      y: logo.y + (L.y / LOGO_H) * logo.h,
+      w: (L.w / LOGO_W) * logo.w,
+      h: (L.h / LOGO_H) * logo.h
     };
   }
 
-  function buildScene(combo) {
-    var actId = combo.act;
-    var act = ACTS[actId];
-    var pose = findPose(combo.person.id, actId);
-    var spot = layoutFigure(combo.person.id, act, pose);
-    var html = [];
-    html.push('<img class="logo-lock" src="assets/logo.webp" alt="" style="left:' + WORD.x + '%;top:' + WORD.y + '%;width:' + WORD.w + '%;height:' + WORD.h + '%">');
+  function letterAt(logo, x, y) {
+    var best = null;
+    var bestD = 1e9;
     LETTERS.forEach(function (L) {
-      var b = BOX[L.id];
-      var fx = fxFor(L.id, actId);
-      var poseT = act.pose && act.pose[L.id] ? act.pose[L.id] : "";
-      var origin = act.origin && act.origin[L.id] ? act.origin[L.id] : "50% 55%";
-      if (!fx && !poseT) return;
-      html.push('<div class="slot slot-' + L.id + '" style="left:' + n(b.left) + '%;top:' + n(b.top) + '%;width:' + n(b.w) + '%;height:' + n(b.h) + '%;transform-origin:' + origin + ';' + (poseT ? "transform:" + poseT + ";" : "") + '">' + fx + "</div>");
+      var b = uLetter(logo, L.id);
+      var cx = b.x + b.w / 2;
+      var cy = b.y + b.h / 2;
+      var d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+      if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) d *= 0.02;
+      if (d < bestD) { bestD = d; best = b; }
     });
-    html.push('<img class="fig fig-back" data-x="' + n(spot.x) + '" data-y="' + n(spot.y) + '" data-h="' + n(spot.h) + '" data-hx="' + spot.hx + '" data-hy="' + spot.hy + '" data-hr="' + spot.hr + '" data-fallback="' + spot.fallback + '" src="' + spot.src + '" alt="' + combo.person.name + '">');
+    return best;
+  }
+
+  function sizeSpan(pose, logoH, frac, y0, y1) {
+    var span = Math.max(0.25, y1 - y0);
+    var imgH = (frac * logoH) / span;
+    return { h: imgH, w: imgH * pose.aspect };
+  }
+
+  function compose(combo, pose) {
+    var logo = logoBox();
+    var fig = { x: 0, y: 0, w: 40, h: 40, flip: 1 };
+    var sceneKind = combo.scene;
+    var motion = "sit";
+    var entrance = "drop";
+    var fromX = "0%";
+    var origin = { x: 50, y: 40 };
+    var clips = null;
+    var letter = null;
+    var rope = null;
+    var yarns = [];
+    var hintText = "These letters make a good bench.";
+    var extras = [];
+
+    function placeSize(frac, y0, y1) {
+      var sized = sizeSpan(pose, logo.h, frac, y0, y1);
+      fig.w = sized.w;
+      fig.h = sized.h;
+    }
+
+    if (sceneKind === "lean") {
+      placeSize(0.86, hatTop(pose), pose.footY);
+      var flip = combo.side === "left";
+      fig.flip = flip ? -1 : 1;
+      var elbow = outerElbow(pose);
+      var ex = flip ? (1 - elbow.x) : elbow.x;
+      var edgeX = combo.side === "right" ? logo.x + logo.w : logo.x;
+      fig.y = (logo.y + logo.h) - pose.footY * fig.h;
+      fig.x = edgeX - ex * fig.w;
+      fig.x += (combo.side === "right" ? -1 : 1) * logo.w * 0.05;
+      var cut = Math.min(70, Math.max(54, elbow.y * 100 + 8));
+      clips = { wave: [0, 0, 100 - cut, 0], lower: [cut - 5, 0, 0, 0] };
+      origin = { x: elbow.x * 100, y: elbow.y * 100 };
+      motion = "lean";
+      entrance = "slide";
+      fromX = combo.side === "right" ? "22%" : "-22%";
+      var elbowY = fig.y + elbow.y * fig.h;
+      var rel = (elbowY - logo.y) / logo.h;
+      var lid = combo.side === "right" ? (rel < 0.52 ? "D2" : "S3") : (rel < 0.52 ? "D1" : "V");
+      var box = uLetter(logo, lid);
+      var pull = combo.side === "right" ? 1 : -1;
+      letter = {
+        box: box,
+        anim: "press",
+        origin: combo.side === "right" ? "0% 50%" : "100% 50%",
+        z: 5,
+        a0: (-3 * pull) + "deg",
+        a1: (-8 * pull) + "deg"
+      };
+      hintText = "Mind if I lean here?";
+    } else if (sceneKind === "hang") {
+      var grip = gripCenter(pose);
+      if (combo.edge === "bottom") {
+        placeSize(0.78, grip.y, pose.footY);
+        fig.x = logo.x + (logo.w - fig.w) / 2;
+        fig.y = (logo.y + logo.h) - grip.y * fig.h - fig.h * 0.055;
+        entrance = "rise";
+        hintText = "Nice view from down here.";
+      } else {
+        placeSize(0.72, grip.y, pose.footY);
+        fig.x = logo.x + (logo.w - fig.w) / 2;
+        fig.y = logo.y - grip.y * fig.h;
+        entrance = "drop";
+        hintText = "Don't look down.";
+      }
+      motion = "hang";
+      origin = { x: 50, y: grip.y * 100 };
+      clips = { full: [0, 0, 0, 0] };
+    } else if (sceneKind === "lasso" && combo.spot !== "top") {
+      placeSize(0.9, hatTop(pose), pose.footY);
+      fig.y = (logo.y + logo.h) - pose.footY * fig.h;
+      var hand = highHand(pose);
+      var target = uLetter(logo, "D1");
+      var handX = logo.x - logo.w * 0.04;
+      fig.x = handX - hand.x * fig.w;
+      motion = "sit";
+      entrance = "slide";
+      fromX = "-18%";
+      clips = { full: [0, 0, 0, 0] };
+      letter = {
+        box: target,
+        anim: "yank",
+        origin: "100% 28%",
+        z: 5,
+        a0: "-3deg",
+        a1: "-12deg",
+        pull: "-3%"
+      };
+      rope = {
+        x1: fig.x + hand.x * fig.w,
+        y1: fig.y + Math.max(0.04, hand.y - 0.14) * fig.h,
+        x2: target.x + target.w * 0.58,
+        y2: target.y + target.h * 0.42
+      };
+      hintText = "Got the letter.";
+    } else if (sceneKind === "fish") {
+      placeSize(0.84, hatTop(pose), pose.footY);
+      fig.y = (logo.y + logo.h) - pose.footY * fig.h;
+      var rodX = 0.94;
+      var rodY = 0.28;
+      var fishX = logo.x + logo.w * 0.86;
+      fig.x = fishX - rodX * fig.w;
+      motion = "reel";
+      entrance = "slide";
+      fromX = "-16%";
+      clips = { full: [0, 0, 0, 0] };
+      var tip = { x: fig.x + rodX * fig.w, y: fig.y + rodY * fig.h };
+      var hooked = letterAt(logo, tip.x - logo.w * 0.06, tip.y + logo.h * 0.08);
+      letter = { box: hooked, anim: "lift", origin: "50% 100%", z: 8 };
+      hintText = "The logo is biting.";
+    } else if (sceneKind === "chop") {
+      placeSize(0.86, hatTop(pose), pose.footY);
+      fig.y = (logo.y + logo.h) - pose.footY * fig.h;
+      var axe = { x: 0.9, y: 0.32 };
+      var mark = uLetter(logo, "N");
+      fig.x = (mark.x + mark.w * 0.55) - axe.x * fig.w;
+      motion = "chop";
+      entrance = "slide";
+      fromX = "-14%";
+      var upper = 46;
+      clips = { wave: [0, 0, 100 - upper, 0], lower: [upper - 3, 0, 0, 0] };
+      letter = { box: mark, anim: "wobble", origin: "50% 80%", z: 4 };
+      hintText = "This curve has to go.";
+    } else {
+      var frac = sceneKind === "knit" ? 0.76 : 0.8;
+      placeSize(frac, hatTop(pose), pose.footY);
+      var seats = [0.16, 0.3, 0.44, 0.56, 0.7, 0.84];
+      var seatFrac = seats[(combo.seat || 0) % seats.length];
+      if (sceneKind === "lasso") seatFrac = 0.3;
+      if (sceneKind === "knit") seatFrac = 0.62;
+      var seatX = logo.x + logo.w * seatFrac;
+      var seatY = logo.y + logo.h * 0.012;
+      fig.x = seatX - pose.seat.x * fig.w;
+      fig.y = seatY - pose.seat.y * fig.h;
+      clips = { full: [0, 0, 0, 0] };
+      motion = "sit";
+      entrance = "drop";
+      origin = { x: pose.seat.x * 100, y: pose.seat.y * 100 };
+      var under = letterAt(logo, seatX, logo.y + logo.h * 0.16);
+      letter = { box: under, anim: "squash", origin: "50% 0%", z: 4 };
+      hintText = "These letters make a good bench.";
+      if (sceneKind === "knit") {
+        var hand = sideHand(pose, "left");
+        var hx = fig.x + hand.x * fig.w;
+        var hy = fig.y + hand.y * fig.h;
+        var scarf = letterAt(logo, hx, logo.y + logo.h * 0.62);
+        letter = { box: scarf, anim: "drape", origin: "50% 0%", z: 4, a0: "-2deg", a1: "4deg" };
+        yarns.push({ x1: hx, y1: hy, x2: scarf.x + scarf.w * 0.5, y2: scarf.y + scarf.h * 0.22 });
+        yarns.push({
+          x1: scarf.x + scarf.w * 0.5,
+          y1: scarf.y + scarf.h * 0.22,
+          x2: scarf.x + scarf.w * 0.42,
+          y2: scarf.y + scarf.h + logo.h * 0.1
+        });
+        hintText = "A scarf for the letters.";
+      }
+      if (sceneKind === "lasso") {
+        var raised = highHand(pose);
+        var caught = letterAt(logo, fig.x + raised.x * fig.w + logo.w * 0.08, logo.y + logo.h * 0.2);
+        letter = {
+          box: caught,
+          anim: "yank",
+          origin: "80% 20%",
+          z: 5,
+          a0: "-2deg",
+          a1: "-11deg",
+          pull: "-2%"
+        };
+        rope = {
+          x1: fig.x + raised.x * fig.w,
+          y1: fig.y + Math.max(0.04, raised.y - 0.14) * fig.h,
+          x2: caught.x + caught.w * 0.5,
+          y2: caught.y + caught.h * 0.3
+        };
+        hintText = "Got the letter.";
+      }
+    }
+
+    extras.push(logo, fig);
+    if (rope) extras.push({ x: rope.x1, y: rope.y1, w: 0, h: 0 }, { x: rope.x2, y: rope.y2, w: 0, h: 0 });
+    yarns.forEach(function (seg) {
+      extras.push({ x: seg.x1, y: seg.y1, w: 0, h: 0 }, { x: seg.x2, y: seg.y2, w: 0, h: 0 });
+    });
+
+    var minX = Infinity;
+    var minY = Infinity;
+    var maxX = -Infinity;
+    var maxY = -Infinity;
+    extras.forEach(function (b) {
+      minX = Math.min(minX, b.x);
+      minY = Math.min(minY, b.y);
+      maxX = Math.max(maxX, b.x + (b.w || 0));
+      maxY = Math.max(maxY, b.y + (b.h || 0));
+    });
+    minX -= 5;
+    minY -= 4;
+    maxX += 5;
+    maxY += 5;
+    var bw = Math.max(1, maxX - minX);
+    var bh = Math.max(1, maxY - minY);
+    var availW = 92;
+    var availH = 90;
+    var pctH = availH;
+    var pctW = pctH * (bw / bh) / STAGE;
+    if (pctW > availW) {
+      pctW = availW;
+      pctH = pctW * STAGE * (bh / bw);
+    }
+    var ox = (100 - pctW) / 2;
+    var oy = (100 - pctH) / 2;
+    function mx(u) { return ox + (u - minX) / bw * pctW; }
+    function my(u) { return oy + (u - minY) / bh * pctH; }
+    function mw(u) { return u / bw * pctW; }
+    function mh(u) { return u / bh * pctH; }
+    function boxOf(b) {
+      return { x: mx(b.x), y: my(b.y), w: mw(b.w), h: mh(b.h), id: b.id };
+    }
+
+    return {
+      logo: boxOf(logo),
+      fig: { x: mx(fig.x), y: my(fig.y), w: mw(fig.w), h: mh(fig.h), flip: fig.flip },
+      clips: clips,
+      motion: motion,
+      entrance: entrance,
+      fromX: fromX,
+      origin: origin,
+      letter: letter ? {
+        box: boxOf(letter.box),
+        anim: letter.anim,
+        origin: letter.origin,
+        z: letter.z,
+        a0: letter.a0 || "-3deg",
+        a1: letter.a1 || "-8deg",
+        pull: letter.pull || "0%"
+      } : null,
+      rope: rope ? { x1: mx(rope.x1), y1: my(rope.y1), x2: mx(rope.x2), y2: my(rope.y2) } : null,
+      yarns: yarns.map(function (seg) {
+        return { x1: mx(seg.x1), y1: my(seg.y1), x2: mx(seg.x2), y2: my(seg.y2) };
+      }),
+      hint: hintText
+    };
+  }
+
+  function lineGeom(x1, y1, x2, y2) {
+    var dx = (x2 - x1) * STAGE;
+    var dy = y2 - y1;
+    var len = Math.hypot(dx, dy) / STAGE;
+    var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    return { x: x1, y: y1, len: len, ang: ang };
+  }
+
+  function clipStyle(parts) {
+    return "clip-path:inset(" + n(parts[0]) + "% " + n(parts[1]) + "% " + n(parts[2]) + "% " + n(parts[3]) + "%)";
+  }
+
+  function actorHTML(pose, layout, layer) {
+    var fig = layout.fig;
+    var clips = layout.clips || {};
+    var enter = "enter-" + layout.entrance;
+    var slices = [];
+    if (layer === "back") {
+      if (!clips.hip) return "";
+      slices.push('<div class="gate-slice" style="' + clipStyle(clips.hip) + '"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+    } else {
+      if (clips.full) {
+        slices.push('<div class="gate-slice motion-' + layout.motion + '" style="--ox:' + n(layout.origin.x) + '%;--oy:' + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      }
+      if (clips.body) {
+        slices.push('<div class="gate-slice motion-bob" style="' + clipStyle(clips.body) + '"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      }
+      if (clips.wave) {
+        slices.push('<div class="gate-slice motion-' + layout.motion + '" style="' + clipStyle(clips.wave) + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      }
+      if (clips.legs) {
+        slices.push('<div class="gate-slice motion-kick" style="' + clipStyle(clips.legs) + ';--ox:' + n(pose.seat.x * 100) + '%;--oy:' + n(pose.seat.y * 100) + '%"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      }
+      if (clips.lower && layout.motion !== "chop") {
+        slices.push('<div class="gate-slice" style="' + clipStyle(clips.lower) + '"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      }
+      if (clips.lower && layout.motion === "chop") {
+        slices.push('<div class="gate-slice" style="' + clipStyle(clips.lower) + '"><img class="gate-photo" alt="" src="' + pose.file + '"></div>');
+      }
+    }
+    if (!slices.length) return "";
+    var hx = layout.fig.flip < 0 ? (1 - pose.head.x) : pose.head.x;
+    return '<div class="gate-fig gate-fig-' + layer + " " + enter + '" data-hx="' + hx + '" data-hy="' + pose.head.y + '" data-hr="' + pose.headRadius + '" data-fallback="' + pose.fallback + '" style="left:' + n(fig.x) + "%;top:" + n(fig.y) + "%;width:" + n(fig.w) + "%;height:" + n(fig.h) + "%;--from:" + layout.fromX + '"><div class="gate-motion" style="--flip:' + layout.fig.flip + ";--ox:" + n(layout.origin.x) + "%;--oy:" + n(layout.origin.y) + '%">' + slices.join("") + "</div></div>";
+  }
+
+  function letterHTML(layout) {
+    var bit = layout.letter;
+    if (!bit) return "";
+    var b = bit.box;
+    var logo = layout.logo;
+    var imgLeft = (logo.x - b.x) / b.w * 100;
+    var imgTop = (logo.y - b.y) / b.h * 100;
+    var imgW = logo.w / b.w * 100;
+    var imgH = logo.h / b.h * 100;
+    var vars = "--a0:" + bit.a0 + ";--a1:" + bit.a1 + ";--pull:" + bit.pull + ";";
+    return '<div class="letter-mask" style="left:' + n(b.x) + "%;top:" + n(b.y) + "%;width:" + n(b.w) + "%;height:" + n(b.h) + "%;z-index:" + (bit.z - 1) + '"></div>' +
+      '<div class="letter-spin react-' + bit.anim + '" style="left:' + n(b.x) + "%;top:" + n(b.y) + "%;width:" + n(b.w) + "%;height:" + n(b.h) + "%;z-index:" + bit.z + ";transform-origin:" + bit.origin + ";" + vars + '"><div class="letter-clip"><img alt="" src="assets/logo.webp" style="left:' + n(imgLeft) + "%;top:" + n(imgTop) + "%;width:" + n(imgW) + "%;height:" + n(imgH) + '%"></div></div>';
+  }
+
+  function ropeHTML(rope, letter) {
+    if (!rope) return "";
+    var g = lineGeom(rope.x1, rope.y1, rope.x2, rope.y2);
+    var loop = letter ? Math.max(6, letter.box.h * 0.62) : 8;
+    return '<span class="lasso-line tug" style="left:' + n(g.x) + "%;top:" + n(g.y) + "%;width:" + n(g.len) + "%;--ang:" + n(g.ang) + 'deg"></span>' +
+      '<span class="lasso-loop" style="left:' + n(rope.x2) + "%;top:" + n(rope.y2) + "%;height:" + n(loop) + "%;width:" + n(loop / STAGE) + '%"><i></i></span>';
+  }
+
+  function yarnHTML(yarns) {
+    if (!yarns || !yarns.length) return "";
+    return yarns.map(function (seg, i) {
+      var g = lineGeom(seg.x1, seg.y1, seg.x2, seg.y2);
+      return '<span class="yarn-pivot yarn-sway" style="transform-origin:' + n(g.x) + "% " + n(g.y) + "%;animation-delay:" + (i * 0.12) + 's"><i class="yarn-line" style="left:' + n(g.x) + "%;top:" + n(g.y) + "%;width:" + n(g.len) + "%;--ang:" + n(g.ang) + 'deg"></i></span>';
+    }).join("");
+  }
+
+  function buildScene(combo) {
+    var kind = combo.scene === "lean" ? "lean" : (combo.scene === "hang" ? "hang" : "sit_activity");
+    var pose = findPose(combo.person.id, kind);
+    var layout = compose(combo, pose);
+    var html = [];
+    html.push(actorHTML(pose, layout, "back"));
+    html.push('<img class="logo-lock" src="assets/logo.webp" alt="" style="left:' + n(layout.logo.x) + "%;top:" + n(layout.logo.y) + "%;width:" + n(layout.logo.w) + "%;height:" + n(layout.logo.h) + '%">');
+    html.push(letterHTML(layout));
+    html.push(actorHTML(pose, layout, "front"));
+    html.push(ropeHTML(layout.rope, layout.letter));
+    html.push(yarnHTML(layout.yarns));
     scene.innerHTML = html.join("");
-    var back = scene.querySelector(".fig-back");
-    if (back) {
-      back.addEventListener("load", placeHead);
-      back.addEventListener("error", function () {
-        if (back.getAttribute("src") !== back.dataset.fallback) back.src = back.dataset.fallback;
+    var front = scene.querySelector(".gate-fig-front .gate-photo");
+    if (front) {
+      front.alt = combo.person.name;
+      front.addEventListener("load", placeHead);
+      front.addEventListener("error", function () {
+        var host = scene.querySelector(".gate-fig-front");
+        var fb = host && host.dataset.fallback;
+        if (!fb) return;
+        scene.querySelectorAll(".gate-photo").forEach(function (img) {
+          if (img.getAttribute("src") !== fb) img.src = fb;
+        });
       });
     }
-    stage.className = "gate-stage gag-" + actId + (reduced ? " is-still" : "");
-    if (hint) hint.textContent = act.hint;
-    if (nameEl) nameEl.textContent = combo.person.name + ". " + act.hint + " Activate to enter.";
+    stage.className = "gate-stage scene-" + combo.scene + " who-" + combo.person.id + (reduced ? " is-still" : "");
+    if (hint) hint.textContent = layout.hint;
+    if (nameEl) nameEl.textContent = combo.person.name + ". " + layout.hint + " Activate to enter.";
     if (gate) gate.classList.add("is-ready");
     window.requestAnimationFrame(placeHead);
   }
 
-  function layoutHeroes() {
-    if (!stage || !scene) return;
-    var s = stage.getBoundingClientRect();
-    if (!s.height) return;
-    scene.querySelectorAll(".fig").forEach(function (img) {
-      img.style.left = (s.width * parseFloat(img.dataset.x) / 100) + "px";
-      img.style.top = (s.height * parseFloat(img.dataset.y) / 100) + "px";
-      img.style.height = (s.height * parseFloat(img.dataset.h) / 100) + "px";
-    });
-  }
-
   function placeHead() {
-    layoutHeroes();
-    var fig = scene && scene.querySelector(".fig-back");
+    var fig = scene && scene.querySelector(".gate-fig-front");
     if (!stage || !head || !fig) return;
-    var s = stage.getBoundingClientRect();
-    var h = fig.getBoundingClientRect();
-    if (!s.width || !h.width) return;
+    var left0 = parseFloat(fig.style.left);
+    var top0 = parseFloat(fig.style.top);
+    var w = parseFloat(fig.style.width);
+    var h = parseFloat(fig.style.height);
+    if (!w || !h) return;
     var hx = parseFloat(fig.dataset.hx || "0.5");
-    var hy = parseFloat(fig.dataset.hy || "0.16");
-    var hr = parseFloat(fig.dataset.hr || "0.14");
-    var width = h.width / s.width * 100 * hr * 2.4;
-    var height = h.height / s.height * 100 * hr * 2.4;
-    var left = (h.left - s.left) / s.width * 100 + (h.width / s.width * 100) * hx - width / 2;
-    var top = (h.top - s.top) / s.height * 100 + (h.height / s.height * 100) * hy - height / 2;
+    var hy = parseFloat(fig.dataset.hy || "0.25");
+    var hr = parseFloat(fig.dataset.hr || "0.2");
+    var width = hr * w * 1.45;
+    var height = width * STAGE;
+    var left = left0 + w * hx - width / 2;
+    var top = top0 + h * hy - height / 2;
     head.style.left = left + "%";
     head.style.top = top + "%";
     head.style.width = width + "%";
     head.style.height = height + "%";
     if (hint) {
-      hint.style.left = (left + width * 0.8) + "%";
-      hint.style.top = (top + height * 0.05) + "%";
+      hint.style.left = (left + width * 0.85) + "%";
+      hint.style.top = Math.max(1, top - 1) + "%";
     }
     if (hmm) {
-      hmm.style.left = (left + width * 0.72) + "%";
-      hmm.style.top = (top - 2) + "%";
+      hmm.style.left = (left + width * 0.7) + "%";
+      hmm.style.top = Math.max(0.5, top - 3) + "%";
     }
     aimZoom();
   }
@@ -357,34 +659,104 @@
     }
   }
 
+  function pickType() {
+    var bag = [
+      { scene: "sit", w: 5 },
+      { scene: "lean", w: 5 },
+      { scene: "hang", w: 5 },
+      { scene: "lasso", w: 3, who: "rancher" },
+      { scene: "fish", w: 2, who: "angler" },
+      { scene: "chop", w: 2, who: "lumberjack" },
+      { scene: "knit", w: 2, who: "grandma" }
+    ];
+    var total = 0;
+    bag.forEach(function (b) { total += b.w; });
+    var r = Math.random() * total;
+    for (var i = 0; i < bag.length; i++) {
+      r -= bag[i].w;
+      if (r <= 0) return bag[i];
+    }
+    return bag[0];
+  }
+
+  function forcedCombo() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (err) { return null; }
+    var sceneName = params.get("scene");
+    if (!sceneName) return null;
+    var known = { sit: 1, lean: 1, hang: 1, lasso: 1, fish: 1, chop: 1, knit: 1 };
+    if (!known[sceneName]) sceneName = "sit";
+    var who = params.get("who");
+    if (sceneName === "lasso") who = "rancher";
+    if (sceneName === "fish") who = "angler";
+    if (sceneName === "chop") who = "lumberjack";
+    if (sceneName === "knit") who = "grandma";
+    var person = personById(who) || personById("baker");
+    var seat = parseInt(params.get("seat") || "2", 10);
+    if (isNaN(seat)) seat = 2;
+    return {
+      person: person,
+      scene: sceneName,
+      side: params.get("side") === "left" ? "left" : "right",
+      edge: params.get("edge") === "bottom" ? "bottom" : "top",
+      spot: params.get("spot") === "top" ? "top" : "ground",
+      seat: seat,
+      key: "forced"
+    };
+  }
+
   function rollCombo() {
+    var forced = forcedCombo();
+    if (forced) return forced;
     var last = "";
     try { last = localStorage.getItem("dv-gate-combo") || ""; } catch (err) { last = ""; }
-    var keys = Object.keys(ACTS);
     var choice = null;
     var guard = 0;
-    while (!choice && guard < 12) {
+    while (!choice && guard < 16) {
       guard += 1;
-      var pair = CAST[Math.floor(Math.random() * CAST.length)];
-      var person = { id: pair[0], name: pair[1] };
-      var act = keys[Math.floor(Math.random() * keys.length)];
-      var key = person.id + "|" + act;
-      if (key !== last) choice = { person: person, act: act, key: key };
+      var type = pickType();
+      var person = personById(type.who) || CAST.map(function (pair) {
+        return { id: pair[0], name: pair[1] };
+      })[Math.floor(Math.random() * CAST.length)];
+      if (!type.who) {
+        var pair = CAST[Math.floor(Math.random() * CAST.length)];
+        person = { id: pair[0], name: pair[1] };
+      }
+      var combo = {
+        person: person,
+        scene: type.scene,
+        side: Math.random() < 0.5 ? "left" : "right",
+        edge: Math.random() < 0.5 ? "top" : "bottom",
+        spot: Math.random() < 0.62 ? "ground" : "top",
+        seat: Math.floor(Math.random() * 6),
+        key: ""
+      };
+      combo.key = [person.id, combo.scene, combo.side, combo.edge, combo.spot, combo.seat].join("|");
+      if (combo.key !== last) choice = combo;
     }
-    if (!choice) choice = { person: { id: "kid", name: "Kite Kid" }, act: "kite", key: "kid|kite" };
+    if (!choice) {
+      choice = {
+        person: personById("kid"),
+        scene: "sit",
+        side: "right",
+        edge: "top",
+        spot: "ground",
+        seat: 2,
+        key: "kid|sit|right|top|ground|2"
+      };
+    }
     try { localStorage.setItem("dv-gate-combo", choice.key); } catch (err) { /* ignore */ }
     return choice;
   }
 
   function applyCombo(combo) {
-    if (!scene) return;
+    if (!scene || !POSE_BOOK) return;
     shown = combo;
     buildScene(combo);
   }
 
   window.addEventListener("resize", placeHead);
 
-  var shown = null;
   function bootGate() {
     if (!shown) shown = rollCombo();
     applyCombo(shown);
@@ -395,9 +767,17 @@
     xhr.open("GET", "assets/poses/poses.json");
     xhr.onload = function () {
       if (xhr.status >= 200 && xhr.status < 300) {
-        try { POSE_BOOK = JSON.parse(xhr.responseText); } catch (err) { POSE_BOOK = null; }
-        if (shown) applyCombo(shown);
+        try { POSE_BOOK = JSON.parse(xhr.responseText); } catch (err) { POSE_BOOK = { poses: [] }; }
+      } else {
+        POSE_BOOK = { poses: [] };
       }
+      if (!shown) shown = rollCombo();
+      applyCombo(shown);
+    };
+    xhr.onerror = function () {
+      POSE_BOOK = { poses: [] };
+      if (!shown) shown = rollCombo();
+      applyCombo(shown);
     };
     xhr.send();
   }
@@ -420,11 +800,11 @@
     head.addEventListener("click", function () { enterSite(true); });
     head.addEventListener("mousemove", function (event) {
       if (reduced) return;
-      var faceEl = scene.querySelector(".fig-back");
+      var faceEl = scene.querySelector(".gate-fig-front");
       if (!faceEl) return;
       var rect = head.getBoundingClientRect();
       var dx = (event.clientX - (rect.left + rect.width * 0.5)) / rect.width;
-      faceEl.style.setProperty("--glance", (Math.max(-1, Math.min(1, dx)) * 8) + "deg");
+      faceEl.style.setProperty("--glance", (Math.max(-1, Math.min(1, dx)) * 3.5) + "deg");
     });
   }
 
@@ -433,8 +813,6 @@
     enter.addEventListener("click", function (event) {
       event.preventDefault();
       enterSite(false);
-      var journey = document.getElementById("journey");
-      if (journey) window.scrollTo(0, journey.offsetTop);
     });
   }
 
